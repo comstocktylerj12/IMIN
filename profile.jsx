@@ -61,9 +61,9 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
 
   const actions = (
     <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
-      <button className="btn btn-primary btn-sm" onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="calendar" size={15}/>Log meeting</button>
-      <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Opening email…')}><Icon name="mail" size={15}/>Email</button>
-      <Menu label="Actions for this person" width={232} trigger={({props})=><button {...props} className="btn btn-ghost btn-sm" aria-label="More actions for this person" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
+      <button className="btn btn-primary" onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="calendar" size={15}/>Log meeting</button>
+      <button className="btn btn-secondary" onClick={()=>flash&&flash('Opening email…')}><Icon name="mail" size={15}/>Email</button>
+      <Menu label="Actions for this person" width={232} trigger={({props})=><button {...props} className="btn btn-ghost" aria-label="More actions for this person" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
                 items={[{icon:'link',label:'Copy link to profile',onSelect:()=>{ try{navigator.clipboard.writeText(location.href);}catch(e){} flash&&flash('Link copied'); }},{icon:'bell',label:'Watch for updates',onSelect:()=>flash&&flash('You’ll be notified about changes to this person')},{icon:'user_plus',label:'Add to a workspace…',onSelect:()=>flash&&flash('Choose a workspace…')},{icon:'download',label:'Export contact card',onSelect:()=>flash&&flash('Preparing contact card…')},{icon:'history',label:'View change history',onSelect:()=>flash&&flash('Opening history…')}]}/>
     </div>
   );
@@ -122,7 +122,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
             {/* meeting history */}
             <div className="card card-pad">
               <SectionHead icon="message" title="Meeting history" sub={`${meetings.length} recent · ${p.meetings} all‑time`}
-                action={<button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)'}} onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="plus" size={14}/>Log</button>}/>
+                action={<button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)'}} onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="plus" size={14}/>Log</button>}/>
               <div style={{display:'flex',flexDirection:'column'}}>
                 {meetings.map((m,i)=>{ const mt=MTG_TYPE[m.type], ch=MTG_CH[m.channel]; return (
                   <div key={i} style={{display:'flex',gap:'var(--space-3-5)',position:'relative'}}>
@@ -211,7 +211,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
                     <div style={{width:renewPct+'%',height:'100%',background:p.rel==='renewal'?'var(--brand-gold)':'var(--accent)',borderRadius:3}}></div>
                   </div>
                   <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)'}}>Renews {new Date(p.contractEnd).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
-                  {p.rel==='renewal' && <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-3)',width:'100%'}} onClick={()=>flash&&flash('Renewal started')}><Icon name="route" size={14}/>Start renewal</button>}
+                  {p.rel==='renewal' && <button className="btn btn-secondary" style={{marginTop:'var(--space-3)',width:'100%'}} onClick={()=>flash&&flash('Renewal started')}><Icon name="route" size={14}/>Start renewal</button>}
                 </div>
               ) : (
                 <div style={{paddingTop:'var(--space-3)',marginTop:'var(--space-1-5)',borderTop:'1px solid var(--border)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',display:'flex',alignItems:'center',gap:'var(--space-2)'}}>

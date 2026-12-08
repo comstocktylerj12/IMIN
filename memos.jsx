@@ -190,7 +190,7 @@ function MemoDetail({m, onBack, onAdvance, onReturn}){
     <div className="rise">
       <div style={{position:'sticky',top:'var(--header-h)',zIndex:40,background:'rgba(255,255,255,.85)',backdropFilter:'blur(10px)',borderBottom:'1px solid var(--border)'}}>
         <div className="page" style={{padding:'var(--space-3) var(--space-8)',display:'flex',alignItems:'center',gap:'var(--space-3-5)'}}>
-          <button onClick={onBack} className="btn btn-secondary btn-sm"><Icon name="chevron_left" size={15} sw={2.2}/>Memos</button>
+          <button onClick={onBack} className="btn btn-secondary"><Icon name="chevron_left" size={15} sw={2.2}/>Memos</button>
           <span style={{width:1,height:24,background:'var(--border-strong)'}}></span>
           <div style={{minWidth:0,flex:1}}>
             <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{m.title}</div>

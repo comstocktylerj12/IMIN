@@ -121,8 +121,8 @@ function ExpExplainer({id, compact}){
         An experimental feature from Labs. It may change, misbehave, or be removed, and might never ship.
       </p>
       <div style={{display:'flex',gap:'var(--space-2)'}}>
-        <button className="btn btn-secondary btn-sm" style={{flex:1}} onClick={openLabs}><Icon name="sliders" size={13}/>Manage in Labs</button>
-        <button className="btn btn-ghost btn-sm" onClick={()=>turnOffLab(id)}>Turn off</button>
+        <button className="btn btn-secondary" style={{flex:1}} onClick={openLabs}><Icon name="sliders" size={13}/>Manage in Labs</button>
+        <button className="btn btn-ghost" onClick={()=>turnOffLab(id)}>Turn off</button>
       </div>
     </React.Fragment>
   );
@@ -141,7 +141,7 @@ function ExpBanner({id}){
         </div>
         <div style={{fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',marginTop:1}}>Part of Labs — may change, break, or be removed at any time.</div>
       </div>
-      <button className="btn btn-secondary btn-sm" onClick={openLabs}><Icon name="sliders" size={13}/>Manage in Labs</button>
+      <button className="btn btn-secondary" onClick={openLabs}><Icon name="sliders" size={13}/>Manage in Labs</button>
       <button className="btn btn-ghost btn-icon btn-sm" title="Turn off" onClick={()=>turnOffLab(id)}><Icon name="x" size={15}/></button>
     </div>
   );
@@ -165,7 +165,7 @@ function ExpSemanticSearch(){
             placeholder="Ask across all evidence in plain language…"
             style={{flex:1,border:0,outline:0,fontSize:'var(--text-base)',fontFamily:'inherit',background:'transparent',color:'var(--foreground)'}}
             onKeyDown={e=>{ if(e.key==='Enter'){ window.__runAISearch && window.__runAISearch(q||chips[0]); } }}/>
-          <button className="btn btn-sm" style={{background:LAB_PURPLE,color:'#fff'}} onClick={()=>window.__runAISearch&&window.__runAISearch(q||chips[0])}>Search<Icon name="arrow_right" size={13}/></button>
+          <button className="btn" style={{background:LAB_PURPLE,color:'#fff'}} onClick={()=>window.__runAISearch&&window.__runAISearch(q||chips[0])}>Search<Icon name="arrow_right" size={13}/></button>
         </div>
         <div style={{display:'flex',gap:'var(--space-2)',marginTop:'var(--space-3)',flexWrap:'wrap'}}>
           {chips.map(c=>(

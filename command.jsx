@@ -86,7 +86,7 @@ function LiveWatch(){
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',flexWrap:'wrap'}}>
           <span className="badge" style={{background:'var(--destructive-subtle)',color:'var(--destructive)',border:'1px solid #F3C9C4',height:24,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.04em',fontFamily:'ui-monospace,Menlo,monospace'}}>{critical} CRITICAL</span>
           <span className="muted" style={{fontSize:'var(--text-xs)',fontFamily:'ui-monospace,Menlo,monospace'}}>{total} events today</span>
-          <button className="btn btn-secondary btn-sm" onClick={()=>setPaused(p=>!p)}><span style={{width:7,height:7,borderRadius:1,background:'currentColor',flex:'none'}}></span>{paused?'Resume feed':'Pause feed'}</button>
+          <button className="btn btn-secondary" onClick={()=>setPaused(p=>!p)}><span style={{width:7,height:7,borderRadius:1,background:'currentColor',flex:'none'}}></span>{paused?'Resume feed':'Pause feed'}</button>
         </div>
       </div>
       <div style={{maxHeight:320,overflowY:'auto'}}>
@@ -115,7 +115,7 @@ function LiveWatch(){
                 ) : (
                   <React.Fragment>
                     {e.sev!=='info' && <button onClick={()=>setDisp(d=>({...d,[e.id]:true}))} style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',border:0,background:'var(--destructive)',color:'#fff',borderRadius:7,padding:'var(--space-2) var(--space-3)',cursor:'pointer',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)'}}><Icon name="bell" size={13}/>Dispatch</button>}
-                    <button className="btn btn-secondary btn-sm" onClick={()=>setAck(a=>({...a,[e.id]:true}))}>Ack</button>
+                    <button className="btn btn-secondary" onClick={()=>setAck(a=>({...a,[e.id]:true}))}>Ack</button>
                   </React.Fragment>
                 )}
                 <button className="btn btn-ghost btn-icon btn-sm" title="Open subject" style={{border:'1px solid var(--border-strong)'}} onClick={()=>cmdOpen(e.subj)}><Icon name="chevron_right" size={15}/></button>

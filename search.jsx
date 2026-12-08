@@ -162,14 +162,14 @@ function SearchResults({query, setPage, onSearch}){
           </div>
           <div style={{flex:1}}></div>
           {/* skip-faceting CTA */}
-          <button className="btn btn-primary btn-sm" onClick={viewAll} title="Skip filters and browse everything">
+          <button className="btn btn-primary" onClick={viewAll} title="Skip filters and browse everything">
             View all results<Icon name="arrow_right" size={14}/>
           </button>
           <div style={{width:1,height:22,background:'var(--border-strong)'}}></div>
-          <button className="btn btn-secondary btn-sm">Relevance<Icon name="chevron_down" size={13}/></button>
+          <button className="btn btn-secondary">Relevance<Icon name="chevron_down" size={13}/></button>
           <SegControl iconOnly size="sm" label="Results layout" value={view} onChange={setView} options={[['list','List view','list'],['grid','Grid view','grid']]}/>
-          <button className={'btn btn-sm '+(bulk?'btn-primary':'btn-secondary')} onClick={()=>setBulk(b=>!b)}><Icon name="check_square" size={14}/>Bulk</button>
-          <button className="btn btn-secondary btn-sm"><Icon name="bookmark" size={14}/>Save</button>
+          <button className={'btn '+(bulk?'btn-primary':'btn-secondary')} onClick={()=>setBulk(b=>!b)}><Icon name="check_square" size={14}/>Bulk</button>
+          <button className="btn btn-secondary"><Icon name="bookmark" size={14}/>Save</button>
         </div>
 
         {/* AI overview */}
@@ -282,7 +282,7 @@ function SearchPreview({item, q, onClose, onDismiss}){
           <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:'var(--text-xs)',color:'var(--ink-4)',fontWeight:'var(--weight-medium)',minWidth:0}}>
             {item.path.map((p,i)=>(<React.Fragment key={i}>{i>0 && <Icon name="chevron_right" size={11} style={{opacity:.6,flex:'none'}}/>}<span style={{whiteSpace:'nowrap'}}>{p}</span></React.Fragment>))}
           </div>
-          <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} title="Close" style={{flex:'none'}}><Icon name="x" size={17}/></button>
+          <button className="btn btn-ghost btn-icon" onClick={onClose} title="Close" style={{flex:'none'}}><Icon name="x" size={17}/></button>
         </div>
         <div style={{flex:1,overflowY:'auto'}}>
           <div style={{padding:'var(--space-6) var(--space-6) var(--space-5)'}}>
@@ -373,7 +373,7 @@ function SearchOverview({q, count, analyzing, onClose, onOpen, onAsk}){
               : <>Synthesized across <b style={{color:'var(--secondary-foreground)',fontWeight:'var(--weight-semibold)'}}>{count.toLocaleString()}</b> results for &ldquo;{q}&rdquo;</>}
           </div>
         </div>
-        <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} title="Hide overview" style={{flex:'none'}}><Icon name="x" size={16}/></button>
+        <button className="btn btn-ghost btn-icon" onClick={onClose} title="Hide overview" style={{flex:'none'}}><Icon name="x" size={16}/></button>
       </div>
 
       {analyzing ? (
@@ -442,7 +442,7 @@ function SearchOverview({q, count, analyzing, onClose, onOpen, onAsk}){
             <span className="muted" style={{fontSize:'var(--text-xs)',display:'flex',alignItems:'center',gap:'var(--space-1-5)',flex:1,minWidth:160}}>
               <Icon name="sparkle" size={12} style={{color:'var(--secondary-foreground)'}}/>Synthesized from the top 50 matches · AI can be imprecise
             </span>
-            <button className="btn btn-secondary btn-sm" onClick={onAsk}><Icon name="sparkle" size={13} style={{color:'var(--secondary-foreground)'}}/>Ask a follow-up</button>
+            <button className="btn btn-secondary" onClick={onAsk}><Icon name="sparkle" size={13} style={{color:'var(--secondary-foreground)'}}/>Ask a follow-up</button>
           </div>
         </div>
       )}

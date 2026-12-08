@@ -139,7 +139,7 @@ function ToolsPage({ setPage, flash }){
                   style={{height:38,width:240,border:'1px solid var(--border-strong)',borderRadius:9,padding:'0 var(--space-3) 0 var(--space-8)',fontSize:'var(--text-base)',fontFamily:'inherit',outline:'none',background:'#fff'}}
                   onFocus={e=>e.target.style.borderColor='var(--accent)'} onBlur={e=>e.target.style.borderColor='var(--border-strong)'}/>
               </div>
-              <button className={'btn btn-sm '+(favOnly?'btn-primary':'btn-secondary')} onClick={()=>setFavOnly(v=>!v)} style={{height:38}}>
+              <button className={'btn '+(favOnly?'btn-primary':'btn-secondary')} onClick={()=>setFavOnly(v=>!v)} style={{height:38}}>
                 <Icon name={favOnly?'star_fill':'star'} size={15} style={favOnly?{color:'#fff'}:{color:'var(--brand-gold)'}}/>Favorites
               </button>
             </div>
@@ -225,7 +225,7 @@ function ToolCard({ t, fav, toggleFav, onOpen, onLaunch, flash }){
         {ag ? <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:ag.color}}><Icon name="sparkle" size={12}/>{ag.code} assist</span>
             : <span className="muted" style={{fontSize:'var(--text-xs)',display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)'}}><Icon name="user" size={12}/>{t.access}</span>}
         <div style={{flex:1}}></div>
-        <button onClick={e=>{e.stopPropagation(); onLaunch ? onLaunch(t) : flash&&flash('Launching '+t.name);}} className="btn btn-secondary btn-sm">
+        <button onClick={e=>{e.stopPropagation(); onLaunch ? onLaunch(t) : flash&&flash('Launching '+t.name);}} className="btn btn-secondary">
           {t.launch==='external'?<Icon name="external" size={13}/>:<Icon name="arrow_right" size={13}/>}Open
         </button>
       </div>
@@ -249,8 +249,8 @@ function ToolDrawer({ t, fav, toggleFav, onClose, setPage, flash, onLaunch }){
         {/* header */}
         <div style={{padding:'var(--space-5) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
           <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-1)',marginBottom:'var(--space-1-5)'}}>
-            <button onClick={()=>toggleFav(t.id)} className="btn btn-ghost btn-icon btn-sm" title="Favorite" style={{color:fav?'var(--brand-gold)':'var(--ink-4)'}}><Icon name={fav?'star_fill':'star'} size={17}/></button>
-            <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+            <button onClick={()=>toggleFav(t.id)} className="btn btn-ghost btn-icon" title="Favorite" style={{color:fav?'var(--brand-gold)':'var(--ink-4)'}}><Icon name={fav?'star_fill':'star'} size={17}/></button>
+            <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
           </div>
           <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3-5)'}}>
             <span style={{width:48,height:48,borderRadius:13,background:c.tint,color:c.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={t.icon} size={24}/></span>

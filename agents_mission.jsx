@@ -59,7 +59,7 @@ function AgentsPage({ openRun, openKickoff, glyph='diamond', framing='codename',
             </button>
           ))}
           <div style={{flex:1}}></div>
-          <button className="btn btn-secondary btn-sm"><Icon name="sliders" size={14}/>Matter: Vantage v. Meridian</button>
+          <button className="btn btn-secondary"><Icon name="sliders" size={14}/>Matter: Vantage v. Meridian</button>
         </div>
 
         {/* the feed */}
@@ -145,7 +145,7 @@ function AttentionCard({ run, openRun, glyph, flat, framing }){
           {run.gate ? run.gate.body : run.summary}
         </div>
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}>
-          <button className="btn btn-sm" style={{background:s.color,color:'#fff',flex:1}}>
+          <button className="btn" style={{background:s.color,color:'#fff',flex:1}}>
             <Icon name={run.status==='ready'?'eye':'check'} size={14} sw={2.2}/>{cta}
           </button>
           <span className="muted" style={{fontSize:'var(--text-xs)',whiteSpace:'nowrap'}}>{run.id}</span>
@@ -206,19 +206,19 @@ function RunRow({ run, openRun, glyph, flat, framing }){
 function RowActions({ run, openRun }){
   const stop = (e)=>{ e.stopPropagation(); openRun(run.id); };
   if(run.status==='needs_you')
-    return <button className="btn btn-sm" onClick={stop} style={{background:'var(--cat-amber)',color:'#fff'}}><Icon name="check" size={13} sw={2.4}/>Approve</button>;
+    return <button className="btn" onClick={stop} style={{background:'var(--cat-amber)',color:'#fff'}}><Icon name="check" size={13} sw={2.4}/>Approve</button>;
   if(run.status==='ready')
-    return <button className="btn btn-sm" onClick={stop} style={{background:'var(--secondary-foreground)',color:'#fff'}}><Icon name="eye" size={13}/>Review</button>;
+    return <button className="btn" onClick={stop} style={{background:'var(--secondary-foreground)',color:'#fff'}}><Icon name="eye" size={13}/>Review</button>;
   if(run.status==='running')
     return <div style={{display:'flex',gap:'var(--space-1-5)'}}>
-      <button className="btn btn-secondary btn-sm" onClick={(e)=>e.stopPropagation()} title="Pause"><Icon name="clock" size={14}/></button>
-      <button className="btn btn-secondary btn-sm" onClick={stop}>Open<Icon name="arrow_right" size={13}/></button>
+      <button className="btn btn-secondary" onClick={(e)=>e.stopPropagation()} title="Pause"><Icon name="clock" size={14}/></button>
+      <button className="btn btn-secondary" onClick={stop}>Open<Icon name="arrow_right" size={13}/></button>
     </div>;
   if(run.status==='paused')
-    return <button className="btn btn-secondary btn-sm" onClick={(e)=>e.stopPropagation()}><Icon name="sync" size={13}/>Resume</button>;
+    return <button className="btn btn-secondary" onClick={(e)=>e.stopPropagation()}><Icon name="sync" size={13}/>Resume</button>;
   if(run.status==='queued')
-    return <button className="btn btn-ghost btn-sm" onClick={stop}>View queue<Icon name="arrow_right" size={13}/></button>;
-  return <button className="btn btn-secondary btn-sm" onClick={stop}>Open<Icon name="arrow_right" size={13}/></button>;
+    return <button className="btn btn-ghost" onClick={stop}>View queue<Icon name="arrow_right" size={13}/></button>;
+  return <button className="btn btn-secondary" onClick={stop}>Open<Icon name="arrow_right" size={13}/></button>;
 }
 
 Object.assign(window, { AgentsPage, MissionHero, AttentionCard, RunRow, agentName, agentSub });

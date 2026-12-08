@@ -200,7 +200,7 @@ function LabsPage({setPage, flash}){
             </div>
             <div style={{display:'flex',gap:'var(--space-2-5)',alignItems:'center'}}>
               {enrolled && enabledCount>0 && (
-                <button className="btn btn-secondary btn-sm" onClick={disableAll}><Icon name="x" size={14}/>Turn all off</button>
+                <button className="btn btn-secondary" onClick={disableAll}><Icon name="x" size={14}/>Turn all off</button>
               )}
               <span className="badge" style={{background:enrolled?'var(--success-subtle)':'var(--secondary)',color:enrolled?'var(--success)':'var(--muted-foreground)',height:26,padding:'0 var(--space-3)',fontSize:'var(--text-xs)'}}>
                 <span className="dot" style={{background:enrolled?'var(--success)':'var(--ink-4)'}}></span>
@@ -297,7 +297,7 @@ function LabsPage({setPage, flash}){
             <p style={{margin:'0 0 var(--space-3)',fontSize:'var(--text-sm)',lineHeight:1.55,color:'var(--secondary-foreground)',textWrap:'pretty'}}>
               Your feedback on these experiments directly decides what graduates to the platform.
             </p>
-            <button className="btn btn-secondary btn-sm" style={{width:'100%'}} onClick={()=>flash&&flash('Feedback form coming soon')}>
+            <button className="btn btn-secondary" style={{width:'100%'}} onClick={()=>flash&&flash('Feedback form coming soon')}>
               <Icon name="comment" size={14}/>Share feedback
             </button>
           </div>

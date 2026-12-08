@@ -12,7 +12,7 @@ function InfoModal({title, sub, icon='layers', color='var(--secondary-foreground
             <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{title}</div>
             {sub && <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,lineHeight:1.4,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{sub}</div>}
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
         <div style={{padding:'var(--space-5) var(--space-6)',display:'flex',flexDirection:'column',gap:'var(--space-5)',maxHeight:'54vh',overflowY:'auto'}}>{children}</div>
         <div style={{padding:'var(--space-3-5) var(--space-6)',borderTop:'1px solid var(--border)',display:'flex',gap:'var(--space-2-5)',background:'var(--background)'}}>
@@ -81,8 +81,8 @@ function collectionTypes(cols){ const s=new Set(); cols.forEach(c=>(c.types||'')
 function CardActions({onView, onDetails, viewLabel='View', viewIcon='arrow_right', stacked}){
   return (
     <div style={{display:'flex',gap:'var(--space-2)', ...(stacked?{}:{marginTop:'auto'})}}>
-      <button className="btn btn-primary btn-sm" style={{flex:stacked?'none':1}} onClick={e=>{e.stopPropagation();onView();}}><Icon name={viewIcon} size={14}/>{viewLabel}</button>
-      <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)'}} onClick={e=>{e.stopPropagation();onDetails();}}>Details</button>
+      <button className="btn btn-primary" style={{flex:stacked?'none':1}} onClick={e=>{e.stopPropagation();onView();}}><Icon name={viewIcon} size={14}/>{viewLabel}</button>
+      <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)'}} onClick={e=>{e.stopPropagation();onDetails();}}>Details</button>
     </div>
   );
 }
@@ -235,9 +235,9 @@ function TopicDetail({id, setPage, openDevice, openPerson, flash}){
               </div>
             </div>
             <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
-              <button className="btn btn-primary btn-sm" onClick={()=>flash&&flash(`Opening ${t.items} items in ${t.name}…`)}><Icon name="layers" size={15}/>Open all items</button>
-              <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Lens saved')}><Icon name="bookmark" size={15}/>Save lens</button>
-              <Menu label="Actions for this topic" width={232} trigger={({props})=><button {...props} className="btn btn-ghost btn-sm" aria-label="More actions for this topic" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
+              <button className="btn btn-primary" onClick={()=>flash&&flash(`Opening ${t.items} items in ${t.name}…`)}><Icon name="layers" size={15}/>Open all items</button>
+              <button className="btn btn-secondary" onClick={()=>flash&&flash('Lens saved')}><Icon name="bookmark" size={15}/>Save lens</button>
+              <Menu label="Actions for this topic" width={232} trigger={({props})=><button {...props} className="btn btn-ghost" aria-label="More actions for this topic" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
                 items={[{icon:'link',label:'Copy link to topic',onSelect:()=>{ try{navigator.clipboard.writeText(location.href);}catch(e){} flash&&flash('Link copied'); }},{icon:'bell',label:'Watch topic',onSelect:()=>flash&&flash('You’ll be notified when new items match')},{icon:'send',label:'Share with…',onSelect:()=>flash&&flash('Choose people to share with…')},{icon:'download',label:'Export item list',onSelect:()=>flash&&flash('Preparing export…')},{icon:'sliders',label:'Edit lens criteria',onSelect:()=>flash&&flash('Opening lens criteria…')}]}/>
             </div>
           </div>

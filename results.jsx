@@ -37,7 +37,7 @@ function BulkBar({list, sel, setSel, onCancel, bulkSet, flash}){
   const boxRef = React.useRef();
   React.useEffect(()=>{ if(boxRef.current) boxRef.current.indeterminate = some; },[some]);
   const pill = (label, bg, fg, bd, onClick)=>(
-    <button className="btn btn-sm" onClick={onClick} style={{background:bg,color:fg,border:'1px solid '+bd,fontWeight:'var(--weight-semibold)'}}>{label}</button>
+    <button className="btn" onClick={onClick} style={{background:bg,color:fg,border:'1px solid '+bd,fontWeight:'var(--weight-semibold)'}}>{label}</button>
   );
   return (
     <div role="toolbar" aria-label="Bulk selection" style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:'var(--space-2-5) var(--space-4) var(--space-1)',flexWrap:'wrap',minHeight:46}}>
@@ -52,14 +52,14 @@ function BulkBar({list, sel, setSel, onCancel, bulkSet, flash}){
           {pill('Not valuable', '#fff', 'var(--secondary-foreground)', 'var(--border-strong)', ()=>bulkSet('not'))}
           {pill('Block', 'var(--warning-subtle)', 'var(--warning-foreground)', '#FDE68A', ()=>bulkSet('blocked'))}
           {pill('Flag', 'var(--cat-violet-subtle)', '#5B4DAE', '#DDD6F7', ()=>flash('Flagged '+sel.length+' as Bookmark'))}
-          <button className="btn btn-ghost btn-sm" onClick={()=>flash('Added '+sel.length+' to a folder')}><Icon name="folder" size={14}/>Add to folder</button>
-          <button className="btn btn-ghost btn-sm" onClick={()=>flash('Sent '+sel.length+' to the translation queue')}><Icon name="translate" size={14}/>Translate</button>
-          <button className="btn btn-ghost btn-sm" onClick={()=>flash('Export started · '+sel.length+' files')}><Icon name="download" size={14}/>Export</button>
+          <button className="btn btn-ghost" onClick={()=>flash('Added '+sel.length+' to a folder')}><Icon name="folder" size={14}/>Add to folder</button>
+          <button className="btn btn-ghost" onClick={()=>flash('Sent '+sel.length+' to the translation queue')}><Icon name="translate" size={14}/>Translate</button>
+          <button className="btn btn-ghost" onClick={()=>flash('Export started · '+sel.length+' files')}><Icon name="download" size={14}/>Export</button>
           <button className="linkish" onClick={()=>setSel([])} style={{border:0,background:'transparent',padding:'0 var(--space-1)',fontSize:'var(--text-sm)',fontFamily:'inherit'}}>Clear</button>
         </React.Fragment>
       )}
       <div style={{flex:1}}></div>
-      <button className="btn btn-secondary btn-sm" onClick={onCancel}><Icon name="x" size={14}/>Cancel</button>
+      <button className="btn btn-secondary" onClick={onCancel}><Icon name="x" size={14}/>Cancel</button>
     </div>
   );
 }
@@ -68,7 +68,7 @@ function BulkBar({list, sel, setSel, onCancel, bulkSet, flash}){
 function ResultsMenu({stab, setStab, counts, sort, setSort, view, setView, bulk, setBulk}){
   return (
     <Menu label="Results options" width={236}
-      trigger={({props,open})=><button {...props} className="btn btn-ghost btn-icon btn-sm" aria-label="Results options" title="Show, sort and view"
+      trigger={({props,open})=><button {...props} className="btn btn-ghost btn-icon" aria-label="Results options" title="Show, sort and view"
         style={open?{background:'var(--accent-subtle)',color:'var(--accent)'}:null}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>}
@@ -136,8 +136,8 @@ function FlagMenu({rid, flags, setFlags, fmap, setFmap, size='md'}){
             ))}
           </div>
           <div style={{display:'flex',gap:'var(--space-1-5)'}}>
-            <button className="btn btn-primary btn-sm" onClick={create} disabled={!name.trim()}>Create</button>
-            <button className="btn btn-ghost btn-sm" onClick={()=>setCreating(false)}>Cancel</button>
+            <button className="btn btn-primary" onClick={create} disabled={!name.trim()}>Create</button>
+            <button className="btn btn-ghost" onClick={()=>setCreating(false)}>Cancel</button>
           </div>
         </div>
       ) : null}/>
@@ -158,7 +158,7 @@ function RxThumb({r, size=40}){
     <Icon name={TYPE_ICON[r.type]||'file'} size={Math.round(size*.45)}/></span>;
 }
 function IconBtn({label, icon, onClick, active, children}){
-  return <button className="btn btn-ghost btn-icon btn-sm" aria-label={label} title={label} aria-pressed={active} onClick={onClick}
+  return <button className="btn btn-ghost btn-icon" aria-label={label} title={label} aria-pressed={active} onClick={onClick}
     style={{color:active?'var(--accent)':undefined,background:active?'var(--accent-subtle)':undefined}}>{children||<Icon name={icon} size={16}/>}</button>;
 }
 function PanelIcon({side='left'}){ // dock-panel glyph for panel toggles
@@ -317,10 +317,10 @@ function ResultsPage({query, setPage, onSearch}){
   );
   const actions = (
     <React.Fragment>
-      <button className="btn btn-secondary btn-sm" aria-haspopup="dialog" onClick={()=>setQbOpen(true)}><Icon name="filter" size={14}/>Query builder</button>
+      <button className="btn btn-secondary" aria-haspopup="dialog" onClick={()=>setQbOpen(true)}><Icon name="filter" size={14}/>Query builder</button>
       {qbOpen && <QueryBuilderModal initial={q} onClose={()=>setQbOpen(false)} onSearch={(nq)=>onSearch&&onSearch(nq)}/>}
-      <button className="btn btn-secondary btn-sm" onClick={()=>flash('Saved and subscribed · “'+q+'”')}><Icon name="bookmark" size={14}/>Save / Subscribe</button>
-      <button className="btn btn-secondary btn-sm" onClick={()=>setPage('explore')}><Icon name="history" size={14}/>History</button>
+      <button className="btn btn-secondary" onClick={()=>flash('Saved and subscribed · “'+q+'”')}><Icon name="bookmark" size={14}/>Save / Subscribe</button>
+      <button className="btn btn-secondary" onClick={()=>setPage('explore')}><Icon name="history" size={14}/>History</button>
     </React.Fragment>
   );
 
@@ -357,7 +357,7 @@ function ResultsPage({query, setPage, onSearch}){
                 <span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em'}}>Filters</span>
                 {activeFilterCount>0 && <span style={{minWidth:20,height:20,borderRadius:10,background:'var(--accent)',color:'#fff',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',display:'inline-flex',alignItems:'center',justifyContent:'center'}}>{activeFilterCount}</span>}
                 <div style={{flex:1}}></div>
-                {(activeFilterCount>0||includes.length>0||excludes.length>0||group) && <button className="btn btn-ghost btn-sm" onClick={clearAll}>Clear all</button>}
+                {(activeFilterCount>0||includes.length>0||excludes.length>0||group) && <button className="btn btn-ghost" onClick={clearAll}>Clear all</button>}
                 <IconBtn label="Hide filters" onClick={()=>setShowFilters(false)}><PanelIcon side="left"/></IconBtn>
               </div>
               <div style={{padding:'0 var(--space-4) var(--space-2)'}}>
@@ -418,7 +418,7 @@ function ResultsPage({query, setPage, onSearch}){
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:open?'12px 16px':'12px 16px 2px'}}>
                 <span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',flex:1}}>Results</span>
                 {!open && <React.Fragment>
-                  <button className="btn btn-secondary btn-sm" aria-pressed={bulk} onClick={()=>{setBulk(b=>!b);setSel([]);}}
+                  <button className="btn btn-secondary" aria-pressed={bulk} onClick={()=>{setBulk(b=>!b);setSel([]);}}
                     style={bulk?{borderColor:'var(--accent)',color:'var(--accent)',background:'var(--accent-subtle)'}:null}><Icon name="check" size={14}/>Bulk mode</button>
                   <label className="sr-only" htmlFor="rx-sort" style={{position:'absolute',width:1,height:1,overflow:'hidden',clip:'rect(0 0 0 0)'}}>Sort by</label>
                   <select id="rx-sort" value={sort} onChange={e=>setSort(e.target.value)} style={{height:30,borderRadius:7,border:'1px solid var(--border-strong)',padding:'0 var(--space-2)',fontSize:'var(--text-sm)',fontFamily:'inherit',background:'#fff'}}>
@@ -518,7 +518,7 @@ function RxCard({r, q, status, bulk, selected, onSelect, onOpen, flags, setFlags
       <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-2)',flex:'none'}} onClick={e=>e.stopPropagation()}>
         <RxStatus s={status}/>
         <FlagMenu rid={r.id} flags={flags} setFlags={setFlags} fmap={fmap} setFmap={setFmap}/>
-        <button className="btn btn-ghost btn-icon btn-sm" aria-label="Share" title="Share"><Icon name="share-variant" size={15}/></button>
+        <button className="btn btn-ghost btn-icon" aria-label="Share" title="Share"><Icon name="share-variant" size={15}/></button>
       </div>
     </div>
   );
@@ -602,7 +602,7 @@ function RxFileHeader({r, status, decide, canUndo, undo, onClose, flags, setFlag
         {decBtn('not','thumb-down-outline','No value')}
         {decBtn('valuable','thumb-up-outline','Valuable')}
         <FlagMenu rid={r.id} flags={flags} setFlags={setFlags} fmap={fmap} setFmap={setFmap}/>
-        <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close file" title="Close"><Icon name="x" size={17}/></button>
+        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close file" title="Close"><Icon name="x" size={17}/></button>
       </div>
   );
 }
@@ -731,7 +731,7 @@ function RxViewer({r, q, showDetails, setShowDetails, req:reqProp, plainOriginal
   React.useEffect(()=>{ if(!vStar && versions.length) setVSel(versions[0].id); },[versions.length]);
 
   const verBtn = (txt, open, toggle, star)=>(
-    <button className="btn btn-secondary btn-sm" aria-haspopup="dialog" aria-expanded={open} onClick={toggle} style={{height:30}}>
+    <button className="btn btn-secondary" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}>
       {star && <Icon name="star_fill" size={13} style={{color:'var(--cat-amber)'}}/>}{txt}<Icon name="chevron_down" size={13} style={{transform:open?'rotate(180deg)':'none'}}/></button>
   );
   const menuHead = t => <div className="eyebrow" style={{padding:'var(--space-3) var(--space-3-5) var(--space-2)'}}>{t}</div>;
@@ -768,7 +768,7 @@ function RxViewer({r, q, showDetails, setShowDetails, req:reqProp, plainOriginal
                 </div>
                 <div style={{display:'flex',flexDirection:'column',gap:'var(--space-1-5)',padding:'var(--space-2-5) var(--space-3-5) 0',borderTop:'1px solid var(--border)'}}>
                   {RX_ENGINES.map(([id,name])=>(
-                    <button key={id} className="btn btn-secondary btn-sm" disabled={!!generating} onClick={()=>generate(id,name)} style={{justifyContent:'flex-start'}}>
+                    <button key={id} className="btn btn-secondary" disabled={!!generating} onClick={()=>generate(id,name)} style={{justifyContent:'flex-start'}}>
                       {generating===id ? <Spinner size={13}/> : <Icon name="plus" size={13}/>}{generating===id?'Generating '+name+'…':'Generate '+name}</button>
                   ))}
                 </div>
@@ -795,7 +795,7 @@ function RxViewer({r, q, showDetails, setShowDetails, req:reqProp, plainOriginal
                   </div>
                 ))}
                 {!reqProp && <div style={{padding:'var(--space-2-5) var(--space-3-5) 0',borderTop:'1px solid var(--border)'}}>
-                  <button className="btn btn-primary btn-sm" style={{width:'100%'}} onClick={()=>{ close(); setSending({key:'file:'+r.id, kind:'Document', title:r.title, lang:r.lang, text:r.snippet, subj:null, caseId:'22-1187'}); }}><Icon name="plus" size={13}/>Request another translation</button>
+                  <button className="btn btn-primary" style={{width:'100%'}} onClick={()=>{ close(); setSending({key:'file:'+r.id, kind:'Document', title:r.title, lang:r.lang, text:r.snippet, subj:null, caseId:'22-1187'}); }}><Icon name="plus" size={13}/>Request another translation</button>
                 </div>}
                 {note('Translations requested by anyone show here. The newest finished one is shown by default.')}
               </div>
@@ -816,7 +816,7 @@ function RxViewer({r, q, showDetails, setShowDetails, req:reqProp, plainOriginal
                 <Icon name="translate" size={28} style={{color:'var(--muted-foreground)'}}/>
                 <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',marginTop:'var(--space-2)'}}>No human translation yet</div>
                 <p className="muted" style={{fontSize:'var(--text-sm)',margin:'var(--space-1-5) auto var(--space-3-5)',maxWidth:360}}>{req?'Requested from a translator · '+TR_STATUS[req.status].label.toLowerCase()+(req.due?' · due '+req.due:''):'Request a translation to get a reviewed English version.'}</p>
-                {!req && <button className="btn btn-primary btn-sm" onClick={()=>setSending({key:'file:'+r.id, kind:'Document', title:r.title, lang:r.lang, text:r.snippet, subj:null, caseId:'22-1187'})}><Icon name="translate" size={14}/>Request a translation</button>}
+                {!req && <button className="btn btn-primary" onClick={()=>setSending({key:'file:'+r.id, kind:'Document', title:r.title, lang:r.lang, text:r.snippet, subj:null, caseId:'22-1187'})}><Icon name="translate" size={14}/>Request a translation</button>}
               </div>
             ) : (
               <React.Fragment>
@@ -928,7 +928,7 @@ function ValuableModal({r, onClose, onSubmit}){
             <div id="val-title" style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em'}}>What kind of valuable is this file?</div>
             <div className="muted" style={{fontSize:'var(--text-sm)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.title}</div>
           </div>
-          <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close"><Icon name="x" size={17}/></button>
+          <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close"><Icon name="x" size={17}/></button>
         </div>
 
         <div style={{flex:1,overflowY:'auto',padding:'var(--space-5) var(--space-5)'}}>
@@ -1053,7 +1053,7 @@ function RxDetails({r, q, status, val, history, flags, fmap, tab, setTab, extraT
             ))}
             <label htmlFor="rx-comment" style={{position:'absolute',width:1,height:1,overflow:'hidden',clip:'rect(0 0 0 0)'}}>Add a comment</label>
             <textarea id="rx-comment" value={draft} onChange={e=>setDraft(e.target.value)} rows={3} placeholder="Add a comment…" style={{borderRadius:8,border:'1px solid var(--border-strong)',padding:'var(--space-2) var(--space-2-5)',fontSize:'var(--text-sm)',fontFamily:'inherit',resize:'vertical'}}/>
-            <button className="btn btn-primary btn-sm" style={{alignSelf:'flex-end'}} disabled={!draft.trim()} onClick={()=>{ setComments(c=>[...c,{who:'tyler',txt:draft.trim(),t:'Just now'}]); setDraft(''); }}>Comment</button>
+            <button className="btn btn-primary" style={{alignSelf:'flex-end'}} disabled={!draft.trim()} onClick={()=>{ setComments(c=>[...c,{who:'tyler',txt:draft.trim(),t:'Just now'}]); setDraft(''); }}>Comment</button>
           </div>
         )}
         {tab==='history' && (
@@ -1156,8 +1156,8 @@ function ResultsOverview({q, total, setTab, includes, excludes, setIncludes, set
             <div style={{display:'flex',gap:'var(--space-1-5)'}}>
               <input aria-label="Word to include or exclude" value={term} onChange={e=>setTerm(e.target.value)} placeholder="e.g. invoice" onKeyDown={e=>e.key==='Enter'&&addTerm('include')}
                 style={{flex:1,height:32,borderRadius:7,border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)',fontSize:'var(--text-sm)',fontFamily:'inherit'}}/>
-              <button className="btn btn-secondary btn-sm" onClick={()=>addTerm('include')} disabled={!term.trim()}><Icon name="plus" size={13}/>Include</button>
-              <button className="btn btn-secondary btn-sm" onClick={()=>addTerm('exclude')} disabled={!term.trim()}><Icon name="x" size={13}/>Exclude</button>
+              <button className="btn btn-secondary" onClick={()=>addTerm('include')} disabled={!term.trim()}><Icon name="plus" size={13}/>Include</button>
+              <button className="btn btn-secondary" onClick={()=>addTerm('exclude')} disabled={!term.trim()}><Icon name="x" size={13}/>Exclude</button>
             </div>
             {(includes.length>0||excludes.length>0) && (
               <div style={{display:'flex',flexWrap:'wrap',gap:'var(--space-1-5)',marginTop:'var(--space-2-5)'}}>
@@ -1175,7 +1175,7 @@ function ResultsOverview({q, total, setTab, includes, excludes, setIncludes, set
                       <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)'}}>{s.kind==='include'?'Include':'Exclude'} “{s.term}” <span style={{color:s.delta>0?'var(--success-foreground)':'var(--destructive-hover)'}}>{s.delta>0?'+':''}{s.delta}</span></div>
                       <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1}}>{s.why}</div>
                     </div>
-                    <button className="btn btn-secondary btn-sm" disabled={done} onClick={()=>{ (s.kind==='include'?setIncludes:setExcludes)(x=>[...x,s.term]); flash((s.kind==='include'?'Including':'Excluding')+' “'+s.term+'”'); }}>{done?'Applied':'Apply'}</button>
+                    <button className="btn btn-secondary" disabled={done} onClick={()=>{ (s.kind==='include'?setIncludes:setExcludes)(x=>[...x,s.term]); flash((s.kind==='include'?'Including':'Excluding')+' “'+s.term+'”'); }}>{done?'Applied':'Apply'}</button>
                   </div>
                 );
               })}

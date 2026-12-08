@@ -40,7 +40,7 @@ function AgentRunCard({ run, glyph='diamond', flat=false, framing='codename' }){
       {/* inline CTA when waiting */}
       {(run.status==='needs_you'||run.status==='ready') &&
         <button onClick={(e)=>{e.stopPropagation();window.__openRun && window.__openRun(run.id);}}
-          className="btn btn-sm" style={{width:'100%',background:s.color,color:'#fff'}}>
+          className="btn" style={{width:'100%',background:s.color,color:'#fff'}}>
           <Icon name={run.status==='ready'?'eye':'check'} size={13} sw={2.2}/>{run.status==='ready'?'Review output':'Review & approve'}
         </button>}
     </div>

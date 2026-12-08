@@ -22,7 +22,7 @@ function AskAIDrawer({ onClose, openRun, glyph='diamond', flat=false, framing='c
               <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:17,fontSize:'var(--text-2xs)',letterSpacing:'.04em'}}>COPILOT</span></div>
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>Scoped to <b style={{fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)'}}>Vantage v. Meridian</b></div>
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
         {/* tabs */}
         {tabs.length>0 &&
@@ -109,7 +109,7 @@ function AskChat({ fleetOn, delegateOn, glyph, flat, framing, goRun }){
                 <div style={{background:'var(--background)',border:'1px solid var(--border)',padding:'var(--space-2-5) var(--space-3-5)',borderRadius:'13px 13px 13px 4px',fontSize:'var(--text-sm)',lineHeight:1.55,color:'var(--secondary-foreground)',whiteSpace:'pre-wrap'}}>{m.txt}</div>
                 {(m.cta) && (m.run ? fleetOn : delegateOn) &&
                   <button onClick={()=> m.run ? goRun(m.run) : (window.__openKickoff && window.__openKickoff(m.delegate))}
-                    className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2)'}}>
+                    className="btn btn-secondary" style={{marginTop:'var(--space-2)'}}>
                     {m.run ? <Icon name="arrow_right" size={13}/> : <Icon name="sparkle" size={13} style={{color:'var(--accent)'}}/>}{m.cta}</button>}
               </div>
             </div>
@@ -162,7 +162,7 @@ function AskAgents({ glyph, flat, framing, goRun, onClose }){
         </div>
         {r.status==='running'
           ? <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}><div style={{flex:1}}><RunProgress value={r.progress} color={s.color} h={4} animated/></div><span style={{fontFamily:CMONO,fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:s.color}}>{r.metric}</span></div>
-          : big && <button className="btn btn-sm" style={{width:'100%',background:s.color,color:'#fff'}}><Icon name={r.status==='ready'?'eye':'check'} size={13} sw={2.2}/>{r.status==='ready'?'Review output':'Review & approve'}</button>}
+          : big && <button className="btn" style={{width:'100%',background:s.color,color:'#fff'}}><Icon name={r.status==='ready'?'eye':'check'} size={13} sw={2.2}/>{r.status==='ready'?'Review output':'Review & approve'}</button>}
       </div>
     );
   };
@@ -185,7 +185,7 @@ function AskAgents({ glyph, flat, framing, goRun, onClose }){
         </div>
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-2-5)'}}>{running.map(r=><Row key={r.id} r={r}/>)}</div>
       </div>}
-      <button className="btn btn-ghost btn-sm" onClick={()=>{onClose();(window.__goAgents?window.__goAgents():window.__setPage&&window.__setPage('tasks'));}}>
+      <button className="btn btn-ghost" onClick={()=>{onClose();(window.__goAgents?window.__goAgents():window.__setPage&&window.__setPage('tasks'));}}>
         Open in Tasks · List<Icon name="arrow_right" size={14}/></button>
     </div>
   );

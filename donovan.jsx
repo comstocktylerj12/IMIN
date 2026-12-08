@@ -167,7 +167,7 @@ function DonovanPanel({ctx, width, setWidth, onClose}){
       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-3) var(--space-3-5)',borderBottom:'1px solid var(--border)'}}>
         <FleetToken size={24}/>
         <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',flex:1}}>Ask Donovan</span>
-        <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close Ask Donovan" title="Close"><Icon name="x" size={17}/></button>
+        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close Ask Donovan" title="Close"><Icon name="x" size={17}/></button>
       </div>
 
       <div style={{padding:'var(--space-2-5) var(--space-3-5) 0'}}>

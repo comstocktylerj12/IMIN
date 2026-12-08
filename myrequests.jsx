@@ -43,7 +43,7 @@ function MyRequestsCard({ setPage }) {
         <div id="my-requests" className="card" style={{ overflow: 'hidden', scrollMarginTop: 80 }}>
           <div style={{ padding: 'var(--space-5) var(--space-5) var(--space-1)' }}>
             <SectionHead icon="inbox" title="My requests" sub={'Every request you’ve made · ' + openN + ' open of ' + all.length}
-              action={<button className="btn btn-primary btn-sm" onClick={() => setCreating(true)}><Icon name="plus" size={14} />New request</button>} />
+              action={<button className="btn btn-primary" onClick={() => setCreating(true)}><Icon name="plus" size={14} />New request</button>} />
           </div>
           {/* toolbar */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)', padding: '0 var(--space-3-5) var(--space-3)', borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
@@ -84,7 +84,7 @@ function MyRequestsCard({ setPage }) {
             {!rows.length && <div className="muted" style={{ textAlign: 'center', padding: 'var(--space-10) var(--space-4)', fontSize: 'var(--text-base)' }}>No requests match. Try another search or filter.</div>}
           </div>
           {rows.length > LIMIT && <div style={{ borderTop: '1px solid var(--border)', padding: 'var(--space-2)' }}>
-            <button className="btn btn-ghost btn-sm" style={{ width: '100%' }} onClick={() => setMore((m) => !m)}>{more ? 'Show fewer' : 'Show all ' + rows.length + ' requests'}<Icon name="chevron_down" size={14} style={{ transform: more ? 'rotate(180deg)' : 'none' }} /></button>
+            <button className="btn btn-ghost" style={{ width: '100%' }} onClick={() => setMore((m) => !m)}>{more ? 'Show fewer' : 'Show all ' + rows.length + ' requests'}<Icon name="chevron_down" size={14} style={{ transform: more ? 'rotate(180deg)' : 'none' }} /></button>
           </div>}
         </div>
       {creating && <SendToTranslatorModal source={{ key: 'manual:' + Date.now(), kind: 'Document', title: '', caseId: '22-1187' }}

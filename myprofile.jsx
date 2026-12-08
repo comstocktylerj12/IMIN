@@ -54,8 +54,8 @@ function MyProfile({setPage, openTask, openDevice, flash}){
               </div>
             </div>
             <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
-              <button className="btn btn-primary btn-sm" onClick={()=>flash&&flash('Editing profile…')}><Icon name="pen" size={15}/>Edit profile</button>
-              <button className="btn btn-secondary btn-sm" onClick={()=>setPage('preferences')}><Icon name="settings" size={15}/>Preferences</button>
+              <button className="btn btn-primary" onClick={()=>flash&&flash('Editing profile…')}><Icon name="pen" size={15}/>Edit profile</button>
+              <button className="btn btn-secondary" onClick={()=>setPage('preferences')}><Icon name="settings" size={15}/>Preferences</button>
             </div>
           </div>
         </div>
@@ -122,7 +122,7 @@ function MyProfile({setPage, openTask, openDevice, flash}){
               <MyInfoRow icon="bell"    label="Notifications" value="Email + in‑app"/>
               <MyInfoRow icon="clock"   label="Timezone"      value={p.tz}/>
               <MyInfoRow icon="globe"   label="Language"      value="English (US)"/>
-              <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)',width:'100%',marginTop:'var(--space-3)'}} onClick={()=>flash&&flash('Opening settings…')}><Icon name="settings" size={14}/>Manage settings</button>
+              <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)',width:'100%',marginTop:'var(--space-3)'}} onClick={()=>flash&&flash('Opening settings…')}><Icon name="settings" size={14}/>Manage settings</button>
             </div>
 
             {/* security */}
@@ -132,7 +132,7 @@ function MyProfile({setPage, openTask, openDevice, flash}){
                 <Icon name="shield_check" size={16} style={{color:'var(--success,var(--success))',flex:'none'}}/>
                 <span>Two‑factor authentication is <b style={{color:'var(--foreground)'}}>on</b></span>
               </div>
-              <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)',width:'100%',marginTop:'var(--space-3)',color:'var(--destructive)'}} onClick={()=>flash&&flash('Signed out')}><Icon name="external" size={14}/>Sign out</button>
+              <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)',width:'100%',marginTop:'var(--space-3)',color:'var(--destructive)'}} onClick={()=>flash&&flash('Signed out')}><Icon name="external" size={14}/>Sign out</button>
             </div>
           </div>
         </div>

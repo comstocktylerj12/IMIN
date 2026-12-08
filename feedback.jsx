@@ -53,7 +53,7 @@ function FeedbackModal({ onClose }) {
             <h2 id="fb-t" style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', letterSpacing: '-.01em', margin: 0 }}>Submit feedback</h2>
             <p id="fb-d" className="muted" style={{ fontSize: 'var(--text-sm)', margin: 'var(--space-1) 0 0', lineHeight: 1.5 }}>Tell us what’s working, what isn’t and what you’d like to see. The IMIN team reads every submission.</p>
           </div>
-          <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} title="Close"><Icon name="x" size={17} /></button>
+          <button className="btn btn-ghost btn-icon" onClick={onClose} title="Close"><Icon name="x" size={17} /></button>
         </div>
 
         <div style={{ padding: 'var(--space-5) var(--space-5) var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>

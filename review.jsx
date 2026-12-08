@@ -405,8 +405,8 @@ function RvWorkbench({ setPage, flash, folderName, startId, onBack }) {
               <HdrDecisionBtn active={decision === 'relevant'} icon="check" label="Relevant" k="R" onClick={markRelevant} />
               <HdrDecisionBtn active={decision === 'notrel'} icon="x" label="Not relevant" k="N" onClick={markNotRel} />
             </div>
-            <button className="btn btn-ghost btn-icon btn-sm" title="Download"><Icon name="download" size={16} /></button>
-            <button className="btn btn-ghost btn-icon btn-sm" title="Open externally"><Icon name="external" size={15} /></button>
+            <button className="btn btn-ghost btn-icon" title="Download"><Icon name="download" size={16} /></button>
+            <button className="btn btn-ghost btn-icon" title="Open externally"><Icon name="external" size={15} /></button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)', marginTop: 'var(--space-3)', flexWrap: 'wrap', fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)' }}>
             <RvAvatar who={sel.who} size={22} />
@@ -477,7 +477,7 @@ function RvCodingModal({ sel, code, decision, setCode, toggleIssue, rel, setRelC
             <div style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>Code document</div>
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sel.title} &middot; {sel.bates}</div>
           </div>
-          <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm" title="Close"><Icon name="x" size={16} /></button>
+          <button onClick={onClose} className="btn btn-ghost btn-icon" title="Close"><Icon name="x" size={16} /></button>
         </div>
         <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--space-5) var(--space-5) var(--space-2-5)' }}>
           <RvCoding sel={sel} code={code} decision={decision} setCode={setCode} toggleIssue={toggleIssue} rel={rel} setRelCase={setRelCase} />
@@ -488,8 +488,8 @@ function RvCodingModal({ sel, code, decision, setCode, toggleIssue, rel, setRelC
             {decision === 'relevant' ? 'Marked relevant' : decision === 'notrel' ? 'Marked not relevant' : 'Awaiting review'}
           </div>
           <div style={{ flex: 1 }}></div>
-          <button onClick={onNext} className="btn btn-secondary btn-sm">Next unreviewed<Icon name="arrow_right" size={15} /></button>
-          <button onClick={onSave} className="btn btn-primary btn-sm"><Icon name="download" size={15} />Save coding</button>
+          <button onClick={onNext} className="btn btn-secondary">Next unreviewed<Icon name="arrow_right" size={15} /></button>
+          <button onClick={onSave} className="btn btn-primary"><Icon name="download" size={15} />Save coding</button>
         </div>
       </Dialog>);
 }
@@ -596,8 +596,8 @@ function RvPlaceholder({ sel }) {
       <div style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', marginTop: 'var(--space-4)' }}>{sel.title}</div>
       <div style={{ fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)', marginTop: 'var(--space-1-5)' }}>{sel.size} &middot; {sel.source}</div>
       <div style={{ display: 'inline-flex', gap: 'var(--space-2-5)', marginTop: 'var(--space-5)' }}>
-        <button className="btn btn-secondary btn-sm"><Icon name="eye" size={14} />Open viewer</button>
-        <button className="btn btn-ghost btn-sm" style={{ border: '1px solid var(--border-strong)' }}><Icon name="download" size={14} />Download</button>
+        <button className="btn btn-secondary"><Icon name="eye" size={14} />Open viewer</button>
+        <button className="btn btn-ghost" style={{ border: '1px solid var(--border-strong)' }}><Icon name="download" size={14} />Download</button>
       </div>
       <div style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 'var(--text-xs)', color: 'var(--ink-4)', marginTop: 'var(--space-6)' }}>{sel.type.toUpperCase()} preview \u2014 drop a {sel.type} renderer here</div>
     </div>);
@@ -692,7 +692,7 @@ function SectionLabel({ main, sub }) {
 
 function HdrDecisionBtn({ active, icon, label, k, onClick }) {
   return (
-    <button onClick={onClick} title={label} className={'btn btn-sm ' + (active ? 'btn-primary' : 'btn-secondary')}>
+    <button onClick={onClick} title={label} className={'btn ' + (active ? 'btn-primary' : 'btn-secondary')}>
       <Icon name={icon} size={14} sw={2.2} />
       {label}
       <span className="kbd" style={{ marginLeft: 'var(--space-0-5)', background: active ? 'rgba(255,255,255,.16)' : '#fff',

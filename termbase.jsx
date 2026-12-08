@@ -242,8 +242,8 @@ function TermbaseWorkspace({setPage, flash}){
               </div>
             </div>
             {tab==='glossary' && (inGlossary
-              ? <button className="btn btn-primary btn-sm" style={{marginBottom:'var(--space-2-5)'}} onClick={()=>setModal('term')}><Icon name="plus" size={15} sw={2.2}/>New term</button>
-              : <button className="btn btn-primary btn-sm" style={{marginBottom:'var(--space-2-5)'}} onClick={()=>setModal('glossary')}><Icon name="plus" size={15} sw={2.2}/>New glossary</button>)}
+              ? <button className="btn btn-primary" style={{marginBottom:'var(--space-2-5)'}} onClick={()=>setModal('term')}><Icon name="plus" size={15} sw={2.2}/>New term</button>
+              : <button className="btn btn-primary" style={{marginBottom:'var(--space-2-5)'}} onClick={()=>setModal('glossary')}><Icon name="plus" size={15} sw={2.2}/>New glossary</button>)}
           </div>
         </div>
       </div>
@@ -629,7 +629,7 @@ function TermDetail({e, flash}){
             </div>
           </>
         )}
-        <button className="btn btn-secondary btn-sm" style={{flex:'none'}} onClick={()=>flash&&flash('Propose an edit to “'+e.term+'”')}><Icon name="pen" size={13}/>Propose edit</button>
+        <button className="btn btn-secondary" style={{flex:'none'}} onClick={()=>flash&&flash('Propose an edit to “'+e.term+'”')}><Icon name="pen" size={13}/>Propose edit</button>
       </div>
     </div>
   );
@@ -665,8 +665,8 @@ function TermReviewQueue({setTab, setSel, setStatus, flash}){
                   </div>
                 </div>
                 <div style={{display:'flex',gap:'var(--space-2)',flex:'none'}}>
-                  <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Returned “'+item.term+'” to proposer')}>Decline</button>
-                  <button className="btn btn-primary btn-sm" onClick={()=>flash&&flash('Ratified “'+item.term+'” into the Gold Copy')}><Icon name="check" size={14}/>Ratify</button>
+                  <button className="btn btn-secondary" onClick={()=>flash&&flash('Returned “'+item.term+'” to proposer')}>Decline</button>
+                  <button className="btn btn-primary" onClick={()=>flash&&flash('Ratified “'+item.term+'” into the Gold Copy')}><Icon name="check" size={14}/>Ratify</button>
                 </div>
               </div>
             </div>
@@ -780,9 +780,9 @@ function NewTermModal({glossary, onClose, flash}){
         <Icon name="clock" size={14} style={{flex:'none'}}/>Goes to the Review Queue for Level-Expert sign-off before it joins the Gold Copy.
       </div>
       <span style={{flex:1}}></span>
-      <button className="btn btn-ghost btn-sm" onClick={onClose}>Cancel</button>
-      <button className="btn btn-secondary btn-sm" disabled={!valid} style={{opacity:valid?1:.5}} onClick={()=>submit(true)}><Icon name="plus" size={14}/>Save &amp; add another</button>
-      <button className="btn btn-primary btn-sm" disabled={!valid} style={{opacity:valid?1:.5}} onClick={()=>submit(false)}><Icon name="send" size={14}/>Submit for review</button>
+      <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+      <button className="btn btn-secondary" disabled={!valid} style={{opacity:valid?1:.5}} onClick={()=>submit(true)}><Icon name="plus" size={14}/>Save &amp; add another</button>
+      <button className="btn btn-primary" disabled={!valid} style={{opacity:valid?1:.5}} onClick={()=>submit(false)}><Icon name="send" size={14}/>Submit for review</button>
     </React.Fragment>
   );
 
@@ -854,7 +854,7 @@ function NewTermModal({glossary, onClose, flash}){
               </div>
             ))}
           </div>
-          {!f.dnt && <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2-5)'}} onClick={addVar}><Icon name="plus" size={14}/>Add variant</button>}
+          {!f.dnt && <button className="btn btn-secondary" style={{marginTop:'var(--space-2-5)'}} onClick={addVar}><Icon name="plus" size={14}/>Add variant</button>}
         </div>
       </TBSection>
 
@@ -932,8 +932,8 @@ function NewGlossaryModal({onClose, flash}){
   const footer=(
     <React.Fragment>
       <span style={{flex:1}}></span>
-      <button className="btn btn-ghost btn-sm" onClick={onClose}>Cancel</button>
-      <button className="btn btn-primary btn-sm" disabled={!valid} style={{opacity:valid?1:.5}} onClick={submit}><Icon name="check" size={14} sw={2.4}/>Create glossary</button>
+      <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+      <button className="btn btn-primary" disabled={!valid} style={{opacity:valid?1:.5}} onClick={submit}><Icon name="check" size={14} sw={2.4}/>Create glossary</button>
     </React.Fragment>
   );
 

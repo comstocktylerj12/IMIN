@@ -241,7 +241,7 @@ function BookBuilder({b, tab, setTab, onBack, update, flash}){
     <div className="rise">
       <div style={{position:'sticky',top:'var(--header-h)',zIndex:40,background:'rgba(255,255,255,.85)',backdropFilter:'blur(10px)',borderBottom:'1px solid var(--border)'}}>
         <div className="page" style={{padding:'var(--space-3) var(--space-8)',display:'flex',alignItems:'center',gap:'var(--space-3-5)'}}>
-          <button onClick={onBack} className="btn btn-secondary btn-sm"><Icon name="chevron_left" size={15} sw={2.2}/>Books</button>
+          <button onClick={onBack} className="btn btn-secondary"><Icon name="chevron_left" size={15} sw={2.2}/>Books</button>
           <span style={{width:1,height:24,background:'var(--border-strong)'}}></span>
           <span style={{width:28,height:28,borderRadius:7,background:b.cover,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="book" size={15} style={{color:'#fff'}}/></span>
           <div style={{minWidth:0,flex:1}}>
@@ -249,10 +249,10 @@ function BookBuilder({b, tab, setTab, onBack, update, flash}){
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>{b.sub} · For {b.recipient}{b.distributed?` · sent ${b.distributed}`:''}</div>
           </div>
           <span className="badge" style={{background:st.tint,color:st.color,height:22}}>{st.label}</span>
-          <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Exported book as PDF')}><Icon name="download" size={14}/>Export</button>
+          <button className="btn btn-secondary" onClick={()=>flash&&flash('Exported book as PDF')}><Icon name="download" size={14}/>Export</button>
           {b.status!=='dist'
-            ? <button className="btn btn-primary btn-sm" onClick={distribute}><Icon name="send" size={14}/>Distribute</button>
-            : <button className="btn btn-primary btn-sm" onClick={()=>setTab('feedback')}><Icon name="comment" size={14}/>Feedback</button>}
+            ? <button className="btn btn-primary" onClick={distribute}><Icon name="send" size={14}/>Distribute</button>
+            : <button className="btn btn-primary" onClick={()=>setTab('feedback')}><Icon name="comment" size={14}/>Feedback</button>}
         </div>
         {/* tab bar */}
         <div className="page" style={{padding:'0 var(--space-8)',display:'flex',gap:'var(--space-6)'}}>
@@ -291,7 +291,7 @@ function BookContents({b, update, flash, secCount}){
     <div className="page" style={{paddingTop:'var(--space-6)',display:'grid',gridTemplateColumns:'minmax(0,1fr) 380px',gap:'var(--space-6)',alignItems:'start',maxWidth:1240}}>
       <div className="card card-pad">
         <SectionHead title="Book contents" sub="Group materials into sections, reorder, or remove" icon="layers"
-          action={<button className="btn btn-secondary btn-sm" onClick={addSection}><Icon name="plus" size={14} sw={2.2}/>Add section</button>}/>
+          action={<button className="btn btn-secondary" onClick={addSection}><Icon name="plus" size={14} sw={2.2}/>Add section</button>}/>
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-2-5)'}}>
           {(()=>{ let n=0; const hasSec=secCount>0; return b.sections.map((s,i)=>{
             if(s.type==='section'){
@@ -348,7 +348,7 @@ function BookContents({b, update, flash, secCount}){
                     <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{x.title}</div>
                     <div className="muted" style={{fontSize:'var(--text-xs)'}}>{k.label} · {x.meta}</div>
                   </div>
-                  <button className="btn btn-secondary btn-sm" style={{flex:'none'}} onClick={()=>add(x)}><Icon name="plus" size={13} sw={2.4}/>Add</button>
+                  <button className="btn btn-secondary" style={{flex:'none'}} onClick={()=>add(x)}><Icon name="plus" size={13} sw={2.4}/>Add</button>
                 </div>
               );
             })}
@@ -438,7 +438,7 @@ function FeedbackView({b, fb, update, flash}){
           ) : (
             <>
               <div className="muted" style={{fontSize:'var(--text-sm)',lineHeight:1.5,marginBottom:'var(--space-3)'}}>This feedback hasn’t been routed yet. Share it so the team sees how their work landed.</div>
-              <button className="btn btn-primary btn-sm" style={{width:'100%'}} onClick={share}><Icon name="send" size={14}/>Share with contributors</button>
+              <button className="btn btn-primary" style={{width:'100%'}} onClick={share}><Icon name="send" size={14}/>Share with contributors</button>
             </>
           )}
           <div style={{marginTop:'var(--space-3-5)',paddingTop:'var(--space-3-5)',borderTop:'1px solid var(--border)'}}>

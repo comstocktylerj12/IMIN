@@ -161,10 +161,10 @@ function TvShare({file, flash}){
             </div>
           </div>
           <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:'var(--space-3) var(--space-4)',borderTop:'1px solid var(--border)',background:'var(--background)'}}>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={()=>{ try{ navigator.clipboard.writeText(location.href.split('#')[0]+'#tv-'+encodeURIComponent(file.name)); }catch(e){} flash&&flash('Link copied'); close(); }}><Icon name="link" size={14}/>Copy link</button>
+            <button type="button" className="btn btn-ghost" onClick={()=>{ try{ navigator.clipboard.writeText(location.href.split('#')[0]+'#tv-'+encodeURIComponent(file.name)); }catch(e){} flash&&flash('Link copied'); close(); }}><Icon name="link" size={14}/>Copy link</button>
             <span style={{flex:1}}></span>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={close}>Cancel</button>
-            <button type="button" className="btn btn-primary btn-sm" disabled={!who.length || !(inc.original||inc.mt||inc.summary)}
+            <button type="button" className="btn btn-ghost" onClick={close}>Cancel</button>
+            <button type="button" className="btn btn-primary" disabled={!who.length || !(inc.original||inc.mt||inc.summary)}
               onClick={()=>{ flash&&flash('Shared with '+who.map(id=>PEOPLE[id].name.split(' ')[0]).join(', ')); close(); }}>Share</button>
           </div>
         </div>
@@ -276,7 +276,7 @@ function TvDonovan({file, sample, version, to, onClose}){
       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-3) var(--space-3-5)',borderBottom:'1px solid var(--border)'}}>
         <FleetToken size={24}/>
         <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',flex:1}}>Ask Donovan</span>
-        <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close Ask Donovan"><Icon name="x" size={17}/></button>
+        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close Ask Donovan"><Icon name="x" size={17}/></button>
       </div>
       <div style={{padding:'var(--space-2-5) var(--space-3-5) 0'}}>
         <div style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',maxWidth:'100%',height:26,padding:'0 var(--space-2-5)',borderRadius:13,background:'var(--secondary)',fontSize:'var(--text-xs)',color:'var(--secondary-foreground)'}}>
@@ -384,7 +384,7 @@ function TransversionModal({onClose, flash}){
   const paneHead = (label, extra, onCollapse, side='left', name=label)=>(
     <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:'var(--space-2-5) var(--space-2-5) var(--space-2-5) var(--space-4)',borderBottom:'1px solid var(--border)',background:'#fff',minHeight:44}}>
       {label && <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)'}}>{label}</span>}{extra}
-      {onCollapse && <button className="btn btn-ghost btn-icon btn-sm" style={{marginLeft:'auto',flex:'none'}} aria-label={'Collapse '+name} title={'Collapse '+name} onClick={onCollapse}><PanelIcon side={side}/></button>}
+      {onCollapse && <button className="btn btn-ghost btn-icon" style={{marginLeft:'auto',flex:'none'}} aria-label={'Collapse '+name} title={'Collapse '+name} onClick={onCollapse}><PanelIcon side={side}/></button>}
     </div>
   );
 

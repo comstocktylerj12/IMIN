@@ -140,7 +140,7 @@ function PreferencesPage({ setPage }) {
             <div aria-live="polite" className="muted" style={{ fontSize: 'var(--text-xs)', display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', minHeight: 18 }}>
               {saved ? <React.Fragment><Icon name="check_circle" size={14} style={{ color: 'var(--success-foreground)' }} />Saved</React.Fragment> : 'Changes save automatically'}
             </div>
-            <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start', paddingLeft: 'var(--space-1-5)' }} onClick={reset}><Icon name="undo" size={14} />Reset to defaults</button>
+            <button className="btn btn-ghost" style={{ justifyContent: 'flex-start', paddingLeft: 'var(--space-1-5)' }} onClick={reset}><Icon name="undo" size={14} />Reset to defaults</button>
           </div>
         </nav>
 

@@ -96,7 +96,7 @@ function TeamModal({ onClose }) {
             <div style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', letterSpacing: '-.02em' }}>Team Workload</div>
             <div className="muted" style={{ fontSize: 'var(--text-xs)' }}>5 of 8 active · 68% capacity · bottlenecks this week</div>
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17} /></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17} /></button>
         </div>
         <div style={{ padding: 'var(--space-5) var(--space-5)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3-5)' }}>
@@ -186,7 +186,7 @@ function CtaCard({ icon, title, text, action, actionIcon, onClick, color, tint, 
         </div>
         <p style={{ margin: 0, fontSize: 'var(--text-sm)', lineHeight: 1.45, color: 'var(--secondary-foreground)', textWrap: 'pretty', maxWidth: 340 }}>{text}</p>
         <div style={{ flex: 1 }}></div>
-        <button className="btn btn-sm" onClick={onClick}
+        <button className="btn" onClick={onClick}
           style={{ alignSelf: 'flex-start', marginTop: 'var(--space-1)', background: '#fff', color, border: '1px solid ' + withAlpha(color,'55'), boxShadow: 'var(--shadow-sm)', fontWeight: 'var(--weight-semibold)' }}
           onMouseEnter={(e) => { e.currentTarget.style.background = color; e.currentTarget.style.color = '#fff'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = color; }}>
@@ -297,7 +297,7 @@ function SnapshotRow({ setPage }) {
             <div className="muted" style={{ fontSize: 'var(--text-sm)', marginTop: 1 }}>This week at a glance</div>
           </div>
         </div>
-        <button className="btn btn-ghost btn-sm" onClick={() => setPage('metrics')}>View metrics report<Icon name="arrow_right" size={14} /></button>
+        <button className="btn btn-ghost" onClick={() => setPage('metrics')}>View metrics report<Icon name="arrow_right" size={14} /></button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)' }}>
         {KPIS.map((k, i) => {
@@ -332,7 +332,7 @@ function DashFavorites({ setPage }) {
   return (
     <div className="card card-pad">
       <SectionHead title="Favorited collections" icon="star_fill" sub="Folders you starred, for quick access"
-        action={<button className="btn btn-ghost btn-sm" onClick={() => setPage('explore')}>Open Explore<Icon name="arrow_right" size={14} /></button>} />
+        action={<button className="btn btn-ghost" onClick={() => setPage('explore')}>Open Explore<Icon name="arrow_right" size={14} /></button>} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: 'var(--space-2-5)' }}>
         {favs.map((f) =>
         <button key={f.id} onClick={() => setPage('explore')}
@@ -377,7 +377,7 @@ function FilesWatching({ setPage }) {
     <div className="card card-pad">
       <SectionHead title="Files watching" icon="eye" sub="Files you follow — you’re told when they change"
         sub="Files you marked as valuable, still in a workflow"
-        action={<button className="btn btn-ghost btn-sm" onClick={() => setPage('explore')}>Manage<Icon name="arrow_right" size={14} /></button>} />
+        action={<button className="btn btn-ghost" onClick={() => setPage('explore')}>Manage<Icon name="arrow_right" size={14} /></button>} />
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {rows.slice(0, 6).map((f, i) => {
           const t = WATCH_TONE[f.tone];
@@ -409,7 +409,7 @@ function DashMetrics({ setPage }) {
   return (
     <div className="card card-pad">
       <SectionHead title="Metrics" icon="chart" sub="Last 7 days · your teams"
-        action={<button className="btn btn-ghost btn-sm" onClick={() => setPage('metrics')}>View metrics report<Icon name="arrow_right" size={14} /></button>} />
+        action={<button className="btn btn-ghost" onClick={() => setPage('metrics')}>View metrics report<Icon name="arrow_right" size={14} /></button>} />
       <div className="cq-metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)' }}>
         {DASH_METRICS.map((k, i) =>
         <button key={k.label} onClick={() => setPage('metrics')} title="Open detailed metrics"
@@ -529,7 +529,7 @@ function RoleWork({ role, setPage }) {
                 <div className="muted" style={{ fontSize: 'var(--text-xs)', lineHeight: 1.35, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k.label ? k.label + ' · ' : ''}{t.meta}</div>
               </div>
               <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-medium)', color: t.urgent ? 'var(--destructive)' : 'var(--secondary-foreground)', display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', flex: 'none' }}><Icon name="clock" size={13} />{t.due}</span>
-              <button className="btn btn-secondary btn-sm" style={{ flex: 'none', minWidth: 76 }} onClick={() => t.onOpen ? t.onOpen() : setPage(k.page)} aria-label={k.action + ' ' + t.title}>{k.action}</button>
+              <button className="btn btn-secondary" style={{ flex: 'none', minWidth: 76 }} onClick={() => t.onOpen ? t.onOpen() : setPage(k.page)} aria-label={k.action + ' ' + t.title}>{k.action}</button>
             </div>);
         })}
       </div>
@@ -580,7 +580,7 @@ function MyWork({ openTask, setPage }) {
           </div>
         )}
       </div>
-      <button className="btn btn-ghost btn-sm" style={{ marginTop: 'var(--space-2)', width: '100%' }} onClick={() => setPage('tasks')}>Open Tasks board<Icon name="arrow_right" size={14} /></button>
+      <button className="btn btn-ghost" style={{ marginTop: 'var(--space-2)', width: '100%' }} onClick={() => setPage('tasks')}>Open Tasks board<Icon name="arrow_right" size={14} /></button>
     </div>);
 
 }
@@ -606,8 +606,8 @@ function RequestsQueue({ openTask, openCreate }) {
     <div className="card card-pad">
       <SectionHead title="Requests Queue" icon="inbox" sub="Requests you’ve made and where each one stands"
       action={<div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)' }}>
-        <button className="btn btn-ghost btn-sm" onClick={() => openMyRequests()}>View all<Icon name="chevron_right" size={14} /></button>
-        <button className="btn btn-primary btn-sm" onClick={() => setCreating(true)}><Icon name="plus" size={14} />New request</button>
+        <button className="btn btn-primary" onClick={() => setCreating(true)}><Icon name="plus" size={14} />New request</button>
+        <button className="btn btn-ghost" onClick={() => openMyRequests()}>View all<Icon name="arrow_right" size={14} /></button>
       </div>} />
       <div style={{ overflowX: 'auto', margin: '0 -8px' }}>
         <table className="tbl">

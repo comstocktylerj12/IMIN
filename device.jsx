@@ -71,10 +71,10 @@ function DeviceDetail({id, setPage, openPerson, flash}){
             </div>
             <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:'var(--space-3-5)'}}>
               <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap',justifyContent:'flex-end'}}>
-                <button className="btn btn-primary btn-sm" disabled={locked} style={locked?{opacity:.5,pointerEvents:'none'}:{}} onClick={()=>{window.__reviewFolder=d.name;setPage('review');}}><Icon name="files" size={15}/>Browse files</button>
-                <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Preparing export…')}><Icon name="download" size={15}/>Export</button>
+                <button className="btn btn-primary" disabled={locked} style={locked?{opacity:.5,pointerEvents:'none'}:{}} onClick={()=>{window.__reviewFolder=d.name;setPage('review');}}><Icon name="files" size={15}/>Browse files</button>
+                <button className="btn btn-secondary" onClick={()=>flash&&flash('Preparing export…')}><Icon name="download" size={15}/>Export</button>
                 <Menu label="Device actions" width={228}
-                  trigger={({props})=><button {...props} className="btn btn-ghost btn-sm" aria-label="More device actions" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
+                  trigger={({props})=><button {...props} className="btn btn-ghost" aria-label="More device actions" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
                   items={[
                     {icon:'route', label:'Chain of custody', onSelect:()=>setCocOpen(true)},
                     {icon:'shield_check', label:'Verify integrity', onSelect:()=>flash&&flash('Re‑verifying hash…')},
@@ -142,7 +142,7 @@ function DeviceDetail({id, setPage, openPerson, flash}){
             <span style={{width:52,height:52,borderRadius:14,background:'var(--destructive-subtle)',color:'var(--destructive)',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><Icon name="lock" size={26}/></span>
             <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',marginTop:'var(--space-3-5)'}}>Device is locked</div>
             <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1-5)',maxWidth:380,margin:'var(--space-1-5) auto 0',lineHeight:1.55}}>This device is encrypted and awaiting passcode unlock before a forensic image can be taken. No content has been extracted yet.</div>
-            <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-4)'}} onClick={()=>flash&&flash('Unlock request submitted')}><Icon name="fingerprint" size={15}/>Request unlock</button>
+            <button className="btn btn-secondary" style={{marginTop:'var(--space-4)'}} onClick={()=>flash&&flash('Unlock request submitted')}><Icon name="fingerprint" size={15}/>Request unlock</button>
           </div>
         ) : (
           <DeviceArtifacts device={d} flash={flash}/>

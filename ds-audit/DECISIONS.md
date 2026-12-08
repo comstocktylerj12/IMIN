@@ -314,3 +314,11 @@ Resolved: DS-031, DS-032. Inventory is now 26/26 in the live guide and 26/26 wit
   - §4.2a Avatars, §4.8 Page Header, §4.11 Empty States, §4.13 Tabs, §4.16 work queues, §4.19 Switch, §5.4 Settings rows
   - pointers in §4.6 (StatCard) and §4.15 (ScopeTabs and LeSeg are look-alikes, see DS-018)
 - §4.21–4.23 moved back under §4, before §5 Layout Patterns, and put in order.
+
+### D-034 — One button size
+Status: Approved (2026-12-08, Tyler: "default button size for just about all buttons should be 32px height, 14px font, padding 0 12px"; exceptions: "Only icon buttons in dense rows")
+Rule: Every button uses the default size: 32px tall, 14px text, `padding: 0 12px`. `.btn-sm` (26px) is only for icon-only buttons inside dense rows.
+Change:
+- 183 text buttons and 35 icon buttons (dialog closes, panel headers, toolbars) moved from 26px to 32px. 24 icon buttons in dense rows stay small.
+- Three inline `height:26` overrides and one `height:30` override were removed.
+Also (Tyler): on the dashboard Requests Queue, "View all" now sits to the right of "New request" and uses the same `arrow_right` icon as "Open Explore" and "Manage".

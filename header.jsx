@@ -318,7 +318,7 @@ function FleetPanel({ setPage, openRun, close, glyph, flat, framing, runningCoun
         {live.length>0 && <div className="eyebrow" style={{padding:'var(--space-2-5) var(--space-2) var(--space-1-5)'}}>Working now · {live.length}</div>}
         {live.map(r=><Row key={r.id} r={r}/>)}
       </div>
-      <button className="btn btn-ghost btn-sm" style={{width:'100%',borderRadius:0,borderTop:'1px solid var(--border)',height:40}} onClick={()=>{close();(window.__goAgents?window.__goAgents():setPage('agents'));}}>
+      <button className="btn btn-ghost" style={{width:'100%',borderRadius:0,borderTop:'1px solid var(--border)',height:40}} onClick={()=>{close();(window.__goAgents?window.__goAgents():setPage('agents'));}}>
         Open in Tasks · List<Icon name="arrow_right" size={14}/>
       </button>
     </div>

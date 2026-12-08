@@ -152,7 +152,7 @@ function SearchesBoard({onSearch, flash}){
               <div style={qSt}>{sv.query}</div>
               <div style={metaSt}>{sv.files} files · {sv.when}</div>
             </button>
-            <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2-5)'}} onClick={()=>subscribe(sv)}><Icon name="bell" size={14}/>Subscribe</button>
+            <button className="btn btn-secondary" style={{marginTop:'var(--space-2-5)'}} onClick={()=>subscribe(sv)}><Icon name="bell" size={14}/>Subscribe</button>
           </div>
         ))}
       </SearchCol>
@@ -258,7 +258,7 @@ function MapSearch({flash, setPage}){
           style={mode!=='idle'?{}:{borderColor:'var(--border-strong)'}}>
           <Icon name="polygon" size={16}/>{mode==='idle'?'Draw area':'Redraw'}
         </button>
-        <button onClick={clear} className="btn btn-ghost btn-sm" disabled={!pts.length}
+        <button onClick={clear} className="btn btn-ghost" disabled={!pts.length}
           style={{opacity:pts.length?1:.45,pointerEvents:pts.length?'auto':'none',border:'1px solid var(--border-strong)'}}>
           <Icon name="trash" size={14}/>Clear
         </button>
@@ -371,7 +371,7 @@ function MapSearch({flash, setPage}){
                 <span style={{width:42,height:42,borderRadius:11,background:'var(--accent-subtle)',color:'var(--accent)',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><Icon name="polygon" size={21}/></span>
                 <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',marginTop:'var(--space-3)'}}>Query by area</div>
                 <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1)',lineHeight:1.5}}>Draw a polygon to return every geotagged item that falls inside it.</div>
-                <button className="btn btn-primary btn-sm" style={{marginTop:'var(--space-3-5)'}} onClick={start}><Icon name="polygon" size={14}/>Draw area</button>
+                <button className="btn btn-primary" style={{marginTop:'var(--space-3-5)'}} onClick={start}><Icon name="polygon" size={14}/>Draw area</button>
               </div>
             </div>
           )}
@@ -420,7 +420,7 @@ function MapSearch({flash, setPage}){
                 <div style={{textAlign:'center',padding:'var(--space-6) var(--space-2)'}}>
                   <span style={{width:38,height:38,borderRadius:10,background:'var(--background)',color:'var(--ink-4)',display:'inline-flex',alignItems:'center',justifyContent:'center',border:'1px solid var(--border)'}}><Icon name="search" size={18}/></span>
                   <div style={{fontSize:'var(--text-sm)',color:'var(--muted-foreground)',marginTop:'var(--space-2-5)',fontWeight:'var(--weight-medium)'}}>No geotagged items in this area.</div>
-                  <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-3)'}} onClick={start}>Redraw area</button>
+                  <button className="btn btn-secondary" style={{marginTop:'var(--space-3)'}} onClick={start}>Redraw area</button>
                 </div>
               ) : (
                 <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
@@ -449,8 +449,8 @@ function MapSearch({flash, setPage}){
               )}
               {inside.length>0 && (
                 <div style={{display:'flex',gap:'var(--space-2)',marginTop:'var(--space-3-5)',paddingTop:'var(--space-3-5)',borderTop:'1px solid var(--border)'}}>
-                  <button className="btn btn-primary btn-sm" style={{flex:1}} onClick={()=>flash&&flash(`${inside.length} items added to a new collection`)}><Icon name="download" size={14}/>Export {inside.length}</button>
-                  <button className="btn btn-secondary btn-sm" onClick={saveArea}><Icon name="bookmark" size={14}/>Save</button>
+                  <button className="btn btn-primary" style={{flex:1}} onClick={()=>flash&&flash(`${inside.length} items added to a new collection`)}><Icon name="download" size={14}/>Export {inside.length}</button>
+                  <button className="btn btn-secondary" onClick={saveArea}><Icon name="bookmark" size={14}/>Save</button>
                 </div>
               )}
             </div>
@@ -583,7 +583,7 @@ function NewSubscriptionModal({onClose, onCreate, prefill}){
               <div className="muted" style={{fontSize:'var(--text-xs)'}}>Save a search and get alerted when new matches land</div>
             </div>
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
         <div style={{padding:'var(--space-5) var(--space-6)',display:'flex',flexDirection:'column',gap:'var(--space-5)',overflowY:'auto'}}>
           <div>
@@ -661,7 +661,7 @@ function SubscriptionSearches({flash, setPage, onSearch}){
           </div>
         </div>
         <div style={{flex:1}}></div>
-        <button className="btn btn-primary btn-sm" onClick={()=>setShowNew(true)}><Icon name="plus" size={15} sw={2.2}/>New subscription</button>
+        <button className="btn btn-primary" onClick={()=>setShowNew(true)}><Icon name="plus" size={15} sw={2.2}/>New subscription</button>
       </div>
       {showNew && <NewSubscriptionModal onClose={()=>setShowNew(false)} onCreate={createSub}/>}
 
@@ -718,8 +718,8 @@ function SubscriptionSearches({flash, setPage, onSearch}){
                   </div>
                 </div>
                 <div style={{display:'flex',gap:'var(--space-2)',flex:'none'}}>
-                  {selNew>0 && <button className="btn btn-secondary btn-sm" onClick={()=>markRead(sel.id)}><Icon name="check" size={14}/>Mark read</button>}
-                  <button className="btn btn-primary btn-sm" onClick={()=>openInSearch(sel)}><Icon name="search" size={14}/>Open in Search</button>
+                  {selNew>0 && <button className="btn btn-secondary" onClick={()=>markRead(sel.id)}><Icon name="check" size={14}/>Mark read</button>}
+                  <button className="btn btn-primary" onClick={()=>openInSearch(sel)}><Icon name="search" size={14}/>Open in Search</button>
                 </div>
               </div>
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginTop:'var(--space-3-5)',fontFamily:'ui-monospace,Menlo,monospace',fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',
@@ -735,7 +735,7 @@ function SubscriptionSearches({flash, setPage, onSearch}){
                   <span style={{width:44,height:44,borderRadius:12,background:'var(--accent-subtle)',color:'var(--accent)',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><Icon name="bell" size={22}/></span>
                   <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',marginTop:'var(--space-3)'}}>Watching for matches</div>
                   <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1)',maxWidth:340,marginLeft:'auto',marginRight:'auto',lineHeight:1.5}}>This subscription is live. New results will appear here as they arrive{sel.cadence==='Realtime'?' in real time':' on the '+sel.cadence.toLowerCase()+' run'}.</div>
-                  <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-4)'}} onClick={()=>openInSearch(sel)}><Icon name="search" size={14}/>Run it now in Search</button>
+                  <button className="btn btn-secondary" style={{marginTop:'var(--space-4)'}} onClick={()=>openInSearch(sel)}><Icon name="search" size={14}/>Run it now in Search</button>
                 </div>
               )}
               {selNew>0 && (

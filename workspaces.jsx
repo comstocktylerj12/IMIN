@@ -29,7 +29,7 @@ function WorkspaceDetail({id, setPage, openTask, openCreate, flash, onSearch}){
           : (
           <div className="card card-pad">
             <SectionHead title="Recent items" sub={`Latest in ${w.name}`} icon={w.icon}
-              action={<button className="btn btn-secondary btn-sm" onClick={()=>setPage('tasks')}>Open board<Icon name="arrow_right" size={14}/></button>}/>
+              action={<button className="btn btn-secondary" onClick={()=>setPage('tasks')}>Open board<Icon name="arrow_right" size={14}/></button>}/>
             <div style={{display:'flex',flexDirection:'column'}}>
               {TASKS.filter((t,i)=> i%2 === (wid==='teams'?1:0)).slice(0,6).map((t,i)=>(
                 <div key={t.id} onClick={()=>openTask(t.id)} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3) var(--space-1-5)',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8}}
@@ -315,7 +315,7 @@ function FolderGrid({filter, setPage, flash, view='card', ff=FOLDER_FILTER_DEFAU
   if(!list.length) return (
     <div style={{textAlign:'center',padding:'var(--space-10) 0'}}>
       <Empty label={ff.fav && folderFilterCount(ff)===1 ? "No favorite folders yet." : "No folders match these filters."}/>
-      {folderFilterCount(ff)>0 && <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2-5)'}} onClick={resetFilters}>Clear filters</button>}
+      {folderFilterCount(ff)>0 && <button className="btn btn-secondary" style={{marginTop:'var(--space-2-5)'}} onClick={resetFilters}>Clear filters</button>}
     </div>);
   const star=(f)=><FavStar on={!!favs[f.id]} onToggle={()=>toggleFav(f.id)}/>;
   // View Files → search results with this folder as an active filter
@@ -461,7 +461,7 @@ function CollectionDetails({folder:f, onClose, onOpen}){
         <div style={{padding:'var(--space-5) var(--space-6) var(--space-4)',borderBottom:'1px solid var(--border)'}}>
           <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'var(--space-3)',marginBottom:'var(--space-3-5)'}}>
             <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)'}}>Collection details</span>
-            <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} title="Close"><Icon name="x" size={17}/></button>
+            <button className="btn btn-ghost btn-icon" onClick={onClose} title="Close"><Icon name="x" size={17}/></button>
           </div>
           <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3-5)'}}>
             <span style={{width:42,height:42,borderRadius:11,background:withAlpha(f.color,'1a'),color:f.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="collections" size={21}/></span>
@@ -797,7 +797,7 @@ function CreateModal({onClose, onCreate}){
             <span style={{width:32,height:32,borderRadius:9,background:'var(--primary-tint)',color:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="check_square" size={17}/></span>
             <span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em'}}>Create task</span>
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
         <div style={{padding:'var(--space-5) var(--space-6)',display:'flex',flexDirection:'column',gap:'var(--space-5)'}}>
           <div>

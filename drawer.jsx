@@ -15,13 +15,13 @@ function TaskDrawer({task, onClose, moveTask}){
               <span className="muted" style={{fontSize:'var(--text-xs)'}}>{task.workspace} workspace</span>
             </div>
             <div style={{display:'flex',gap:'var(--space-1)'}}>
-              <button className="btn btn-ghost btn-icon btn-sm" title="Copy link" aria-label="Copy link to task" onClick={()=>{ try{navigator.clipboard.writeText(location.href.split('#')[0]+'#'+task.id);}catch(e){} window.__flash&&window.__flash('Link copied · '+task.id); }}><Icon name="link" size={16}/></button>
-              <Menu label="Task actions" width={220} trigger={({props})=><button {...props} className="btn btn-ghost btn-icon btn-sm" aria-label="More task actions" title="More"><Icon name="dots-vertical" size={16}/></button>}
+              <button className="btn btn-ghost btn-icon" title="Copy link" aria-label="Copy link to task" onClick={()=>{ try{navigator.clipboard.writeText(location.href.split('#')[0]+'#'+task.id);}catch(e){} window.__flash&&window.__flash('Link copied · '+task.id); }}><Icon name="link" size={16}/></button>
+              <Menu label="Task actions" width={220} trigger={({props})=><button {...props} className="btn btn-ghost btn-icon" aria-label="More task actions" title="More"><Icon name="dots-vertical" size={16}/></button>}
                 items={[{icon:'copy',label:'Duplicate task',onSelect:()=>window.__flash&&window.__flash('Task duplicated')},
                   {icon:'folder',label:'Move to workspace…',onSelect:()=>window.__flash&&window.__flash('Choose a workspace…')},
                   {icon:'bell',label:'Watch task',onSelect:()=>window.__flash&&window.__flash('You’ll be notified about changes')},
                   'sep',{icon:'trash',label:'Delete task',danger:true,onSelect:()=>{ window.__flash&&window.__flash('Task deleted'); onClose(); }}]}/>
-              <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} title="Close" aria-label="Close"><Icon name="x" size={17}/></button>
+              <button className="btn btn-ghost btn-icon" onClick={onClose} title="Close" aria-label="Close"><Icon name="x" size={17}/></button>
             </div>
           </div>
           <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3)'}}>

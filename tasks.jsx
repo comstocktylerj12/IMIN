@@ -332,10 +332,10 @@ function CalendarView({ openTask, openCreate }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
           <span style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', letterSpacing: '-.02em' }}>June 2026</span>
           <div style={{ display: 'flex', gap: 'var(--space-0-5)' }}>
-            <button aria-label="Previous month" title="Previous month" className="btn btn-ghost btn-icon btn-sm"><Icon name="chevron_left" size={16} /></button>
-            <button aria-label="Next month" title="Next month" className="btn btn-ghost btn-icon btn-sm"><Icon name="chevron_right" size={16} /></button>
+            <button aria-label="Previous month" title="Previous month" className="btn btn-ghost btn-icon"><Icon name="chevron_left" size={16} /></button>
+            <button aria-label="Next month" title="Next month" className="btn btn-ghost btn-icon"><Icon name="chevron_right" size={16} /></button>
           </div>
-          <button className="btn btn-secondary btn-sm">Today</button>
+          <button className="btn btn-secondary">Today</button>
         </div>
         <div style={{ display: 'flex', gap: 'var(--space-1)', background: 'var(--seg-track)', padding: 'var(--space-1)', borderRadius: 8 }}>
           {['month', 'week'].map((m) =>

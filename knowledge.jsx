@@ -103,7 +103,7 @@ function KnowledgeWorkspace({setPage, flash}){
                   );
                 })}
               </div>
-              <button className="btn btn-secondary btn-sm" style={{width:'100%',marginTop:'var(--space-3)'}} onClick={()=>flash&&flash('Connect a new source')}><Icon name="plus" size={14}/>Connect a source</button>
+              <button className="btn btn-secondary" style={{width:'100%',marginTop:'var(--space-3)'}} onClick={()=>flash&&flash('Connect a new source')}><Icon name="plus" size={14}/>Connect a source</button>
             </div>
 
             <div className="card card-pad" data-tour="lang-capture">
@@ -120,8 +120,8 @@ function KnowledgeWorkspace({setPage, flash}){
                     </div>
                     <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5,marginBottom:'var(--space-2-5)'}}>{c.text}</div>
                     <div style={{display:'flex',gap:'var(--space-2)'}}>
-                      <button className="btn btn-primary btn-sm" style={{flex:1}} onClick={()=>imp(i)}><Icon name="download" size={13}/>Import</button>
-                      <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)'}} onClick={()=>setCapture(cc=>cc.filter((_,j)=>j!==i))}>Dismiss</button>
+                      <button className="btn btn-primary" style={{flex:1}} onClick={()=>imp(i)}><Icon name="download" size={13}/>Import</button>
+                      <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)'}} onClick={()=>setCapture(cc=>cc.filter((_,j)=>j!==i))}>Dismiss</button>
                     </div>
                   </div>
                 ))}

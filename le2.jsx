@@ -481,7 +481,7 @@ function LeArchive({items, onClose, onOpen, flash}){
               {tab==='completed' ? 'Completed '+leAgo(i.completedAt).toLowerCase() : (LE_HOLD[i.hold].label+' '+leAgo(i.heldAt).toLowerCase()+(i.holdReason?' — '+i.holdReason:''))}
             </div>
           </div>
-          {tab!=='completed' && <button className="btn btn-sm btn-secondary" onClick={()=>reopen(i)}><Icon name="undo" size={13}/>Reopen</button>}
+          {tab!=='completed' && <button className="btn btn-secondary" onClick={()=>reopen(i)}><Icon name="undo" size={13}/>Reopen</button>}
         </div>
       ))}
     </LeDrawer>
@@ -771,10 +771,10 @@ function LeQueue({items, role, onOpen, seenAt, markSeen, flash}){
   function action(r, t){
     const st = t ? leTaskStat(t) : leReqStat(r);
     const needsTranslator = t ? (st==='unassigned' || st==='awaittrans' || st==='awaittranscr') : (r.need==='translator' || r.need==='interpreter' || (r.rtype==='qc' && !r.tasks.length));
-    if(needsTranslator) return <button className="btn btn-sm btn-primary" onClick={()=>go(r.id)}><Icon name={isTranslator?'hand':'user_plus'} size={13}/>{isTranslator?'Claim':'Assign'}</button>;
-    if(st==='needqc') return <button className="btn btn-sm btn-primary" onClick={()=>go(r.id)}>{isTranslator?'Claim QC':'Assign QC'}</button>;
-    if(st==='needfmt') return <button className="btn btn-sm btn-primary" onClick={()=>go(r.id)}>{isTranslator?'Claim':'Assign formatter'}</button>;
-    return <button className="btn btn-sm btn-secondary" onClick={()=>go(r.id)}>View</button>;
+    if(needsTranslator) return <button className="btn btn-primary" onClick={()=>go(r.id)}><Icon name={isTranslator?'hand':'user_plus'} size={13}/>{isTranslator?'Claim':'Assign'}</button>;
+    if(st==='needqc') return <button className="btn btn-primary" onClick={()=>go(r.id)}>{isTranslator?'Claim QC':'Assign QC'}</button>;
+    if(st==='needfmt') return <button className="btn btn-primary" onClick={()=>go(r.id)}>{isTranslator?'Claim':'Assign formatter'}</button>;
+    return <button className="btn btn-secondary" onClick={()=>go(r.id)}>View</button>;
   }
 
   return (
@@ -851,7 +851,7 @@ function LeQueue({items, role, onOpen, seenAt, markSeen, flash}){
                   <LeDueCell r={r}/>
                   <LeQStat k={st} sub={sub}/>
                   <div style={{display:'flex',alignItems:'center',justifyContent:'flex-end',gap:'var(--space-2)'}}>
-                    {split && <button className="btn btn-sm btn-secondary" aria-expanded={!!expanded} onClick={()=>setOpen(o=>({...o,[r.id]:!o[r.id]}))}>
+                    {split && <button className="btn btn-secondary" aria-expanded={!!expanded} onClick={()=>setOpen(o=>({...o,[r.id]:!o[r.id]}))}>
                       {r.tasks.length} tasks<Icon name="chevron_down" size={13} style={{transition:'transform .15s',transform:expanded?'rotate(180deg)':'none'}}/></button>}
                     {(!split || r.need) && action(r)}
                     <LeRowMenu item={r} role={role} onOpen={go} flash={flash}/>
@@ -1012,7 +1012,7 @@ function LeTaskPeople({item, t, items, role, flash, onBack}){
             {isTranslator ? (
               who ? <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-sm)'}}><LeAvatar id={who} size={24}/>{LE_TEAM_BY_ID[who].name}</div>
               : (needsThis || (field==='assignee' && !who)) ? (()=>{ const blk=claimBlock(field); return (
-                  <button className="btn btn-sm btn-primary" disabled={!!blk} onClick={()=>set(field,'tyler')}><Icon name="hand" size={13}/>{blk?'Can’t claim — '+blk:'Claim '+st.what}</button>); })()
+                  <button className="btn btn-primary" disabled={!!blk} onClick={()=>set(field,'tyler')}><Icon name="hand" size={13}/>{blk?'Can’t claim — '+blk:'Claim '+st.what}</button>); })()
               : <span className="muted" style={{fontSize:'var(--text-sm)'}}>Not assigned yet</span>
             ) : (
               <select id={id} value={who||''} disabled={past} onChange={e=>set(field, e.target.value)}
@@ -1089,8 +1089,8 @@ function LeTaskCard({item, t, items, role, flash, onBack, defaultOpen}){
               </div>
               {endErr && <div role="alert" style={{fontSize:'var(--text-xs)',color:'var(--destructive-hover)',marginTop:'var(--space-1-5)'}}>{endErr}</div>}
               <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)',marginTop:'var(--space-2-5)'}}>
-                <button className="btn btn-sm btn-ghost" onClick={()=>{ setEditing(false); setEnd(t.end); }}>Cancel</button>
-                <button className="btn btn-sm btn-primary" disabled={!!endErr} onClick={saveBoundary}>Move split</button>
+                <button className="btn btn-ghost" onClick={()=>{ setEditing(false); setEnd(t.end); }}>Cancel</button>
+                <button className="btn btn-primary" disabled={!!endErr} onClick={saveBoundary}>Move split</button>
               </div>
             </div>
           ) : splitting ? (
@@ -1100,16 +1100,16 @@ function LeTaskCard({item, t, items, role, flash, onBack, defaultOpen}){
                 {[2,3,4,5,6].filter(n=>n<=t.end-t.start).map(n=><option key={n} value={n}>{n}</option>)}</select>
               <span style={{fontSize:'var(--text-sm)'}}>equal parts, same people</span>
               <span style={{flex:1}}></span>
-              <button className="btn btn-sm btn-ghost" onClick={()=>setSplitting(false)}>Cancel</button>
-              <button className="btn btn-sm btn-primary" onClick={splitTask}>Split</button>
+              <button className="btn btn-ghost" onClick={()=>setSplitting(false)}>Cancel</button>
+              <button className="btn btn-primary" onClick={splitTask}>Split</button>
             </div>
           ) : (
             <React.Fragment>
               <LeTaskPeople item={item} t={t} items={items} role={role} flash={flash} onBack={onBack}/>
               {canEdit && (next || t.end-t.start>1) && (
                 <div style={{display:'flex',gap:'var(--space-1)',marginTop:'var(--space-2)',borderTop:'1px solid var(--border)',paddingTop:'var(--space-2)'}}>
-                  {next && next.stage!=='complete' && <button className="btn btn-sm btn-ghost" onClick={()=>setEditing(true)}><Icon name="pen" size={13}/>Move split</button>}
-                  {t.end-t.start>1 && <button className="btn btn-sm btn-ghost" onClick={()=>setSplitting(true)}><Icon name="split" size={13}/>Split</button>}
+                  {next && next.stage!=='complete' && <button className="btn btn-ghost" onClick={()=>setEditing(true)}><Icon name="pen" size={13}/>Move split</button>}
+                  {t.end-t.start>1 && <button className="btn btn-ghost" onClick={()=>setSplitting(true)}><Icon name="split" size={13}/>Split</button>}
                 </div>
               )}
             </React.Fragment>
@@ -1258,8 +1258,8 @@ function LeAssignPlan({item, items, flash}){
             <label htmlFor={'le-even-'+item.id}>Split evenly into</label>
             <select id={'le-even-'+item.id} value={parts} onChange={e=>setParts(+e.target.value)} style={{...leSelSt,width:60,height:28}}>
               {[2,3,4,5,6,8,10].filter(n=>n<=total).map(n=><option key={n} value={n}>{n}</option>)}</select>
-            <button className="btn btn-sm btn-secondary" onClick={()=>splitEven(parts)}>Split</button>
-            <button className="btn btn-sm btn-ghost" onClick={()=>setSplitting(false)}>Cancel</button>
+            <button className="btn btn-secondary" onClick={()=>splitEven(parts)}>Split</button>
+            <button className="btn btn-ghost" onClick={()=>setSplitting(false)}>Cancel</button>
           </span>
         ) : <button className="linkish" onClick={()=>setSplitting(true)} style={{border:0,background:'transparent',padding:0,cursor:'pointer',fontFamily:'inherit',fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)'}}>Split evenly…</button>)}
         {steps.length>1 && <button className="linkish" aria-pressed={extra} onClick={()=>setExtra(x=>!x)} style={{border:0,background:'transparent',padding:0,cursor:'pointer',fontFamily:'inherit',fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',marginLeft:'auto'}}>
@@ -1303,7 +1303,7 @@ function LeAssignment({item, items, role, flash, onBack}){
         </div>
       )}
       {single && manager && item.rtype!=='interpretation' && item.tasks[0].stage!=='complete' && item.tasks[0].end-item.tasks[0].start>1 && (
-        <button className="btn btn-sm btn-ghost" style={{marginTop:'var(--space-1-5)'}} onClick={()=>{
+        <button className="btn btn-ghost" style={{marginTop:'var(--space-1-5)'}} onClick={()=>{
           // splitting a single task: same people on every part, then adjust
           const t = item.tasks[0]; let seq = item.taskSeq||1;
           const made = leSplitEven(item, t.start, t.end, 2).map(([s,e],k)=>k===0?{...t,start:s,end:e}:{...t,n:++seq,start:s,end:e});
@@ -1384,11 +1384,11 @@ function LeTermPanel({item, flash}){
           <label className="sr-only" htmlFor="le-tb-note">Note</label>
           <input id="le-tb-note" value={form.note} onChange={e=>setForm(f=>({...f,note:e.target.value}))} placeholder="Note for linguists (optional)" style={inSt}/>
           <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-1-5)'}}>
-            <button className="btn btn-sm btn-ghost" onClick={()=>setAdding(false)}>Cancel</button>
-            <button className="btn btn-sm btn-primary" disabled={!form.src.trim()||!form.tgt.trim()} onClick={save}>Propose term</button>
+            <button className="btn btn-ghost" onClick={()=>setAdding(false)}>Cancel</button>
+            <button className="btn btn-primary" disabled={!form.src.trim()||!form.tgt.trim()} onClick={save}>Propose term</button>
           </div>
         </div>
-      ) : <button className="btn btn-sm btn-secondary" style={{width:'100%',marginBottom:'var(--space-3)'}} onClick={()=>setAdding(true)}><Icon name="plus" size={13}/>Propose a term</button>}
+      ) : <button className="btn btn-secondary" style={{width:'100%',marginBottom:'var(--space-3)'}} onClick={()=>setAdding(true)}><Icon name="plus" size={13}/>Propose a term</button>}
       {shown.length===0 && <div className="muted" style={{fontSize:'var(--text-sm)',padding:'var(--space-2-5) 0'}}>{list.length?'No terms match.':'No '+item.lang+' terms yet.'}</div>}
       <div style={{display:'flex',flexDirection:'column'}}>
         {shown.map((t,i)=>(
@@ -1425,7 +1425,7 @@ function LeSessionPanel({item, showList, setShowList}){
   return (
     <div style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',background:'var(--background)'}}>
       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-2) var(--space-3)',borderBottom:'1px solid var(--border)',background:'#fff'}}>
-        <button className="btn btn-ghost btn-icon btn-sm" aria-label={showList?'Hide request details':'Show request details'} onClick={()=>setShowList(v=>!v)}><PanelIcon side="left" open={showList}/></button>
+        <button className="btn btn-ghost btn-icon" aria-label={showList?'Hide request details':'Show request details'} onClick={()=>setShowList(v=>!v)}><PanelIcon side="left" open={showList}/></button>
         <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)'}}>Session</span>
       </div>
       <div style={{flex:1,overflowY:'auto',padding:'var(--space-6)'}}>
@@ -1496,7 +1496,7 @@ function LeDetail({item, items, role, onBack, flash}){
                     {item.hold ? <LePill m={LE_HOLD[item.hold]}/> : <LeStatus r={item}/>}
                     {!item.hold && item.stage!=='complete' && !isTranslator && (
                       <LeMenu label="Request actions" width={220}
-                        button={({props})=><button {...props} className="btn btn-ghost btn-icon btn-sm" aria-label="More actions for this request"><Icon name="dots-vertical" size={17}/></button>}
+                        button={({props})=><button {...props} className="btn btn-ghost btn-icon" aria-label="More actions for this request"><Icon name="dots-vertical" size={17}/></button>}
                         items={[['clock','Place on hold…',null,()=>setHolding('on_hold')], ['x','Cancel request…',null,()=>setHolding('cancelled'),true]]}/>
                     )}
                   </span>
@@ -1507,8 +1507,8 @@ function LeDetail({item, items, role, onBack, flash}){
                     <input id="le-reason" autoFocus value={reason} onChange={e=>setReason(e.target.value)} placeholder={holding==='cancelled'?'e.g. duplicate request':'e.g. waiting on cleaner audio'}
                       style={{width:'100%',height:32,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)',fontSize:'var(--text-sm)',fontFamily:'inherit',marginBottom:'var(--space-2-5)',background:'#fff'}}/>
                     <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)'}}>
-                      <button className="btn btn-sm btn-secondary" onClick={()=>{setHolding(null);setReason('');}}>Keep request</button>
-                      <button className={'btn btn-sm '+(holding==='cancelled'?'btn-danger':'btn-primary')} onClick={hold}>{holding==='cancelled'?'Cancel request':'Place on hold'}</button>
+                      <button className="btn btn-secondary" onClick={()=>{setHolding(null);setReason('');}}>Keep request</button>
+                      <button className={'btn '+(holding==='cancelled'?'btn-danger':'btn-primary')} onClick={hold}>{holding==='cancelled'?'Cancel request':'Place on hold'}</button>
                     </div>
                   </div>
                 )}
@@ -1540,7 +1540,7 @@ function LeDetail({item, items, role, onBack, flash}){
                   <div className="le-note" style={{background:LE_HOLD[item.hold].tint,borderColor:'transparent'}}>
                     <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1)',color:LE_HOLD[item.hold].color}}>{LE_HOLD[item.hold].label} {leAgo(item.heldAt).toLowerCase()}</div>
                     <div style={{fontSize:'var(--text-base)',lineHeight:1.5,marginBottom:'var(--space-2-5)'}}>{item.holdReason||'No reason given.'}</div>
-                    <button className="btn btn-secondary btn-sm" onClick={reopen}><Icon name="undo" size={13}/>Reopen</button>
+                    <button className="btn btn-secondary" onClick={reopen}><Icon name="undo" size={13}/>Reopen</button>
                   </div>
                 )}
               </section>
@@ -1703,7 +1703,7 @@ function LeAssignPanel({setPage}){
           <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)'}}>Needs assignment</div>
           <div className="muted" style={{fontSize:'var(--text-sm)'}}>{un.length} request{un.length===1?'':'s'} waiting for someone to be assigned</div>
         </div>
-        <button className="btn btn-secondary btn-sm" onClick={()=>open(null)}>Open queue<Icon name="arrow_right" size={14}/></button>
+        <button className="btn btn-secondary" onClick={()=>open(null)}>Open queue<Icon name="arrow_right" size={14}/></button>
       </div>
       {un.slice(0,4).map(i=>{ const d=leDue(i); return (
         <div key={i.id} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
@@ -1715,7 +1715,7 @@ function LeAssignPanel({setPage}){
           <LeStatus r={i}/>
           <TrPill map={TR_PRIORITY} k={i.priority}/>
           <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)',color:d.tone,width:90,textAlign:'right'}}>{d.label}</span>
-          <button className="btn btn-sm btn-primary" onClick={()=>open(i.id)}>Assign</button>
+          <button className="btn btn-primary" onClick={()=>open(i.id)}>Assign</button>
         </div>
       ); })}
       {un.length===0 && <div className="muted" style={{padding:'var(--space-5) var(--space-5)',fontSize:'var(--text-sm)'}}>Everything is assigned.</div>}

@@ -112,7 +112,7 @@ function EvidencePicker({existing, onAdd, onClose}){
             <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em'}}>Attach evidence</div>
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>Add supporting material from across your workspace</div>
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
         <div style={{padding:'var(--space-3) var(--space-5)',borderBottom:'1px solid var(--border)',flex:'none'}}>
           <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',height:38,padding:'0 var(--space-3)',border:'1px solid var(--border-strong)',borderRadius:9,background:'#fff'}}>
@@ -141,7 +141,7 @@ function EvidencePicker({existing, onAdd, onClose}){
         </div>
         <div style={{padding:'var(--space-3) var(--space-5)',borderTop:'1px solid var(--border)',display:'flex',justifyContent:'space-between',alignItems:'center',background:'var(--background)',flex:'none'}}>
           <span className="muted" style={{fontSize:'var(--text-xs)'}}>{existing.length} attached</span>
-          <button className="btn btn-primary btn-sm" onClick={onClose}>Done</button>
+          <button className="btn btn-primary" onClick={onClose}>Done</button>
         </div>
       </Dialog>
   );
@@ -172,7 +172,7 @@ function PrepEditor({cfg, onBack, setPage, flash}){
     <div className="rise">
       <div style={{position:'sticky',top:'var(--header-h)',zIndex:40,background:'rgba(255,255,255,.85)',backdropFilter:'blur(10px)',borderBottom:'1px solid var(--border)'}}>
         <div className="page" style={{padding:'var(--space-3) var(--space-8)',display:'flex',alignItems:'center',gap:'var(--space-3-5)'}}>
-          <button onClick={onBack} className="btn btn-secondary btn-sm"><Icon name="chevron_left" size={15} sw={2.2}/>Prep</button>
+          <button onClick={onBack} className="btn btn-secondary"><Icon name="chevron_left" size={15} sw={2.2}/>Prep</button>
           <span style={{width:1,height:24,background:'var(--border-strong)'}}></span>
           <span style={{width:28,height:28,borderRadius:8,background:t.tint,color:t.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={t.icon} size={15}/></span>
           <div style={{minWidth:0,flex:1}}>
@@ -180,8 +180,8 @@ function PrepEditor({cfg, onBack, setPage, flash}){
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>{t.name} · Draft</div>
           </div>
           <span style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)'}}><span style={{width:6,height:6,borderRadius:'50%',background:'var(--success)'}}></span>Auto-saved</span>
-          <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Saved to drafts')}><Icon name="check" size={14}/>Save</button>
-          <button className="btn btn-primary btn-sm" onClick={()=>{flash&&flash('Submitted to Memos for review');setPage('memos');}}><Icon name="send" size={14}/>Submit to review</button>
+          <button className="btn btn-secondary" onClick={()=>flash&&flash('Saved to drafts')}><Icon name="check" size={14}/>Save</button>
+          <button className="btn btn-primary" onClick={()=>{flash&&flash('Submitted to Memos for review');setPage('memos');}}><Icon name="send" size={14}/>Submit to review</button>
         </div>
       </div>
 
@@ -225,7 +225,7 @@ function PrepEditor({cfg, onBack, setPage, flash}){
                     <button onClick={()=>removeEvidence(ev.id)} title="Remove" style={{border:0,background:'transparent',cursor:'pointer',color:'var(--ink-4)',padding:'var(--space-0-5)',flex:'none'}}><Icon name="x" size={14}/></button>
                   </div>
                 );})}
-                <button onClick={()=>setPick(true)} className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-0-5)',justifyContent:'center'}}><Icon name="plus" size={13}/>Attach more</button>
+                <button onClick={()=>setPick(true)} className="btn btn-secondary" style={{marginTop:'var(--space-0-5)',justifyContent:'center'}}><Icon name="plus" size={13}/>Attach more</button>
               </div>
             }
           </div>

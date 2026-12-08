@@ -318,9 +318,9 @@ function SubjectDossier({id, setPage, openEntity, flash}){
             </div>
           </div>
           <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
-            <button className="btn btn-primary btn-sm" onClick={()=>flash&&flash('Flagged for review')}><Icon name="flag" size={15}/>Flag for review</button>
-            <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Generating dossier report…')}><Icon name="file" size={15}/>Report</button>
-            <Menu label="Actions for this subject" width={232} trigger={({props})=><button {...props} className="btn btn-ghost btn-sm" aria-label="More actions for this subject" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
+            <button className="btn btn-primary" onClick={()=>flash&&flash('Flagged for review')}><Icon name="flag" size={15}/>Flag for review</button>
+            <button className="btn btn-secondary" onClick={()=>flash&&flash('Generating dossier report…')}><Icon name="file" size={15}/>Report</button>
+            <Menu label="Actions for this subject" width={232} trigger={({props})=><button {...props} className="btn btn-ghost" aria-label="More actions for this subject" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
                 items={[{icon:'link',label:'Copy link to dossier',onSelect:()=>{ try{navigator.clipboard.writeText(location.href);}catch(e){} flash&&flash('Link copied'); }},{icon:'bell',label:'Watch subject',onSelect:()=>flash&&flash('You’ll be notified about new activity')},{icon:'archive',label:'Add to a package…',onSelect:()=>flash&&flash('Choose a package…')},{icon:'download',label:'Export dossier (PDF)',onSelect:()=>flash&&flash('Generating PDF…')},{icon:'history',label:'View change history',onSelect:()=>flash&&flash('Opening history…')}]}/>
           </div>
         </div>
@@ -523,7 +523,7 @@ function IdentitySection({D, flash}){
                   <div className="muted" style={{fontSize:'var(--text-xs)',fontFamily:'ui-monospace,Menlo,monospace'}}>{d.value} · {d.exhibit}</div>
                 </div>
                 <StatusChip label={d.status} color={d.statusColor}/>
-                {d.scan && <button className="btn btn-secondary btn-sm" onClick={(e)=>{e.stopPropagation();flash&&flash('Opening scan '+d.exhibit+' ↗');}} style={{flex:'none'}}><Icon name="zoom_in" size={13}/>View</button>}
+                {d.scan && <button className="btn btn-secondary" onClick={(e)=>{e.stopPropagation();flash&&flash('Opening scan '+d.exhibit+' ↗');}} style={{flex:'none'}}><Icon name="zoom_in" size={13}/>View</button>}
               </div>
             ))}
           </div>
@@ -749,7 +749,7 @@ function CommsSection({D, subjectId, flash}){
                         <TrText lang={c.orig.lang} style={{fontSize:'var(--text-sm)'}}>{c.orig.text}</TrText>
                       </div>
                       {req ? <TrSourceStatus req={req}/> :
-                        <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2)'}}
+                        <button className="btn btn-secondary" style={{marginTop:'var(--space-2)'}}
                           onClick={()=>setSending({key, kind:c.kind==='Voice'?'Voice note':c.kind, title:c.kind+' · '+c.time, lang:c.orig.lang, text:c.orig.text, subj:subjectId, caseId})}>
                           <Icon name="translate" size={14}/>Send to translator
                         </button>}
@@ -1066,7 +1066,7 @@ function CoTravelSection({D, openEntity}){
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}><span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{selEnt.name}</span><RiskBadge risk={selEnt.risk} sm/></div>
               <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)'}}>Co-located on {sel.coWith} ({sel.corr}%)</div>
             </div>
-            <button className="btn btn-secondary btn-sm" onClick={()=>openEntity&&openEntity(sel.id)} style={{flex:'none'}}>Open<Icon name="chevron_right" size={14}/></button>
+            <button className="btn btn-secondary" onClick={()=>openEntity&&openEntity(sel.id)} style={{flex:'none'}}>Open<Icon name="chevron_right" size={14}/></button>
           </div>
           {sel.note && <div style={{margin:'var(--space-3-5) var(--space-5) 0',padding:'var(--space-2-5) var(--space-3-5)',background:'var(--warning-subtle)',border:'1px solid #EBD9B8',borderRadius:8,fontSize:'var(--text-xs)',color:'#8A6312',lineHeight:1.4}}>{sel.note}</div>}
           <div style={{padding:'var(--space-4) var(--space-5) var(--space-1-5)'}}>
@@ -1171,7 +1171,7 @@ function TaskingSection({D, flash}){
           <textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Add an analyst note…"
             style={{width:'100%',minHeight:62,resize:'vertical',border:'1px solid var(--border-strong)',borderRadius:8,padding:'var(--space-3) var(--space-3-5)',fontSize:'var(--text-sm)',lineHeight:1.5,fontFamily:'inherit',color:'var(--foreground)',outline:'none',boxSizing:'border-box'}}/>
           <div style={{display:'flex',justifyContent:'flex-end',marginTop:'var(--space-2-5)'}}>
-            <button className="btn btn-primary btn-sm" onClick={post} disabled={!draft.trim()} style={draft.trim()?{}:{opacity:.5,pointerEvents:'none'}}>Post note</button>
+            <button className="btn btn-primary" onClick={post} disabled={!draft.trim()} style={draft.trim()?{}:{opacity:.5,pointerEvents:'none'}}>Post note</button>
           </div>
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)',marginTop:'var(--space-2)'}}>
             {notes.map((n,i)=>(
@@ -1325,7 +1325,7 @@ function OrgProfile({id, setPage, openEntity, flash}){
                 </div>
               </div>
             </div>
-            <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Generating entity report…')}><Icon name="file" size={15}/>Report</button>
+            <button className="btn btn-secondary" onClick={()=>flash&&flash('Generating entity report…')}><Icon name="file" size={15}/>Report</button>
           </div>
         </div>
       </div>

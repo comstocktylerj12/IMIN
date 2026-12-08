@@ -45,7 +45,7 @@ function AgentRunDetail({ runId, setPage, glyph='diamond', framing='codename', f
       <div style={{position:'relative',overflow:'hidden',borderBottom:'1px solid var(--border)',background:'rgba(255,255,255,.5)'}}>
         <HeroPattern opacity={.7}/>
         <div className="page" style={{position:'relative',zIndex:1,paddingTop:'var(--space-5)',paddingBottom:'var(--space-5)'}}>
-          <button className="btn btn-ghost btn-sm" onClick={()=>(window.__goAgents?window.__goAgents():setPage('tasks'))} style={{marginLeft:-8,marginBottom:'var(--space-3-5)'}}>
+          <button className="btn btn-ghost" onClick={()=>(window.__goAgents?window.__goAgents():setPage('tasks'))} style={{marginLeft:-8,marginBottom:'var(--space-3-5)'}}>
             <Icon name="chevron_left" size={16}/>Back to Tasks · List
           </button>
           <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'var(--space-5)',flexWrap:'wrap'}}>
@@ -83,7 +83,7 @@ function AgentRunDetail({ runId, setPage, glyph='diamond', framing='codename', f
                 <span style={{position:'relative',width:6,height:6}}><span style={{position:'absolute',inset:0,borderRadius:'50%',background:a.color}}></span><span style={{position:'absolute',inset:0,borderRadius:'50%',background:a.color,animation:'livePing 1.6s ease-out infinite'}}></span></span>Live
               </span>}
               <div style={{flex:1}}></div>
-              <button className="btn btn-ghost btn-sm"><Icon name="external" size={13}/>Full transcript</button>
+              <button className="btn btn-ghost"><Icon name="external" size={13}/>Full transcript</button>
             </div>
             <div style={{padding:'var(--space-2) var(--space-5) var(--space-5)'}}>
               <Stream steps={steps} agent={a} live={live}/>
@@ -234,7 +234,7 @@ function FindingsCard({ run, agent, flash, setStatus }){
                 <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)',marginBottom:'var(--space-1)'}}>{f.rule}</div>
                 <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5}}>{f.txt}</div>
               </div>
-              <button className="btn btn-ghost btn-sm" style={{flex:'none',alignSelf:'flex-start'}}>View<Icon name="arrow_right" size={13}/></button>
+              <button className="btn btn-ghost" style={{flex:'none',alignSelf:'flex-start'}}>View<Icon name="arrow_right" size={13}/></button>
             </div>
           );
         })}

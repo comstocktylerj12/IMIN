@@ -148,7 +148,7 @@ function SendToTranslatorModal({source, onClose, onSent, types}){
             <div id="tr-send-title" style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em'}}>{source.file?'Create language request':free?'New request':'Request language support'}</div>
             <div className="muted" style={{fontSize:'var(--text-sm)'}}>{source.file?'Send this file to a linguist to check the machine translation or translate it.':free?'Choose the kind of help you need':source.kind+' · '+source.title}</div>
           </div>
-          <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close"><Icon name="x" size={17}/></button>
+          <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close"><Icon name="x" size={17}/></button>
         </div>
         <div style={{padding:'var(--space-5) var(--space-5)',display:'flex',flexDirection:'column',gap:'var(--space-4)',maxHeight:'62vh',overflowY:'auto'}}>
           <div>
@@ -210,7 +210,7 @@ function SendToTranslatorModal({source, onClose, onSent, types}){
                       <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{file.name}</div>
                       <div className="muted" style={{fontSize:'var(--text-xs)'}}>{file.kind} · {fmtSize(file.size)}</div>
                     </div>
-                    <button className="btn btn-ghost btn-sm" onClick={()=>fileRef.current.click()}>Replace</button>
+                    <button className="btn btn-ghost" onClick={()=>fileRef.current.click()}>Replace</button>
                     <button className="btn btn-ghost btn-icon btn-sm" title="Remove file" onClick={()=>setFile(null)}><Icon name="x" size={15}/></button>
                   </div>
                 ) : !pasting ? (
@@ -218,7 +218,7 @@ function SendToTranslatorModal({source, onClose, onSent, types}){
                     title="Drag a file here" browse="browse your computer" hint="Documents, email, images, audio or video · up to 250 MB"/>
                 ) : null}
                 <input ref={fileRef} type="file" hidden onChange={e=>{ pickFile(e.target.files); e.target.value=''; }}/>
-                {!file && <button className="btn btn-ghost btn-sm" style={{marginTop:'var(--space-1-5)',paddingLeft:'var(--space-1)'}} onClick={()=>setPasting(p=>!p)}>
+                {!file && <button className="btn btn-ghost" style={{marginTop:'var(--space-1-5)',paddingLeft:'var(--space-1)'}} onClick={()=>setPasting(p=>!p)}>
                   <Icon name={pasting?'upload':'text'} size={14}/>{pasting?'Upload a file instead':'Paste text instead'}</button>}
               </div>
               {/* you may not need a translator */}
@@ -426,7 +426,7 @@ function TranslateWorkspace({req, onClose, flash}){
             </div>
             <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)'}}>{req.id} · {req.kind} · from {req.from} · Case {req.caseId} · {done?req.due:'due '+req.due}</div>
           </div>
-          <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close"><Icon name="x" size={17}/></button>
+          <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close"><Icon name="x" size={17}/></button>
         </div>
 
         {req.note && (
@@ -456,7 +456,7 @@ function TranslateWorkspace({req, onClose, flash}){
                 placeholder="Dialect, slang, uncertain words, anything that changes the meaning"
                 style={{width:'100%',borderRadius:8,border:'1px solid var(--border-strong)',padding:'var(--space-2-5) var(--space-3)',fontSize:'var(--text-base)',fontFamily:'inherit',resize:'vertical',lineHeight:1.5,background:done?'var(--background)':'#fff'}}/>
             </div>
-            <button className="btn btn-ghost btn-sm" style={{alignSelf:'flex-start'}} onClick={()=>window.__setPage&&window.__setPage('termbase')}>
+            <button className="btn btn-ghost" style={{alignSelf:'flex-start'}} onClick={()=>window.__setPage&&window.__setPage('termbase')}>
               <Icon name="book" size={14}/>Check the term base
             </button>
           </div>

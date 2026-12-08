@@ -748,11 +748,11 @@ Every interactive component must implement the states relevant to it. This table
 >
 > | Modifier | Size |
 > |---|---|
-> | (none) | 32px tall, 14px text, 12px side padding |
-> | `.btn-sm` | 26px tall, 13px text, 10px side padding. In cards, rows and toolbars |
-> | `.btn-icon` | Square (32 or 26 with `.btn-sm`). It **must** have `aria-label`. `title` gives the tooltip |
+> | (none) | **The default for every button:** 32px tall, 14px text, `padding: 0 12px` |
+> | `.btn-sm` | 26px. **Only** for icon-only buttons inside dense rows (table and list rows, file chips, condition rows, reorder controls), so rows don't grow (D-034). Never on text buttons |
+> | `.btn-icon` | Square: 32px, or 26px with `.btn-sm` in a dense row. It **must** have `aria-label`, and `title` gives the tooltip |
 >
-> - **Content:** an optional 15–16px leading icon (14 in `.btn-sm`), then a verb-first, sentence-case label.
+> - **Content:** an optional 16px icon, then a verb-first, sentence-case label. Navigation actions ("Open Explore", "Manage", "View all") end with `arrow_right`.
 > - **States:**
 >   - Focus shows a 2px `--accent` ring offset by 2px.
 >   - `:disabled` drops to 45% opacity with a not-allowed cursor. Don't fake it with inline opacity.
