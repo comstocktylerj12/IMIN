@@ -123,7 +123,7 @@ function RunControls({ status, setStatus, agent, flash }){
     </div>;
   if(status==='paused')
     return <div style={{display:'flex',gap:'var(--space-2-5)'}}>
-      <button className="btn btn-ghost"><Icon name="trash" size={16}/></button>
+      <button className="btn btn-ghost btn-icon" aria-label="Discard this run" title="Discard this run" onClick={()=>flash&&flash(agent.code+" discarded")}><Icon name="trash" size={16}/></button>
       <button className="btn btn-primary" onClick={()=>{setStatus('running');flash&&flash(agent.code+' resumed');}}><Icon name="sync" size={16}/>Resume agent</button>
     </div>;
   return (
