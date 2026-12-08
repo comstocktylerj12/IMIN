@@ -297,3 +297,11 @@ Rule: Quick, few-field actions tied to a button use `Popover` (non-modal, anchor
 - Share is a popover: people, what to include (original, machine translation, summary), an optional note, Copy link, and Share.
 - The dashboard Requests Queue now lists the language requests you create (New request, search results, Transversion), newest first, then the existing requests. Language requests show as "Unassigned" until a linguist picks them up.
 - Update (Tyler, D-027): below 1280px, Apps also moves into the hamburger menu, and the top bar's Ask Donovan becomes an icon-only button (its name stays for screen readers). Inside Transversion it keeps its label.
+
+### Parity check #2 — 2026-12-08 (Tyler: "Re-run parity check")
+Report: `ds-audit/PARITY-2026-12-08.md`.
+- No Critical, High or Medium findings are open.
+- Inventory: 85% in the guide, 73% with spec blocks.
+- Colours equal to a token: 0. Type: 97%. Spacing: ~99%. Behavioral: 100% of 97 checks.
+- Fixed in this pass: an unnamed trash icon button in agents_run.jsx.
+- New Low findings: DS-031 to DS-035.
