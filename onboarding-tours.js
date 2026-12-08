@@ -457,10 +457,10 @@
         { illus: 'gs_welcome', title: 'Welcome to MCAAP', body: 'Your agency operations command center — tasks, clearance, memos, briefings and an AI agent fleet, all in one place. This quick tour shows where everything lives and how the pieces fit together. Use the arrow keys or the buttons below to move; press Esc to leave anytime — you can pick right back up from the “?” menu.', page: 'dashboard' },
         { illus: 'gs_explore', target: '[data-tour="nav-explore"]', placement: 'bottom', title: 'Explore', page: 'dashboard', body: 'Your window into the underlying data. Search or browse every collection, device, topic and person that has been ingested — plus a map view and saved subscriptions. Everything else in the platform draws on what lives here.' },
         { illus: 'gs_tasks', target: '[data-tour="nav-tasks"]', placement: 'bottom', title: 'Tasks', page: 'dashboard', body: 'The production board — every piece of work moving from Backlog to Done. It’s where you plan the day, hand work to your AI agent fleet, and watch pieces advance across each workflow’s pipeline.' },
-        { illus: 'gs_workspaces', target: '[data-tour="nav-workspaces"]', placement: 'bottom', title: 'Workspaces', page: 'dashboard', body: 'Your specialized workflows live behind this menu: Clearance, Memos, Prep, Briefing Books, Language Exploitation, Data Upload and Triage. Each one is a focused space for a single kind of work — open the menu to jump into any of them.' },
+        { illus: 'gs_workspaces', target: '[data-tour="nav-workspaces"]', placement: 'bottom', title: 'Workspaces', page: 'dashboard', body: 'Your specialized workflows live behind this menu — Language Exploitation, Knowledge Share, Triage and Teams to start. Each one is a focused space for a single kind of work, and you can preview more workspaces in Labs.' },
         { illus: 'gs_termbase', target: '[data-tour="termbase"]', placement: 'bottom', title: 'The term base', page: 'dashboard', body: 'Shared, agency-approved terminology, translations and entity names. Anything you or an agent produces draws on the same vocabulary, so names and phrasing stay consistent across every document.' },
-        { illus: 'gs_agents', target: '[data-tour="agents"]', placement: 'bottom', title: 'Your agent fleet', page: 'dashboard', body: 'Watch AI agents work in real time. The badge tells you how many runs are live and how many are paused waiting for your sign-off. Open it to peek at any run’s step-by-step activity, approve a gate, or pause it.' },
-        { illus: 'gs_profile', target: '[data-tour="avatar"]', placement: 'bottom', title: 'You & your settings', page: 'dashboard', body: 'Your profile, notification preferences and sign-out live under your avatar. It’s also where your assigned queues and personal defaults are set.' },
+        { lab: 'agent_fleet', illus: 'gs_agents', target: '[data-tour="agents"]', placement: 'bottom', title: 'Notifications & your agent fleet', page: 'dashboard', body: 'The bell holds your notifications and your AI agent fleet, each on its own tab. A red dot means something new. On Agent fleet, see how many runs are live and which are paused for your sign-off, then open any run to approve a gate or pause it.' },
+        { illus: 'gs_profile', target: '[data-tour="avatar"]', placement: 'bottom', title: 'You & your settings', page: 'dashboard', body: 'Your profile, dashboard role, settings and sign-out live under your avatar. Switch between Investigator and Operations Lead here to change what your dashboard shows.' },
         { illus: 'gs_help', target: '[data-tour="help"]', placement: 'bottom', title: 'Help is always here', page: 'dashboard', body: 'Reopen this tutorial anytime from the “?” button. Every workflow has its own short tour, and you can follow a role-based learning path — pick the one that matches how you work.' },
         { illus: 'gs_celebrate', title: 'That’s the lay of the land', body: 'You’ve seen the whole platform. From here, pick the workflow you live in — Tasks, Clearance, Triage, and the rest each have a focused tour that goes deeper. Choose one from the menu, or dive straight into your work.', page: 'dashboard' }
       ]
@@ -475,13 +475,13 @@
         { illus: 'ta_workflows', target: '[data-tour="tasks-workflows"]', placement: 'bottom', title: 'Filter by pipeline', body: 'Each workflow — press clearance, relevance coding, brief review, privilege sign-off and more — has its own pipeline with its own columns. Pick one to focus the board on just that kind of work; the count next to each chip shows what’s open.' },
         { illus: 'ta_move', target: '[data-tour="tasks-board"]', placement: 'top', title: 'Move work across columns', body: 'Drag a card from one column to the next to advance it. Whatever column it sits in is its status — there’s no separate “update status” step. Drop it in Done and it’s closed out.' },
         { illus: 'ta_card', target: '[data-tour="tasks-board"]', placement: 'top', title: 'What’s on a card', body: 'Each card carries the essentials at a glance: title, workflow, assignee, due date and a priority flag. Overdue items are marked so nothing slips. Click a card to open the full item and its history.' },
-        { illus: 'ta_assignee', target: '[data-tour="tasks-assignee"]', placement: 'bottom', title: 'People or agents', body: 'Split the board between People and AI Agents. Any card can be handed to an agent to run — look for “Run with…” on a card. Agent-owned cards move themselves as the run progresses.' },
-        { illus: 'ta_autonomy', target: '[data-tour="tasks-board"]', placement: 'top', title: 'Three levels of autonomy', body: 'When you delegate, you choose how much rope the agent gets. Autonomous runs to completion, then reports back. Checkpoints pauses at key gates for your sign-off. Co-pilot proposes every step for you to accept. Pick the trust level that fits the task.', page: 'tasks-board' },
-        { illus: 'ta_fleet', target: '[data-tour="agents"]', placement: 'bottom', title: 'Watch & approve your fleet', body: 'Your agent fleet lives up here. It shows how many runs are working now and how many are paused waiting on you. Open any run to follow its steps live, approve a checkpoint, or take the work back.' }
+        { lab: 'agent_fleet', illus: 'ta_assignee', target: '[data-tour="tasks-assignee"]', placement: 'bottom', title: 'People or agents', body: 'Split the board between People and AI Agents. Any card can be handed to an agent to run — look for “Run with…” on a card. Agent-owned cards move themselves as the run progresses.' },
+        { lab: 'agent_delegate', illus: 'ta_autonomy', target: '[data-tour="tasks-board"]', placement: 'top', title: 'Three levels of autonomy', body: 'When you delegate, you choose how much rope the agent gets. Autonomous runs to completion, then reports back. Checkpoints pauses at key gates for your sign-off. Co-pilot proposes every step for you to accept. Pick the trust level that fits the task.', page: 'tasks-board' },
+        { lab: 'agent_fleet', illus: 'ta_fleet', target: '[data-tour="agents"]', placement: 'bottom', title: 'Watch & approve your fleet', body: 'Your agent fleet lives under the bell, on the Agent fleet tab. It shows how many runs are working now and how many are paused waiting on you. Open any run to follow its steps live, approve a checkpoint, or take the work back.' }
       ]
     },
     {
-      id: 'clearance', title: 'Clearance', tagline: 'Screen statements before they go public',
+      id: 'clearance', ws: 'clearance', title: 'Clearance', tagline: 'Screen statements before they go public',
       icon: 'megaphone', color: GREEN, minutes: 3,
       steps: [
         { illus: 'cl_intro', target: '[data-tour="ws-header"]', placement: 'bottom', page: 'clearance', title: 'This is Clearance', body: 'Clearance screens public statements — press releases, media statements, talking points — before they’re released to the world.' },
@@ -493,7 +493,7 @@
       ]
     },
     {
-      id: 'memos', title: 'Memos', tagline: 'Concur and pass memos up the chain',
+      id: 'memos', ws: 'memos', title: 'Memos', tagline: 'Concur and pass memos up the chain',
       icon: 'route', color: NAVY, minutes: 3,
       steps: [
         { illus: 'me_intro', target: '[data-tour="ws-header"]', placement: 'bottom', page: 'memos', title: 'This is Memos', body: 'Memos move decision documents upward — each one is read, concurred on, and passed to the next person in the chain until it reaches the deciding authority.' },
@@ -504,18 +504,7 @@
       ]
     },
     {
-      id: 'prep', title: 'Prep', tagline: 'Draft memos & assessments from templates',
-      icon: 'pen', color: GOLD, minutes: 3,
-      steps: [
-        { illus: 'pr_intro', target: '[data-tour="ws-header"]', placement: 'bottom', page: 'prep', title: 'This is Prep', body: 'Prep is your drafting workspace — start memos and assessments from proven templates instead of a blank page.' },
-        { illus: 'pr_why', target: '[data-tour="ws-blurb"]', placement: 'bottom', title: 'Why start from a template', body: 'Templates carry the structure, required sections and boilerplate your agency expects. Starting from one means the format is right from the first keystroke, so review later is about substance, not formatting.' },
-        { illus: 'pr_start', target: '[data-tour="ws-action"]', placement: 'bottom', title: 'Start a draft', body: 'Spin up a new draft from a template. The skeleton and standard language come pre-filled; you drop in the specifics and let AI assist help with phrasing, citations and consistency.' },
-        { illus: 'pr_scope', target: '[data-tour="ws-scope"]', placement: 'bottom', title: 'Yours vs the team’s', body: 'Filter to the drafts you’re collaborating on, or see everything your team has in flight so nothing is duplicated or forgotten.' },
-        { illus: 'pr_handoff', target: '[data-tour="ws-table"]', placement: 'top', title: 'Write, then hand off', body: 'Open a draft to write with AI assist. When it’s ready, send it straight into Memos for concurrence or Clearance for screening — the document carries its context with it, so the next workspace picks up where you left off.' }
-      ]
-    },
-    {
-      id: 'briefings', title: 'Briefing Books', tagline: 'Build and collate briefing books',
+      id: 'briefings', ws: 'briefings', title: 'Briefing Books', tagline: 'Build and collate briefing books',
       icon: 'book', color: GOLD, minutes: 3,
       steps: [
         { illus: 'br_intro', target: '[data-tour="ws-header"]', placement: 'bottom', page: 'briefings', title: 'This is Briefing Books', body: 'Assemble polished, multi-section books that pull together everything a principal needs for a meeting or event — in one shareable package.' },
@@ -527,10 +516,10 @@
       ]
     },
     {
-      id: 'language', title: 'Language Exploitation', tagline: 'Turn what your team knows into shared knowledge',
+      id: 'language', ws: 'knowledge', title: 'Knowledge Share', tagline: 'Turn what your team knows into shared knowledge',
       icon: 'bulb', color: GREEN, minutes: 3,
       steps: [
-        { illus: 'la_intro', target: '[data-tour="ws-header"]', placement: 'bottom', page: 'knowledge', title: 'This is Language Exploitation', body: 'This workspace turns what your team knows — including knowledge that only lives in people’s heads — into shared, searchable, endorsed articles.' },
+        { illus: 'la_intro', target: '[data-tour="ws-header"]', placement: 'bottom', page: 'knowledge', title: 'This is Knowledge Share', body: 'This workspace turns what your team knows — including knowledge that only lives in people’s heads — into shared, searchable, endorsed articles.' },
         { illus: 'la_why', target: '[data-tour="lang-banner"]', placement: 'bottom', title: 'Why capture knowledge', body: 'Hard-won context — how a source phrases things, what an acronym really means, who’s connected to whom — usually evaporates when a person moves on. Capturing it here means the next analyst inherits it instead of relearning it.' },
         { illus: 'la_capture', target: '[data-tour="ws-action"]', placement: 'bottom', title: 'Capture knowledge', body: 'Start a capture from a source document or a quick note whenever you learn something worth keeping. It becomes a draft article you can refine and share.' },
         { illus: 'la_articles', target: '[data-tour="lang-articles"]', placement: 'top', title: 'Knowledge articles', body: 'Documented know-how, written up and endorsed by the team so it can be trusted. Each article is searchable across the platform and linked to the entities and sources it describes.' },
@@ -540,7 +529,7 @@
       ]
     },
     {
-      id: 'upload', title: 'Data Upload', tagline: 'Bring datasets into the ecosystem',
+      id: 'upload', ws: 'upload', title: 'Data Upload', tagline: 'Bring datasets into the ecosystem',
       icon: 'database', color: NAVY, minutes: 3,
       steps: [
         { illus: 'up_intro', target: '[data-tour="ws-header"]', placement: 'bottom', page: 'upload', title: 'This is Data Upload', body: 'The front door for new material — datasets, device extractions and files entering the ecosystem. Everything downstream starts with a clean intake here.' },
@@ -552,7 +541,7 @@
       ]
     },
     {
-      id: 'triage', title: 'Triage', tagline: 'First-pass coding & sign-offs',
+      id: 'triage', ws: 'review', title: 'Triage', tagline: 'First-pass coding & sign-offs',
       icon: 'eye', color: GREEN, minutes: 3,
       steps: [
         { illus: 'tr_intro', target: '[data-tour="ws-header"]', placement: 'bottom', page: 'review', title: 'This is Triage', body: 'Triage gives new items their first pass — coded for relevance, signed off, and tracked with a full change history.' },
@@ -593,7 +582,7 @@
     { id: 'cmo',       label: 'Collection Manager',     icon: 'database',     color: NAVY,  blurb: 'Bring data in and make it findable across the ecosystem.', tours: ['upload', 'explore', 'tasks-agents'] },
     { id: 'exploiter', label: 'Language Exploiter',     icon: 'bulb',         color: GREEN, blurb: 'Turn source material & tribal knowledge into shared intel.', tours: ['language', 'upload', 'explore'] },
     { id: 'clearance', label: 'Clearance Officer',      icon: 'megaphone',    color: GREEN, blurb: 'Screen statements and route decisions for sign-off.', tours: ['clearance', 'memos', 'explore'] },
-    { id: 'briefer',   label: 'Reports & Briefings',    icon: 'book',         color: GOLD,  blurb: 'Draft, concur, and assemble briefing books.', tours: ['prep', 'memos', 'briefings', 'explore'] },
+    { id: 'briefer',   label: 'Reports & Briefings',    icon: 'book',         color: GOLD,  blurb: 'Draft, concur, and assemble briefing books.', tours: ['memos', 'briefings', 'explore'] },
     { id: 'reviewer',  label: 'Triage Reviewer',        icon: 'eye',          color: GREEN, blurb: 'First-pass coding, relevance calls and sign-offs.', tours: ['triage', 'explore', 'tasks-agents'] }
   ];
 

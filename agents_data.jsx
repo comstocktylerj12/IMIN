@@ -4,32 +4,32 @@
 const AGENTS = {
   atlas: {
     id:'atlas', code:'ATLAS', role:'Relevance Coder', wf:'relevance',
-    color:'#0073E6', tint:'#EBF4FF', icon:'target',
+    color:'var(--accent)', tint:'var(--accent-subtle)', icon:'target',
     skill:'First-pass responsiveness & relevance coding across document sets',
     autonomyDefault:'checkpoint' },
   cassius: {
     id:'cassius', code:'CASSIUS', role:'Privilege Sentinel', wf:'privilege',
-    color:'#B5851C', tint:'#F8F0DA', icon:'shield',
+    color:'var(--brand-gold)', tint:'#F8F0DA', icon:'shield',
     skill:'Flags attorney–client privilege & drafts privilege-log entries',
     autonomyDefault:'checkpoint' },
   vesta: {
     id:'vesta', code:'VESTA', role:'Clearance Screener', wf:'press',
-    color:'#16A34A', tint:'#F0FDF4', icon:'megaphone',
+    color:'var(--success)', tint:'var(--success-subtle)', icon:'megaphone',
     skill:'Screens public statements & filings for Rule 3.6 / privilege risk',
     autonomyDefault:'checkpoint' },
   solon: {
     id:'solon', code:'SOLON', role:'Brief Drafter', wf:'brief',
-    color:'#E1574F', tint:'#FDEBEA', icon:'pen',
+    color:'var(--cat-red)', tint:'var(--cat-red-subtle)', icon:'pen',
     skill:'Drafts brief & memo sections from the record and templates',
     autonomyDefault:'copilot' },
   juno: {
     id:'juno', code:'JUNO', role:'Deposition Prep', wf:'deposition',
-    color:'#475569', tint:'#F1F5F9', icon:'mic',
+    color:'var(--secondary-foreground)', tint:'var(--secondary)', icon:'mic',
     skill:'Builds depo outlines, pulls exhibits & cross-refs the chronology',
     autonomyDefault:'copilot' },
   oracle: {
     id:'oracle', code:'ORACLE', role:'Research Analyst', wf:null,
-    color:'#16A34A', tint:'#F0FDF4', icon:'bulb',
+    color:'var(--success)', tint:'var(--success-subtle)', icon:'bulb',
     skill:'Ask-anything research across the matter record & case law',
     autonomyDefault:'auto' },
 };
@@ -37,20 +37,20 @@ const AGENT_ORDER = ['atlas','cassius','vesta','solon','juno','oracle'];
 
 // ---- run lifecycle states ----
 const RUN_STATUS = {
-  running:   {label:'Running',             color:'#0073E6', tint:'#EBF4FF', live:true},
-  needs_you: {label:'Needs your approval', color:'#E8920C', tint:'#FCF0DC'},
-  ready:     {label:'Output ready',        color:'#475569', tint:'#F1F5F9'},
-  paused:    {label:'Paused',              color:'#64748B', tint:'#F1F5F9'},
-  queued:    {label:'Queued',              color:'#1D3557', tint:'#EAF0F7'},
-  blocked:   {label:'Needs input',         color:'#DC2626', tint:'#FEF2F2'},
-  done:      {label:'Completed',           color:'#16A34A', tint:'#F0FDF4'},
+  running:   {label:'Running',             color:'var(--accent)', tint:'var(--accent-subtle)', live:true},
+  needs_you: {label:'Needs your approval', color:'var(--cat-amber)', tint:'var(--cat-amber-subtle)'},
+  ready:     {label:'Output ready',        color:'var(--secondary-foreground)', tint:'var(--secondary)'},
+  paused:    {label:'Paused',              color:'var(--muted-foreground)', tint:'var(--secondary)'},
+  queued:    {label:'Queued',              color:'var(--primary)', tint:'var(--primary-tint)'},
+  blocked:   {label:'Needs input',         color:'var(--destructive)', tint:'var(--destructive-subtle)'},
+  done:      {label:'Completed',           color:'var(--success)', tint:'var(--success-subtle)'},
 };
 
 // autonomy modes
 const AUTONOMY = {
-  auto:      {label:'Autonomous',  icon:'sync',   desc:'Runs to completion, then reports back', color:'#16A34A'},
-  checkpoint:{label:'Checkpoints', icon:'shield_check', desc:'Pauses at key gates for your sign-off', color:'#E8920C'},
-  copilot:   {label:'Co-pilot',    icon:'hand',   desc:'Proposes every step; you accept each one', color:'#0073E6'},
+  auto:      {label:'Autonomous',  icon:'autonomous',   desc:'Runs to completion, then reports back', color:'var(--success)'},
+  checkpoint:{label:'Checkpoints', icon:'shield_check', desc:'Pauses at key gates for your sign-off', color:'var(--cat-amber)'},
+  copilot:   {label:'Co-pilot',    icon:'hand',   desc:'Proposes every step; you accept each one', color:'var(--accent)'},
 };
 
 // ---- the live fleet of agent runs ----
@@ -144,7 +144,7 @@ const RUNS = [
     steps:[
       {t:'06:02', kind:'read',  txt:'Loaded Henderson custodial file and the master chronology.'},
       {t:'06:14', kind:'act',   txt:'Drafted outline topics 1–4. Linked 14 exhibits to chronology entries.'},
-      {t:'06:20', kind:'wait',  txt:'Paused by Tyler Chen — “focus the fleet on the privilege deadline first.”'},
+      {t:'06:20', kind:'wait',  txt:'Paused by Tyler C. — “focus the fleet on the privilege deadline first.”'},
     ],
   },
   {
@@ -158,7 +158,7 @@ const RUNS = [
       {t:'08:20', kind:'read',  txt:'Parsed the question: adverse-inference standard after FRCP 37(e) amendments.'},
       {t:'08:24', kind:'search',txt:'Pulled 9th Cir. authorities + 3 N.D. Cal. opinions on intent to deprive.'},
       {t:'08:33', kind:'write', txt:'Drafted 3-page memo with a controlling-authority table and recommendation.'},
-      {t:'08:36', kind:'done',  txt:'Memo filed to Knowledge → Vantage v. Meridian. Notified Tyler Chen.'},
+      {t:'08:36', kind:'done',  txt:'Memo filed to Knowledge → Vantage v. Meridian. Notified Tyler C..'},
     ],
   },
   {
@@ -192,14 +192,14 @@ function boardRunsFor(wfId){ return RUNS.filter(r=>{ const w=AGENTS[r.agent].wf;
 function runCol(run, isWf){ return isWf ? RUN_BOARD_COL[run.id] : RUN_GEN_COL[run.status]; }
 
 const STEP_KIND = {
-  think: {icon:'bulb',     color:'#475569'},
-  read:  {icon:'file',     color:'#0073E6'},
-  search:{icon:'search',   color:'#0073E6'},
-  act:   {icon:'target',   color:'#16A34A'},
-  write: {icon:'pen',      color:'#E1574F'},
-  gate:  {icon:'shield',   color:'#E8920C'},
-  wait:  {icon:'clock',    color:'#64748B'},
-  done:  {icon:'check',    color:'#16A34A'},
+  think: {icon:'bulb',     color:'var(--secondary-foreground)'},
+  read:  {icon:'file',     color:'var(--accent)'},
+  search:{icon:'search',   color:'var(--accent)'},
+  act:   {icon:'target',   color:'var(--success)'},
+  write: {icon:'pen',      color:'var(--cat-red)'},
+  gate:  {icon:'shield',   color:'var(--cat-amber)'},
+  wait:  {icon:'clock',    color:'var(--muted-foreground)'},
+  done:  {icon:'check',    color:'var(--success)'},
 };
 
 Object.assign(window, { AGENTS, AGENT_ORDER, RUN_STATUS, AUTONOMY, RUNS, runsByStatus, needsYou, STEP_KIND, WF_AGENT, runForTask, RUN_BOARD_COL, RUN_GEN_COL, boardRunsFor, runCol });

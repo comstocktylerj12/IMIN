@@ -4,7 +4,7 @@
 function _aSeed(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
 function _aRng(seed){ return function(){ let t=seed+=0x6D2B79F5; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
 const _aPick=(r,a)=>a[Math.floor(r()*a.length)];
-const _aPal=['#0073E6','#475569','#16A34A','#B5851C','#0EA5E9','#0073E6','#16A34A','#1D3557'];
+const _aPal=['var(--accent)','var(--secondary-foreground)','var(--success)','var(--brand-gold)','var(--info)','var(--accent)','var(--success)','var(--primary)'];
 
 const _FIRST=['James','Maria','Wei','Omar','Sofia','Liam','Aisha','Noah','Yuki','Ivan','Elena','Carlos','Fatima','Hassan','Grace','Tomas','Nadia','Ravi','Lena','Marcus','Priya','Dmitri','Sara','Kofi','Mei','Andre','Zoe','Pavel','Layla','Sean'];
 const _LAST=['Okonkwo','Petrov','Nguyen','Al‑Rashid','Moreno','Carter','Khan','Bauer','Tanaka','Volkov','Reyes','Haddad','Lindqvist','Osei','Cohen','Romano','Park','Silva','Novak','Abbas','Chen','Ferreira','Kowalski','Mbeki','Hofer','Diaz','Walsh','Ito','Brandt','Mensah'];
@@ -31,7 +31,7 @@ const _PW_SVC=[
   {s:'NordVPN',t:'Security'},{s:'Amazon',t:'Shopping'},{s:'Dropbox',t:'Storage'},{s:'Office Portal',t:'Work'},
   {s:'Telegram',t:'Messaging'},{s:'PayPal',t:'Finance'},{s:'Router admin',t:'Network'},{s:'GitHub',t:'Dev'},
 ];
-const _PW_STR=[{l:'Weak',c:'#DC2626'},{l:'Fair',c:'#B5851C'},{l:'Strong',c:'#16A34A'}];
+const _PW_STR=[{l:'Weak',c:'var(--destructive)'},{l:'Fair',c:'var(--brand-gold)'},{l:'Strong',c:'var(--success)'}];
 const _SITES=[
   {t:'Marine traffic — live map',u:'marinetraffic.com/en/ais'},{t:'Currency converter',u:'xe.com/currencyconverter'},
   {t:'Encrypted email login',u:'mail.proton.me/login'},{t:'Flight status — BA0249',u:'flightaware.com/live'},
@@ -74,19 +74,19 @@ function genArtifacts(d){
 
 // ---- small bits ----
 function ACirc({init,color,size=30}){
-  return <span style={{width:size,height:size,borderRadius:'50%',background:color,color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:size*0.36,fontWeight:600,flex:'none'}}>{init}</span>;
+  return <span style={{width:size,height:size,borderRadius:'50%',background:color,color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:size*0.36,fontWeight:'var(--weight-semibold)',flex:'none'}}>{init}</span>;
 }
-const CALL_DIR={in:{ic:'arrow_down',c:'#16A34A',l:'Incoming'},out:{ic:'arrow_up',c:'#0073E6',l:'Outgoing'},missed:{ic:'x',c:'#DC2626',l:'Missed'}};
+const CALL_DIR={in:{ic:'arrow_down',c:'var(--success)',l:'Incoming'},out:{ic:'arrow_up',c:'var(--accent)',l:'Outgoing'},missed:{ic:'x',c:'var(--destructive)',l:'Missed'}};
 
 function ArtRow({children, onLeave}){
-  return <div style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',borderTop:'1px solid var(--line)'}}>{children}</div>;
+  return <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-3-5)',borderTop:'1px solid var(--border)'}}>{children}</div>;
 }
 function MoreFoot({shown,total,label,flash}){
   if(total<=shown) return null;
   return (
-    <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:7,padding:'13px',borderTop:'1px solid var(--line)',fontSize:12.5,color:'var(--ink-3)',fontWeight:500}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'var(--space-2)',padding:'var(--space-3-5)',borderTop:'1px solid var(--border)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)'}}>
       Showing {shown.toLocaleString()} of {total.toLocaleString()} {label}
-      <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--line-2)',height:26}} onClick={()=>flash&&flash('Loading full '+label+'…')}>Load all</button>
+      <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)',height:26}} onClick={()=>flash&&flash('Loading full '+label+'…')}>Load all</button>
     </div>
   );
 }
@@ -110,26 +110,26 @@ function DeviceArtifacts({device, flash}){
   return (
     <div className="card" style={{padding:0,overflow:'hidden',display:'flex',height:'clamp(560px, calc(100vh - 220px), 760px)'}}>
       {/* category rail */}
-      <div style={{width:228,flex:'none',borderRight:'1px solid var(--line)',display:'flex',flexDirection:'column',background:'var(--surface-2)'}}>
-        <div style={{padding:'16px 16px 12px',borderBottom:'1px solid var(--line)',display:'flex',alignItems:'center',gap:9}}>
-          <span style={{display:'inline-flex',color:'var(--ink-3)'}}><Icon name="layers" size={16}/></span>
+      <div style={{width:228,flex:'none',borderRight:'1px solid var(--border)',display:'flex',flexDirection:'column',background:'var(--background)'}}>
+        <div style={{padding:'var(--space-4) var(--space-4) var(--space-3)',borderBottom:'1px solid var(--border)',display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}>
+          <span style={{display:'inline-flex',color:'var(--muted-foreground)'}}><Icon name="layers" size={16}/></span>
           <div>
-            <div className="card-title" style={{fontSize:14}}>Artifacts</div>
-            <div className="muted" style={{fontSize:11.5,marginTop:1}}>{device.files.toLocaleString()} items</div>
+            <div className="card-title">Artifacts</div>
+            <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1}}>{device.files.toLocaleString()} items</div>
           </div>
         </div>
-        <div style={{flex:1,overflowY:'auto',padding:8,display:'flex',flexDirection:'column',gap:2}}>
+        <div style={{flex:1,overflowY:'auto',padding:'var(--space-2)',display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
           {TABS.map(t=>{ const on=tab===t.id; return (
-            <button key={t.id} onClick={()=>setTab(t.id)} style={{display:'flex',alignItems:'center',gap:10,width:'100%',textAlign:'left',
-              border:0,padding:'9px 11px',borderRadius:9,cursor:'pointer',transition:'.12s',
+            <button key={t.id} onClick={()=>setTab(t.id)} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',width:'100%',textAlign:'left',
+              border:0,padding:'var(--space-2-5) var(--space-3)',borderRadius:9,cursor:'pointer',transition:'.12s',
               background:on?'#fff':'transparent', boxShadow:on?'var(--shadow-sm)':'none',
-              color:on?'var(--blue)':'var(--ink-2)', fontWeight:on?600:500, fontSize:13}}
-              onMouseEnter={e=>{if(!on)e.currentTarget.style.background='var(--hover)';}}
+              color:on?'var(--accent)':'var(--secondary-foreground)', fontWeight:on?600:500, fontSize:'var(--text-sm)'}}
+              onMouseEnter={e=>{if(!on)e.currentTarget.style.background='var(--secondary)';}}
               onMouseLeave={e=>{if(!on)e.currentTarget.style.background='transparent';}}>
-              <Icon name={t.icon} size={16} style={{flex:'none',color:on?'var(--blue)':'var(--ink-3)'}}/>
+              <Icon name={t.icon} size={16} style={{flex:'none',color:on?'var(--accent)':'var(--muted-foreground)'}}/>
               <span style={{flex:1,minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t.label}</span>
-              <span style={{fontSize:11,fontWeight:600,padding:'1px 7px',borderRadius:999,flex:'none',
-                background:on?'var(--blue-t)':'#fff',color:on?'var(--blue)':'var(--ink-3)',border:'1px solid '+(on?'transparent':'var(--line)')}}>{t.total.toLocaleString()}</span>
+              <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',padding:'1px var(--space-2)',borderRadius:999,flex:'none',
+                background:on?'var(--accent-subtle)':'#fff',color:on?'var(--accent)':'var(--muted-foreground)',border:'1px solid '+(on?'transparent':'var(--border)')}}>{t.total.toLocaleString()}</span>
             </button>
           );})}
         </div>
@@ -137,18 +137,18 @@ function DeviceArtifacts({device, flash}){
 
       {/* records panel */}
       <div style={{flex:1,minWidth:0,display:'flex',flexDirection:'column'}}>
-        <div style={{display:'flex',alignItems:'center',gap:12,padding:'13px 18px',borderBottom:'1px solid var(--line)',flex:'none'}}>
-          <span style={{width:34,height:34,borderRadius:9,background:'var(--blue-t)',color:'var(--blue)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={activeTab.icon} size={17}/></span>
+        <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3-5) var(--space-5)',borderBottom:'1px solid var(--border)',flex:'none'}}>
+          <span style={{width:34,height:34,borderRadius:9,background:'var(--accent-subtle)',color:'var(--accent)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={activeTab.icon} size={17}/></span>
           <div style={{flex:1,minWidth:0}}>
-            <div style={{fontSize:14.5,fontWeight:700,color:'var(--ink)',letterSpacing:'-.01em'}}>{activeTab.label}</div>
-            <div className="muted" style={{fontSize:12}}>{activeTab.total.toLocaleString()} items recovered</div>
+            <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em'}}>{activeTab.label}</div>
+            <div className="muted" style={{fontSize:'var(--text-xs)'}}>{activeTab.total.toLocaleString()} items recovered</div>
           </div>
-          <div style={{display:'flex',alignItems:'center',gap:8,height:34,padding:'0 12px',width:230,maxWidth:'42%',border:'1px solid var(--line-2)',background:'#fff',borderRadius:8}}>
-            <Icon name="search" size={15} style={{color:'var(--ink-3)',flex:'none'}}/>
+          <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',height:34,padding:'0 var(--space-3)',width:230,maxWidth:'42%',border:'1px solid var(--border-strong)',background:'#fff',borderRadius:8}}>
+            <Icon name="search" size={15} style={{color:'var(--muted-foreground)',flex:'none'}}/>
             <input placeholder={`Search ${activeTab.label.toLowerCase()}…`} onKeyDown={e=>{if(e.key==='Enter')flash&&flash('Searching '+activeTab.label.toLowerCase()+'…');}}
-              style={{flex:1,minWidth:0,border:0,outline:'none',fontSize:13,fontFamily:'inherit',background:'transparent'}}/>
+              style={{flex:1,minWidth:0,border:0,outline:'none',fontSize:'var(--text-sm)',fontFamily:'inherit',background:'transparent'}}/>
           </div>
-          <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--line-2)',flex:'none'}} onClick={()=>flash&&flash('Exporting '+activeTab.label.toLowerCase()+'…')}><Icon name="download" size={14}/>Export</button>
+          <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)',flex:'none'}} onClick={()=>flash&&flash('Exporting '+activeTab.label.toLowerCase()+'…')}><Icon name="download" size={14}/>Export</button>
         </div>
 
         {/* records */}
@@ -159,10 +159,10 @@ function DeviceArtifacts({device, flash}){
             <ArtRow key={i}>
               <ACirc init={c.init} color={c.color}/>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:13,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.name}</div>
-                <div className="muted" style={{fontSize:11.5,marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.email}{c.org!=='—'&&` · ${c.org}`}</div>
+                <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.name}</div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.email}{c.org!=='—'&&` · ${c.org}`}</div>
               </div>
-              <span style={{fontSize:12.5,color:'var(--ink-2)',fontFamily:'ui-monospace,Menlo,monospace',flex:'none'}}>{c.phone}</span>
+              <span style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',fontFamily:'ui-monospace,Menlo,monospace',flex:'none'}}>{c.phone}</span>
             </ArtRow>
           ))}
           <MoreFoot shown={data.contacts.rows.length} total={data.contacts.total} label="contacts" flash={flash}/>
@@ -172,14 +172,14 @@ function DeviceArtifacts({device, flash}){
         {tab==='calls' && (<div>
           {data.calls.rows.map((c,i)=>{ const cd=CALL_DIR[c.dir]; return (
             <ArtRow key={i}>
-              <span style={{width:30,height:30,borderRadius:8,background:cd.c+'1a',color:cd.c,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={cd.ic} size={15} sw={2.2}/></span>
+              <span style={{width:30,height:30,borderRadius:8,background:withAlpha(cd.c,'1a'),color:cd.c,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={cd.ic} size={15} sw={2.2}/></span>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:13,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.name}</div>
-                <div className="muted" style={{fontSize:11.5,marginTop:1,display:'flex',gap:7}}><span style={{color:cd.c,fontWeight:600}}>{cd.l}</span><span style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{c.phone}</span></div>
+                <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.name}</div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,display:'flex',gap:'var(--space-2)'}}><span style={{color:cd.c,fontWeight:'var(--weight-semibold)'}}>{cd.l}</span><span style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{c.phone}</span></div>
               </div>
               <div style={{textAlign:'right',flex:'none'}}>
-                <div style={{fontSize:12,color:'var(--ink-2)',fontWeight:550}}>{c.dur}</div>
-                <div className="muted" style={{fontSize:11,marginTop:1}}>{c.time}</div>
+                <div style={{fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',fontWeight:'var(--weight-medium)'}}>{c.dur}</div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1}}>{c.time}</div>
               </div>
             </ArtRow>
           );})}
@@ -187,18 +187,18 @@ function DeviceArtifacts({device, flash}){
         </div>)}
 
         {/* APPS */}
-        {tab==='apps' && (<div style={{padding:'4px 0'}}>
+        {tab==='apps' && (<div style={{padding:'var(--space-1) 0'}}>
           {data.apps.rows.map((a,i)=>(
             <ArtRow key={i}>
-              <span style={{width:32,height:32,borderRadius:9,background:_aPal[i%_aPal.length]+'1a',color:_aPal[i%_aPal.length],display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,fontWeight:700,flex:'none'}}>{a.n[0]}</span>
+              <span style={{width:32,height:32,borderRadius:9,background:withAlpha(_aPal[i%_aPal.length],'1a'),color:_aPal[i%_aPal.length],display:'flex',alignItems:'center',justifyContent:'center',fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',flex:'none'}}>{a.n[0]}</span>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:13,fontWeight:600,color:'var(--ink)'}}>{a.n} <span className="muted" style={{fontWeight:400,fontSize:11.5}}>v{a.ver}</span></div>
-                <div style={{display:'flex',alignItems:'center',gap:6,marginTop:3,flexWrap:'wrap'}}>
-                  <span className="muted" style={{fontSize:11.5}}>{a.cat}</span>
-                  {a.perms.map(p=><span key={p} style={{fontSize:10.5,fontWeight:550,padding:'1px 7px',borderRadius:999,background:'var(--surface-2)',border:'1px solid var(--line)',color:'var(--ink-3)'}}>{p}</span>)}
+                <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{a.n} <span className="muted" style={{fontWeight:'var(--weight-regular)',fontSize:'var(--text-xs)'}}>v{a.ver}</span></div>
+                <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',marginTop:'var(--space-1)',flexWrap:'wrap'}}>
+                  <span className="muted" style={{fontSize:'var(--text-xs)'}}>{a.cat}</span>
+                  {a.perms.map(p=><span key={p} style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)',padding:'1px var(--space-2)',borderRadius:999,background:'var(--background)',border:'1px solid var(--border)',color:'var(--muted-foreground)'}}>{p}</span>)}
                 </div>
               </div>
-              <span style={{fontSize:12,color:'var(--ink-3)',fontWeight:550,flex:'none'}}>{a.size}</span>
+              <span style={{fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)',flex:'none'}}>{a.size}</span>
             </ArtRow>
           ))}
         </div>)}
@@ -207,12 +207,12 @@ function DeviceArtifacts({device, flash}){
         {tab==='notes' && (<div>
           {data.notes.rows.map((n,i)=>(
             <ArtRow key={i}>
-              <span style={{width:30,height:30,borderRadius:8,background:'var(--orange-t)',color:'var(--orange)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="text" size={15}/></span>
+              <span style={{width:30,height:30,borderRadius:8,background:'var(--warning-subtle)',color:'var(--brand-gold)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="text" size={15}/></span>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:13,fontWeight:600,color:'var(--ink)'}}>{n.title}</div>
-                <div className="muted" style={{fontSize:11.5,marginTop:2,lineHeight:1.45,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{n.body}</div>
+                <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{n.title}</div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)',lineHeight:1.45,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{n.body}</div>
               </div>
-              <span className="muted" style={{fontSize:11,flex:'none'}}>{n.date}</span>
+              <span className="muted" style={{fontSize:'var(--text-xs)',flex:'none'}}>{n.date}</span>
             </ArtRow>
           ))}
           <MoreFoot shown={data.notes.rows.length} total={data.notes.total} label="notes" flash={flash}/>
@@ -220,40 +220,40 @@ function DeviceArtifacts({device, flash}){
 
         {/* PASSWORDS */}
         {tab==='passwords' && (<div>
-          <div style={{display:'flex',alignItems:'center',gap:9,padding:'10px 14px',background:'var(--coral-t)',borderTop:'1px solid var(--line)'}}>
-            <Icon name="shield" size={14} style={{color:'var(--coral)'}}/>
-            <span style={{fontSize:12,color:'var(--ink-2)',flex:1}}>Recovered credentials are sensitive. Access is logged.</span>
-            <button className="btn btn-ghost btn-sm" style={{height:26,border:'1px solid var(--line-2)',background:'#fff'}} onClick={()=>{const all={};data.passwords.rows.forEach((_,i)=>all[i]=true);setReveal(r=>Object.keys(r).length?{}:all);}}>
+          <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-2-5) var(--space-3-5)',background:'var(--destructive-subtle)',borderTop:'1px solid var(--border)'}}>
+            <Icon name="shield" size={14} style={{color:'var(--destructive)'}}/>
+            <span style={{fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',flex:1}}>Recovered credentials are sensitive. Access is logged.</span>
+            <button className="btn btn-ghost btn-sm" style={{height:26,border:'1px solid var(--border-strong)',background:'#fff'}} onClick={()=>{const all={};data.passwords.rows.forEach((_,i)=>all[i]=true);setReveal(r=>Object.keys(r).length?{}:all);}}>
               <Icon name={Object.keys(reveal).length?'eye':'eye'} size={13}/>{Object.keys(reveal).length?'Hide all':'Reveal all'}
             </button>
           </div>
           {data.passwords.rows.map((p,i)=>{ const st=_PW_STR[p.str]; const shown=reveal[i]; return (
             <ArtRow key={i}>
-              <span style={{width:30,height:30,borderRadius:8,background:'var(--blue-t)',color:'var(--blue)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="lock" size={14}/></span>
+              <span style={{width:30,height:30,borderRadius:8,background:'var(--accent-subtle)',color:'var(--accent)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="lock" size={14}/></span>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:13,fontWeight:600,color:'var(--ink)'}}>{p.s} <span className="muted" style={{fontWeight:400,fontSize:11}}>· {p.t}</span></div>
-                <div className="muted" style={{fontSize:11.5,marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.user}</div>
+                <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{p.s} <span className="muted" style={{fontWeight:'var(--weight-regular)',fontSize:'var(--text-xs)'}}>· {p.t}</span></div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.user}</div>
               </div>
-              <span style={{fontFamily:'ui-monospace,Menlo,monospace',fontSize:12.5,color:'var(--ink-2)',width:96,textAlign:'right',flex:'none',letterSpacing:shown?0:'1px'}}>{shown?p.pass:'•••••••'}</span>
-              <button title={shown?'Hide':'Reveal'} onClick={()=>setReveal(r=>({...r,[i]:!r[i]}))} style={{border:0,background:'transparent',padding:3,cursor:'pointer',color:'var(--ink-4)',flex:'none'}}><Icon name="eye" size={15}/></button>
-              <span className="badge" style={{background:st.c+'1a',color:st.c,height:19,flex:'none'}}>{st.l}</span>
+              <span style={{fontFamily:'ui-monospace,Menlo,monospace',fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',width:96,textAlign:'right',flex:'none',letterSpacing:shown?0:'1px'}}>{shown?p.pass:'•••••••'}</span>
+              <button title={shown?'Hide':'Reveal'} onClick={()=>setReveal(r=>({...r,[i]:!r[i]}))} style={{border:0,background:'transparent',padding:'var(--space-1)',cursor:'pointer',color:'var(--ink-4)',flex:'none'}}><Icon name="eye" size={15}/></button>
+              <span className="badge" style={{background:withAlpha(st.c,'1a'),color:st.c,height:19,flex:'none'}}>{st.l}</span>
             </ArtRow>
           );})}
           <MoreFoot shown={data.passwords.rows.length} total={data.passwords.total} label="credentials" flash={flash}/>
         </div>)}
 
         {/* MEDIA */}
-        {tab==='media' && (<div style={{padding:14}}>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(6,1fr)',gap:8}}>
+        {tab==='media' && (<div style={{padding:'var(--space-3-5)'}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(6,1fr)',gap:'var(--space-2)'}}>
             {Array.from({length:24}).map((_,i)=>(
-              <div key={i} style={{aspectRatio:'1',borderRadius:8,background:`repeating-linear-gradient(135deg, var(--surface-2), var(--surface-2) 7px, #F1F5F9 7px, #F1F5F9 14px)`,border:'1px solid var(--line)',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--ink-4)'}}>
+              <div key={i} style={{aspectRatio:'1',borderRadius:8,background:`repeating-linear-gradient(135deg, var(--background), var(--background) 7px, var(--secondary) 7px, var(--secondary) 14px)`,border:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--ink-4)'}}>
                 <Icon name={i%5===0?'video':'image'} size={16}/>
               </div>
             ))}
           </div>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:7,marginTop:13,fontSize:12.5,color:'var(--ink-3)',fontWeight:500}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'var(--space-2)',marginTop:'var(--space-3-5)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)'}}>
             Showing 24 of {data.media.total.toLocaleString()} media items
-            <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--line-2)',height:26}} onClick={()=>{window.__reviewFolder=device.name;flash&&flash('Opening media gallery…');}}>Open gallery</button>
+            <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)',height:26}} onClick={()=>{window.__reviewFolder=device.name;flash&&flash('Opening media gallery…');}}>Open gallery</button>
           </div>
         </div>)}
 
@@ -261,12 +261,12 @@ function DeviceArtifacts({device, flash}){
         {tab==='browser' && (<div>
           {data.browser.rows.map((b,i)=>(
             <ArtRow key={i}>
-              <span style={{width:30,height:30,borderRadius:8,background:'var(--surface-2)',color:'var(--ink-3)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none',border:'1px solid var(--line)'}}><Icon name="globe" size={15}/></span>
+              <span style={{width:30,height:30,borderRadius:8,background:'var(--background)',color:'var(--muted-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none',border:'1px solid var(--border)'}}><Icon name="globe" size={15}/></span>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:13,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{b.t}</div>
-                <div className="muted" style={{fontSize:11.5,marginTop:1,fontFamily:'ui-monospace,Menlo,monospace',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{b.u}</div>
+                <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{b.t}</div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,fontFamily:'ui-monospace,Menlo,monospace',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{b.u}</div>
               </div>
-              <span className="muted" style={{fontSize:11,flex:'none'}}>{b.time}</span>
+              <span className="muted" style={{fontSize:'var(--text-xs)',flex:'none'}}>{b.time}</span>
             </ArtRow>
           ))}
           <MoreFoot shown={data.browser.rows.length} total={data.browser.total} label="history entries" flash={flash}/>
@@ -276,12 +276,12 @@ function DeviceArtifacts({device, flash}){
         {tab==='mail' && (<div>
           {data.mail.rows.map((m,i)=>(
             <ArtRow key={i}>
-              <span style={{width:30,height:30,borderRadius:8,background:'var(--cyan-t)',color:'var(--teal)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="mail" size={15}/></span>
+              <span style={{width:30,height:30,borderRadius:8,background:'var(--accent-subtle)',color:'var(--info)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="mail" size={15}/></span>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:13,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{m.subj}</div>
-                <div className="muted" style={{fontSize:11.5,marginTop:1,fontFamily:'ui-monospace,Menlo,monospace',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{m.from}</div>
+                <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{m.subj}</div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,fontFamily:'ui-monospace,Menlo,monospace',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{m.from}</div>
               </div>
-              <span className="muted" style={{fontSize:11,flex:'none'}}>{m.time}</span>
+              <span className="muted" style={{fontSize:'var(--text-xs)',flex:'none'}}>{m.time}</span>
             </ArtRow>
           ))}
           <MoreFoot shown={data.mail.rows.length} total={data.mail.total} label="messages" flash={flash}/>

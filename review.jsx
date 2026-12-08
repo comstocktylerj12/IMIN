@@ -2,25 +2,25 @@
 
 // ---- file-type presentation ----
 const RV_TYPE = {
-  mail:  { icon: 'mail',  color: '#475569' },
-  zip:   { icon: 'files', color: '#475569' },
-  sheet: { icon: 'grid',  color: '#16A34A' },
-  audio: { icon: 'audio', color: '#475569' },
-  image: { icon: 'image', color: '#0EA5E9' },
-  video: { icon: 'video', color: '#B5851C' },
-  pdf:   { icon: 'file',  color: '#DC2626' },
-  doc:   { icon: 'file',  color: '#0073E6' },
-  txt:   { icon: 'file',  color: '#64748B' },
+  mail:  { icon: 'mail',  color: 'var(--secondary-foreground)' },
+  zip:   { icon: 'archive', color: 'var(--secondary-foreground)' },
+  sheet: { icon: 'sheet',  color: 'var(--success)' },
+  audio: { icon: 'audio', color: 'var(--secondary-foreground)' },
+  image: { icon: 'image', color: 'var(--info)' },
+  video: { icon: 'video', color: 'var(--brand-gold)' },
+  pdf:   { icon: 'file',  color: 'var(--destructive)' },
+  doc:   { icon: 'file',  color: 'var(--accent)' },
+  txt:   { icon: 'file',  color: 'var(--muted-foreground)' },
 };
 
 // custodian initials/colors
 const RV_PPL = {
-  Henderson: { initials: 'MH', color: '#1D3557' },
-  Brenner:   { initials: 'KB', color: '#1D3557' },
-  Tran:      { initials: 'DT', color: '#1D3557' },
-  Anand:     { initials: 'RA', color: '#1D3557' },
-  Vasquez:   { initials: 'LV', color: '#1D3557' },
-  Caldwell:  { initials: 'JC', color: '#1D3557' },
+  Henderson: { full: 'Mark Henderson', role: 'Custodian', dept: 'Vantage v. Meridian', initials: 'MH', color: 'var(--primary)' },
+  Brenner:   { full: 'Kate Brenner', role: 'Custodian', dept: 'Vantage v. Meridian', initials: 'KB', color: 'var(--primary)' },
+  Tran:      { full: 'David Tran', role: 'Custodian', dept: 'Vantage v. Meridian', initials: 'DT', color: 'var(--primary)' },
+  Anand:     { full: 'Ravi Anand', role: 'Custodian', dept: 'Vantage v. Meridian', initials: 'RA', color: 'var(--primary)' },
+  Vasquez:   { full: 'Luis Vasquez', role: 'Custodian', dept: 'Vantage v. Meridian', initials: 'LV', color: 'var(--primary)' },
+  Caldwell:  { full: 'Jon Caldwell', role: 'Custodian', dept: 'Vantage v. Meridian', initials: 'JC', color: 'var(--primary)' },
 };
 
 // ---- the four issues this matter is coded against ----
@@ -44,10 +44,10 @@ const RV_CASES = [
 // WCAG 2.1 AA: each state carries a distinct GLYPH + BORDER SHAPE (solid/dashed/dotted)
 // + the case CODE text + a full text label via title/aria-label. Color is redundant, never the only cue.
 const RV_REL = {
-  relevant:  { glyph: '\u2713', short: 'Relevant',  bd: '#16A34A', bg: '#F0FDF4', fg: '#15803D', style: 'solid'  },
-  notrel:    { glyph: '\u2715', short: 'Not rel.',  bd: '#64748B', bg: '#FFFFFF', fg: '#475569', style: 'solid'  },
-  maybe:     { glyph: '?',      short: 'Maybe',     bd: '#B5851C', bg: '#FFFBEB', fg: '#8A6410', style: 'dashed' },
-  undecided: { glyph: '\u00B7', short: 'Not reviewed', bd: '#94A3B8', bg: '#FFFFFF', fg: '#94A3B8', style: 'dotted' },
+  relevant:  { glyph: '\u2713', short: 'Relevant',  bd: 'var(--success)', bg: 'var(--success-subtle)', fg: 'var(--success-foreground)', style: 'solid'  },
+  notrel:    { glyph: '\u2715', short: 'Not rel.',  bd: 'var(--muted-foreground)', bg: '#FFFFFF', fg: 'var(--secondary-foreground)', style: 'solid'  },
+  maybe:     { glyph: '?',      short: 'Maybe',     bd: 'var(--brand-gold)', bg: 'var(--warning-subtle)', fg: '#8A6410', style: 'dashed' },
+  undecided: { glyph: '\u00B7', short: 'Not reviewed', bd: 'var(--neutral-400)', bg: '#FFFFFF', fg: 'var(--neutral-400)', style: 'dotted' },
 };
 const RV_REL_ORDER = ['relevant', 'notrel', 'maybe', 'undecided'];
 function relFull(caseId, state) {
@@ -66,8 +66,8 @@ function RvRelMark({ caseId, state, size = 'md' }) {
       style={{ display: 'inline-flex', alignItems: 'center', gap: sm ? 3 : 4, height: sm ? 17 : 20,
         padding: sm ? '0 4px' : '0 6px', borderRadius: 5, border: '1.5px ' + s.style + ' ' + s.bd,
         background: s.bg, whiteSpace: 'nowrap', lineHeight: 1 }}>
-      <span style={{ fontFamily: 'var(--font-mono)', fontSize: sm ? 9 : 10, fontWeight: 700, color: '#334155', letterSpacing: '.02em' }}>{c.code}</span>
-      <span style={{ fontSize: sm ? 10 : 11.5, fontWeight: 800, color: s.fg, minWidth: sm ? 7 : 9, textAlign: 'center' }}>{s.glyph}</span>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: sm ? 9 : 10, fontWeight: 'var(--weight-semibold)', color: 'var(--neutral-700)', letterSpacing: '.02em' }}>{c.code}</span>
+      <span style={{ fontSize: sm ? 10 : 11.5, fontWeight: 'var(--weight-semibold)', color: s.fg, minWidth: sm ? 7 : 9, textAlign: 'center' }}>{s.glyph}</span>
     </span>);
 }
 
@@ -83,24 +83,24 @@ function RvRelStrip({ rel, size = 'md' }) {
 // legend so the compact strips are self-explanatory (codes + state glyphs)
 function RvRelLegend() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap', padding: '11px 14px', margin: '0 0 14px',
-      border: '1px solid var(--line)', borderRadius: 10, background: 'var(--surface-2)' }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 11, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--ink-3)' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-5)', flexWrap: 'wrap', padding: 'var(--space-3) var(--space-3-5)', margin: '0 0 var(--space-3-5)',
+      border: '1px solid var(--border)', borderRadius: 10, background: 'var(--background)' }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--muted-foreground)' }}>
         <Icon name="layers" size={13} />Your cases
       </span>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
         {RV_CASES.map((c) => (
-          <span key={c.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--ink-2)' }}>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, color: '#334155', border: '1px solid var(--line-2)', borderRadius: 4, padding: '1px 4px' }}>{c.code}</span>
+          <span key={c.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-xs)', color: 'var(--secondary-foreground)' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--neutral-700)', border: '1px solid var(--border-strong)', borderRadius: 4, padding: '1px var(--space-1)' }}>{c.code}</span>
             {c.name}
           </span>))}
       </span>
-      <span style={{ width: 1, height: 16, background: 'var(--line-2)' }}></span>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      <span style={{ width: 1, height: 16, background: 'var(--border-strong)' }}></span>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
         {RV_REL_ORDER.map((k) => (
-          <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--ink-2)' }}>
+          <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-xs)', color: 'var(--secondary-foreground)' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 18, height: 18, borderRadius: 5,
-              border: '1.5px ' + RV_REL[k].style + ' ' + RV_REL[k].bd, background: RV_REL[k].bg, color: RV_REL[k].fg, fontSize: 11, fontWeight: 800 }}>{RV_REL[k].glyph}</span>
+              border: '1.5px ' + RV_REL[k].style + ' ' + RV_REL[k].bd, background: RV_REL[k].bg, color: RV_REL[k].fg, fontSize: 11, fontWeight: 'var(--weight-semibold)' }}>{RV_REL[k].glyph}</span>
             {RV_REL[k].short}
           </span>))}
       </span>
@@ -235,18 +235,18 @@ function rvScope(d) { return RV_ASG[d.id] === 'tyler' ? 'me' : 'team'; }
 // ---- tag pill ----
 function RvTag({ children }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', height: 19, padding: '0 8px', borderRadius: 5,
-      background: '#F4ECD7', color: '#94712B', fontSize: 11.5, fontWeight: 600, whiteSpace: 'nowrap' }}>{children}</span>);
+    <span style={{ display: 'inline-flex', alignItems: 'center', height: 19, padding: '0 var(--space-2)', borderRadius: 5,
+      background: '#F4ECD7', color: '#94712B', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', whiteSpace: 'nowrap' }}>{children}</span>);
 }
 
 function RvAvatar({ who, size = 26 }) {
-  const p = RV_PPL[who] || { initials: '?', color: '#1D3557' };
-  return <span className="av" style={{ width: size, height: size, background: p.color, fontSize: Math.round(size * 0.4) }}>{p.initials}</span>;
+  const p = RV_PPL[who] || { initials: '?', color: 'var(--primary)' };
+  return <span className="av" data-person={who} style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }}>{p.initials}</span>;
 }
 
 // ===================== entry: datatable of assigned docs =====================
 function ReviewQueue({ setPage, flash, folderName }) {
-  const [startId, setStartId] = React.useState(null);
+  const [startId, setStartId] = React.useState(() => wsTake('review'));
   if (startId) return <RvWorkbench setPage={setPage} flash={flash} folderName={folderName} startId={startId} onBack={() => setStartId(null)} />;
   return <RvList setPage={setPage} flash={flash} folderName={folderName} onOpen={setStartId} />;
 }
@@ -262,16 +262,16 @@ function RvList({ setPage, flash, folderName, onOpen }) {
         const a = RV_ASG[d.id];
         return <QPerson av={<Avatar id={a} size={24} ring={false} />} name={PEOPLE[a].name.split(' ')[0] + (a === 'tyler' ? ' (you)' : '')} />; } },
     { label: 'Flags', width: 92, render: (d) => (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-          {d.priv && <span title="Privileged" style={{ display: 'inline-flex', color: '#B5851C' }}><Icon name="shield" size={14} /></span>}
-          {d.hot && <span title="Hot / key document" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#DC2626', fontSize: 11.5, fontWeight: 600 }}><span style={{ width: 7, height: 7, borderRadius: 2, background: '#DC2626' }}></span>Hot</span>}
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          {d.priv && <span title="Privileged" style={{ display: 'inline-flex', color: 'var(--brand-gold)' }}><Icon name="shield" size={14} /></span>}
+          {d.hot && <span title="Hot / key document" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)', color: 'var(--destructive)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)' }}><span style={{ width: 7, height: 7, borderRadius: 2, background: 'var(--destructive)' }}></span>Hot</span>}
           {!d.priv && !d.hot && <span style={{ color: 'var(--ink-4)' }}>&mdash;</span>}
         </span>) },
     { label: 'Case relevance', width: 188, render: (d) => <RvRelStrip rel={d.rel} size="sm" /> },
     { label: 'Coding', width: 120, render: (d) => d.reviewed
-        ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: 'var(--lime)' }}><Icon name="check" size={14} sw={2.4} />Relevant</span>
-        : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: 'var(--ink-3)' }}><span style={{ width: 8, height: 8, borderRadius: '50%', border: '1.5px solid var(--line-2)' }}></span>Pending</span> },
-    { label: 'Date', width: 80, align: 'right', render: (d) => <span style={{ fontSize: 12, color: 'var(--ink-4)', whiteSpace: 'nowrap' }}>{d.date}</span> },
+        ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--success)' }}><Icon name="check" size={14} sw={2.4} />Relevant</span>
+        : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)' }}><span style={{ width: 8, height: 8, borderRadius: '50%', border: '1.5px solid var(--border-strong)' }}></span>Pending</span> },
+    { label: 'Date', width: 80, align: 'right', render: (d) => <span style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-4)', whiteSpace: 'nowrap' }}>{d.date}</span> },
   ];
   return (
     <div className="rise">
@@ -344,18 +344,18 @@ function RvWorkbench({ setPage, flash, folderName, startId, onBack }) {
     <React.Fragment>
     <div className="rise" style={{ display: 'flex', height: 'calc(100vh - var(--header-h))', overflow: 'hidden', background: '#fff' }}>
       {/* ============ LEFT: queue ============ */}
-      <aside style={{ width: 296, flex: 'none', borderRight: '1px solid var(--line)', display: 'flex', flexDirection: 'column', background: 'var(--surface-2)' }}>
-        <div style={{ padding: '13px 16px 11px', borderBottom: '1px solid var(--line)' }}>
-          <button onClick={onBack} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, border: 0, background: 'transparent',
-            color: 'var(--ink-3)', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', padding: 0, marginBottom: 9 }}>
+      <aside style={{ width: 296, flex: 'none', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', background: 'var(--background)' }}>
+        <div style={{ padding: 'var(--space-3-5) var(--space-4) var(--space-3)', borderBottom: '1px solid var(--border)' }}>
+          <button onClick={onBack} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', border: 0, background: 'transparent',
+            color: 'var(--muted-foreground)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', cursor: 'pointer', padding: 0, marginBottom: 'var(--space-2-5)' }}>
             <Icon name="chevron_left" size={13} sw={2.2} />Triage queue
           </button>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.09em', textTransform: 'uppercase', color: 'var(--ink-3)' }}>Review Queue</span>
-            <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ink-3)' }}>{reviewedCount}/{RV_DOCS.length}</span>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--muted-foreground)' }}>Review Queue</span>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--muted-foreground)' }}>{reviewedCount}/{RV_DOCS.length}</span>
           </div>
-          <div style={{ height: 3, borderRadius: 2, background: 'var(--line)', marginTop: 9, overflow: 'hidden' }}>
-            <div style={{ width: (reviewedCount / RV_DOCS.length * 100) + '%', height: '100%', background: 'var(--lime)', borderRadius: 2, transition: 'width .25s' }}></div>
+          <div style={{ height: 3, borderRadius: 2, background: 'var(--border)', marginTop: 'var(--space-2-5)', overflow: 'hidden' }}>
+            <div style={{ width: (reviewedCount / RV_DOCS.length * 100) + '%', height: '100%', background: 'var(--success)', borderRadius: 2, transition: 'width .25s' }}></div>
           </div>
         </div>
         <div ref={listRef} style={{ flex: 1, overflowY: 'auto' }}>
@@ -365,28 +365,28 @@ function RvWorkbench({ setPage, flash, folderName, startId, onBack }) {
             const done = coding[d.id]?.decision || d.reviewed;
             return (
               <button key={d.id} onClick={() => { setSelId(d.id); setTab('meta'); }}
-                style={{ display: 'flex', alignItems: 'flex-start', gap: 11, width: '100%', textAlign: 'left', border: 0,
-                  borderBottom: '1px solid var(--line)', borderLeft: isSel ? '2.5px solid var(--primary)' : '2.5px solid transparent',
-                  background: isSel ? 'var(--primary-tint)' : 'transparent', padding: '11px 14px 11px 12px', cursor: 'pointer', transition: 'background .12s' }}
-                onMouseEnter={(e) => { if (!isSel) e.currentTarget.style.background = 'var(--hover)'; }}
+                style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)', width: '100%', textAlign: 'left', border: 0,
+                  borderBottom: '1px solid var(--border)', borderLeft: isSel ? '2.5px solid var(--primary)' : '2.5px solid transparent',
+                  background: isSel ? 'var(--primary-tint)' : 'transparent', padding: 'var(--space-3) var(--space-3-5) var(--space-3) var(--space-3)', cursor: 'pointer', transition: 'background .12s' }}
+                onMouseEnter={(e) => { if (!isSel) e.currentTarget.style.background = 'var(--secondary)'; }}
                 onMouseLeave={(e) => { if (!isSel) e.currentTarget.style.background = 'transparent'; }}>
                 <span style={{ width: 26, height: 26, borderRadius: 7, flex: 'none', marginTop: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  background: t.color + '18', color: t.color }}><Icon name={t.icon} size={15} /></span>
+                  background: withAlpha(t.color,'18'), color: t.color }}><Icon name={t.icon} size={15} /></span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: isSel ? 600 : 550, color: isSel ? 'var(--primary)' : 'var(--ink)',
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)' }}>
+                    <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-sm)', fontWeight: isSel ? 600 : 550, color: isSel ? 'var(--primary)' : 'var(--foreground)',
                       whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.title}</span>
-                    {d.priv && <Icon name="shield" size={12} style={{ color: '#B5851C', flex: 'none' }} />}
-                    {d.hot && <span style={{ width: 7, height: 7, borderRadius: 2, background: '#DC2626', flex: 'none' }}></span>}
+                    {d.priv && <Icon name="shield" size={12} style={{ color: 'var(--brand-gold)', flex: 'none' }} />}
+                    {d.hot && <span style={{ width: 7, height: 7, borderRadius: 2, background: 'var(--destructive)', flex: 'none' }}></span>}
                   </span>
-                  <span style={{ display: 'block', fontSize: 11.5, color: 'var(--ink-3)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', marginTop: 'var(--space-0-5)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {d.who} &middot; {d.date}
                   </span>
-                  <span style={{ display: 'block', marginTop: 7 }}><RvRelStrip rel={relOf(d)} size="sm" /></span>
+                  <span style={{ display: 'block', marginTop: 'var(--space-2)' }}><RvRelStrip rel={relOf(d)} size="sm" /></span>
                 </span>
-                <span style={{ width: 8, height: 8, borderRadius: '50%', flex: 'none', marginTop: 5,
-                  background: done ? (done === 'notrel' ? 'var(--ink-4)' : 'var(--lime)') : 'transparent',
-                  border: done ? 'none' : '1.5px solid var(--line-2)' }}></span>
+                <span style={{ width: 8, height: 8, borderRadius: '50%', flex: 'none', marginTop: 'var(--space-1-5)',
+                  background: done ? (done === 'notrel' ? 'var(--ink-4)' : 'var(--success)') : 'transparent',
+                  border: done ? 'none' : '1.5px solid var(--border-strong)' }}></span>
               </button>);
           })}
         </div>
@@ -395,70 +395,64 @@ function RvWorkbench({ setPage, flash, folderName, startId, onBack }) {
       {/* ============ CENTER: document ============ */}
       <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', background: '#F7F8FB' }}>
         {/* doc header */}
-        <div style={{ borderBottom: '1px solid var(--line)', background: '#fff', padding: '14px 26px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ borderBottom: '1px solid var(--border)', background: '#fff', padding: 'var(--space-3-5) var(--space-6)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
             <span style={{ width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: RV_TYPE[sel.type].color + '18', color: RV_TYPE[sel.type].color }}><Icon name={RV_TYPE[sel.type].icon} size={17} /></span>
-            <h1 style={{ fontSize: 17, fontWeight: 650, letterSpacing: '-.01em', margin: 0, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sel.title}</h1>
+              background: withAlpha(RV_TYPE[sel.type].color,'18'), color: RV_TYPE[sel.type].color }}><Icon name={RV_TYPE[sel.type].icon} size={17} /></span>
+            <h1 style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', letterSpacing: '-.01em', margin: 0, color: 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sel.title}</h1>
             <div style={{ flex: 1 }}></div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginRight: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginRight: 'var(--space-1)' }}>
               <HdrDecisionBtn active={decision === 'relevant'} icon="check" label="Relevant" k="R" onClick={markRelevant} />
               <HdrDecisionBtn active={decision === 'notrel'} icon="x" label="Not relevant" k="N" onClick={markNotRel} />
             </div>
             <button className="btn btn-ghost btn-icon btn-sm" title="Download"><Icon name="download" size={16} /></button>
             <button className="btn btn-ghost btn-icon btn-sm" title="Open externally"><Icon name="external" size={15} /></button>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginTop: 11, flexWrap: 'wrap', fontSize: 12.5, color: 'var(--ink-3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)', marginTop: 'var(--space-3)', flexWrap: 'wrap', fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)' }}>
             <RvAvatar who={sel.who} size={22} />
-            <span style={{ color: 'var(--ink-2)', fontWeight: 600, whiteSpace: 'nowrap' }}>{sel.who}</span>
-            <Dotsep /><span style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12, whiteSpace: 'nowrap' }}>{sel.bates}</span>
+            <span style={{ color: 'var(--secondary-foreground)', fontWeight: 'var(--weight-semibold)', whiteSpace: 'nowrap' }}>{sel.who}</span>
+            <Dotsep /><span style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 'var(--text-xs)', whiteSpace: 'nowrap' }}>{sel.bates}</span>
             <Dotsep /><span style={{ whiteSpace: 'nowrap' }}>{sel.date}</span>
             <Dotsep /><span style={{ whiteSpace: 'nowrap' }}>{sel.size}</span>
             {sel.source && <React.Fragment><Dotsep /><span style={{ whiteSpace: 'nowrap' }}>{sel.source}</span></React.Fragment>}
-            {sel.tags.length > 0 && <span style={{ display: 'inline-flex', gap: 6, marginLeft: 4 }}>{sel.tags.map((tg) => <RvTag key={tg}>{tg}</RvTag>)}</span>}
+            {sel.tags.length > 0 && <span style={{ display: 'inline-flex', gap: 'var(--space-1-5)', marginLeft: 'var(--space-1)' }}>{sel.tags.map((tg) => <RvTag key={tg}>{tg}</RvTag>)}</span>}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--ink-3)' }}>Case relevance</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)', marginTop: 'var(--space-3)', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--muted-foreground)' }}>Case relevance</span>
             <RvRelStrip rel={relOf(sel)} size="md" />
-            <span style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>Set in <b style={{ color: 'var(--ink-3)', fontWeight: 600 }}>Code document</b></span>
+            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-4)' }}>Set in <b style={{ color: 'var(--muted-foreground)', fontWeight: 'var(--weight-semibold)' }}>Code document</b></span>
           </div>
         </div>
 
         {/* doc body (scrolls) */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '34px 26px 60px' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--space-8) var(--space-6) var(--space-16)' }}>
           <div style={{ maxWidth: 760, margin: '0 auto' }}>
-            <RvSummaryCard sel={sel} />
-            {sel.archive ? <RvArchive sel={sel} flash={flash} /> : sel.body ? <RvMail sel={sel} /> : <RvPlaceholder sel={sel} />}
+            {labActive('ai_file_summary') && <RvSummaryCard sel={sel} />}
+            {sel.archive ? <RvArchive sel={sel} flash={flash} /> : sel.body ? <RvMail sel={sel} />
+              : ['pdf', 'doc', 'txt'].includes(sel.type)
+                ? <RxDocViewer r={{ id: sel.id, title: sel.title, pages: sel.pages }} paras={[sel.summary || 'Document text appears here.', ...(sel.summaryPts || []).map((p) => '• ' + p)]} />
+                : <RvPlaceholder sel={sel} />}
           </div>
         </div>
       </main>
 
       {/* ============ RIGHT: metadata & context ============ */}
-      <aside style={{ width: 392, flex: 'none', borderLeft: '1px solid var(--line)', display: 'flex', flexDirection: 'column', background: '#fff' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 2, padding: '0 12px', borderBottom: '1px solid var(--line)', flex: 'none' }}>
-          {RV_TABS.filter((tb) => tb.id !== 'coding').map((tb) => (
-            <button key={tb.id} onClick={() => setTab(tb.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, border: 0, background: 'transparent',
-              padding: '13px 9px', cursor: 'pointer', fontSize: 12.5, fontWeight: tab === tb.id ? 600 : 500, position: 'relative',
-              color: tab === tb.id ? 'var(--primary)' : 'var(--ink-3)' }}>
-              <Icon name={tb.icon} size={14} />{tb.label}
-              {tb.count != null && <span style={{ fontSize: 10, fontWeight: 700, minWidth: 15, height: 15, padding: '0 4px', borderRadius: 7,
-                background: tab === tb.id ? 'var(--primary)' : 'var(--line)', color: tab === tb.id ? '#fff' : 'var(--ink-3)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{tb.count}</span>}
-              {tab === tb.id && <span style={{ position: 'absolute', left: 6, right: 6, bottom: -1, height: 2.5, background: 'var(--primary)', borderRadius: 2 }}></span>}
-            </button>
-          ))}
+      <aside aria-label="File details" style={{ width: 'clamp(340px, 27vw, 460px)', flex: 'none', borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', background: '#fff' }}>
+        <div style={{ padding: 'var(--space-2-5) var(--space-3)', borderBottom: '1px solid var(--border)', flex: 'none' }}>
+          <SegControl tabs fill iconOnly="auto" label="File details" value={tab} onChange={setTab}
+            options={RV_TABS.filter((tb) => tb.id !== 'coding').map((tb) => [tb.id, tb.label, tb.icon, tb.count])} />
         </div>
-
-        <div style={{ flex: 1, overflowY: 'auto', padding: '18px 18px 8px' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--space-5) var(--space-5) var(--space-2)' }}>
           <RvStub tab={tab} sel={sel} />
         </div>
 
         {/* footer */}
-        <div style={{ borderTop: '1px solid var(--line)', padding: '12px 18px', flex: 'none' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: decision ? (decision === 'notrel' ? 'var(--ink-3)' : 'var(--lime)') : 'var(--ink-3)', marginBottom: 11 }}>
+        <div style={{ borderTop: '1px solid var(--border)', padding: 'var(--space-3) var(--space-5)', flex: 'none' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--text-xs)', color: decision ? (decision === 'notrel' ? 'var(--muted-foreground)' : 'var(--success)') : 'var(--muted-foreground)', marginBottom: 'var(--space-3)' }}>
             <Icon name={decision ? 'check' : 'clock'} size={14} sw={decision ? 2.4 : 1.75} />
             {decision === 'relevant' ? 'Marked relevant' : decision === 'notrel' ? 'Marked not relevant' : 'Awaiting review'}
           </div>
-          <div style={{ display: 'flex', gap: 9 }}>
+          <div style={{ display: 'flex', gap: 'var(--space-2-5)' }}>
             <button onClick={() => setCodeOpen(true)} className="btn btn-primary" style={{ flex: 1 }}><Icon name="check" size={15} />Code document</button>
             <button onClick={nextUnreviewed} className="btn btn-secondary">Next unreviewed<Icon name="arrow_right" size={15} /></button>
           </div>
@@ -474,31 +468,22 @@ function RvWorkbench({ setPage, flash, folderName, startId, onBack }) {
 
 // ---- coding modal (opens when a document is marked relevant) ----
 function RvCodingModal({ sel, code, decision, setCode, toggleIssue, rel, setRelCase, onClose, onSave, onNext }) {
-  React.useEffect(() => {
-    const esc = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, []);
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(15,30,48,.34)',
-      backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)', display: 'flex', alignItems: 'flex-start',
-      justifyContent: 'center', padding: '52px 20px', overflowY: 'auto' }}>
-      <div onClick={(e) => e.stopPropagation()} className="card" style={{ width: '100%', maxWidth: 520, borderRadius: 16,
-        boxShadow: 'var(--shadow-lg)', display: 'flex', flexDirection: 'column', maxHeight: 'calc(100vh - 104px)', overflow: 'hidden', padding: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '15px 20px', borderBottom: '1px solid var(--line)', flex: 'none' }}>
+    <Dialog onClose={onClose} size="md" label="Code document" panelStyle={{maxHeight:'calc(100vh - 104px)'}}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-4) var(--space-5)', borderBottom: '1px solid var(--border)', flex: 'none' }}>
           <span style={{ width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: RV_TYPE[sel.type].color + '18', color: RV_TYPE[sel.type].color }}><Icon name={RV_TYPE[sel.type].icon} size={17} /></span>
+            background: withAlpha(RV_TYPE[sel.type].color,'18'), color: RV_TYPE[sel.type].color }}><Icon name={RV_TYPE[sel.type].icon} size={17} /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 14.5, fontWeight: 650, color: 'var(--ink)' }}>Code document</div>
-            <div style={{ fontSize: 12, color: 'var(--ink-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sel.title} &middot; {sel.bates}</div>
+            <div style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>Code document</div>
+            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sel.title} &middot; {sel.bates}</div>
           </div>
           <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm" title="Close"><Icon name="x" size={16} /></button>
         </div>
-        <div style={{ flex: 1, overflowY: 'auto', padding: '18px 20px 10px' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--space-5) var(--space-5) var(--space-2-5)' }}>
           <RvCoding sel={sel} code={code} decision={decision} setCode={setCode} toggleIssue={toggleIssue} rel={rel} setRelCase={setRelCase} />
         </div>
-        <div style={{ borderTop: '1px solid var(--line)', padding: '12px 20px', flex: 'none', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: decision ? (decision === 'notrel' ? 'var(--ink-3)' : 'var(--lime)') : 'var(--ink-3)' }}>
+        <div style={{ borderTop: '1px solid var(--border)', padding: 'var(--space-3) var(--space-5)', flex: 'none', display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--text-xs)', color: decision ? (decision === 'notrel' ? 'var(--muted-foreground)' : 'var(--success)') : 'var(--muted-foreground)' }}>
             <Icon name={decision ? 'check' : 'clock'} size={14} sw={decision ? 2.4 : 1.75} />
             {decision === 'relevant' ? 'Marked relevant' : decision === 'notrel' ? 'Marked not relevant' : 'Awaiting review'}
           </div>
@@ -506,8 +491,7 @@ function RvCodingModal({ sel, code, decision, setCode, toggleIssue, rel, setRelC
           <button onClick={onNext} className="btn btn-secondary btn-sm">Next unreviewed<Icon name="arrow_right" size={15} /></button>
           <button onClick={onSave} className="btn btn-primary btn-sm"><Icon name="download" size={15} />Save coding</button>
         </div>
-      </div>
-    </div>);
+      </Dialog>);
 }
 
 function Dotsep() { return <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'var(--ink-4)', flex: 'none' }}></span>; }
@@ -516,52 +500,52 @@ function Dotsep() { return <span style={{ width: 3, height: 3, borderRadius: '50
 function RvArchive({ sel, flash }) {
   return (
     <div className="card" style={{ borderRadius: 14, overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '20px 22px', borderBottom: '1px solid var(--line)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3-5)', padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid var(--border)' }}>
         <span style={{ width: 42, height: 42, borderRadius: 11, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: '#F1F5F9', color: '#475569' }}><Icon name="files" size={21} /></span>
+          background: 'var(--secondary)', color: 'var(--secondary-foreground)' }}><Icon name="files" size={21} /></span>
         <div>
-          <div style={{ fontSize: 15, fontWeight: 650, color: 'var(--ink)' }}>{sel.title}</div>
-          <div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginTop: 2 }}>{sel.archive.length} items &middot; {sel.size} compressed</div>
+          <div style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>{sel.title}</div>
+          <div style={{ fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)', marginTop: 'var(--space-0-5)' }}>{sel.archive.length} items &middot; {sel.size} compressed</div>
         </div>
       </div>
-      <div style={{ padding: '7px 10px 4px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 12px 6px', fontSize: 10.5, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--ink-4)' }}>
+      <div style={{ padding: 'var(--space-2) var(--space-2-5) var(--space-1)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', padding: 'var(--space-2-5) var(--space-3) var(--space-1-5)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--ink-4)' }}>
           <Icon name="folder" size={13} />Archive contents
         </div>
         {sel.archive.map((f, i) => {
           const t = RV_TYPE[f.type];
           return (
             <button key={i} onClick={() => flash && flash('Opening ' + f.name)}
-              style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', border: 0, background: 'transparent',
-                padding: '12px', borderRadius: 9, cursor: 'pointer', transition: 'background .12s' }}
-              onMouseEnter={(e) => e.currentTarget.style.background = 'var(--hover)'}
+              style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3-5)', width: '100%', textAlign: 'left', border: 0, background: 'transparent',
+                padding: 'var(--space-3)', borderRadius: 9, cursor: 'pointer', transition: 'background .12s' }}
+              onMouseEnter={(e) => e.currentTarget.style.background = 'var(--secondary)'}
               onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
               <span style={{ width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: t.color + '18', color: t.color }}><Icon name={t.icon} size={16} /></span>
+                background: withAlpha(t.color,'18'), color: t.color }}><Icon name={t.icon} size={16} /></span>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <span style={{ fontSize: 13.5, fontWeight: 550, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}</span>
-                  {f.hot && <span style={{ width: 7, height: 7, borderRadius: 2, background: '#DC2626', flex: 'none' }}></span>}
+                <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                  <span style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-medium)', color: 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}</span>
+                  {f.hot && <span style={{ width: 7, height: 7, borderRadius: 2, background: 'var(--destructive)', flex: 'none' }}></span>}
                 </span>
-                <span style={{ display: 'block', fontSize: 11.5, color: 'var(--ink-4)', marginTop: 2 }}>{f.size}</span>
+                <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--ink-4)', marginTop: 'var(--space-0-5)' }}>{f.size}</span>
               </span>
-              {f.tags.length > 0 && <span style={{ display: 'inline-flex', gap: 6, flex: 'none' }}>{f.tags.map((tg) => <RvTag key={tg}>{tg}</RvTag>)}</span>}
+              {f.tags.length > 0 && <span style={{ display: 'inline-flex', gap: 'var(--space-1-5)', flex: 'none' }}>{f.tags.map((tg) => <RvTag key={tg}>{tg}</RvTag>)}</span>}
               <Icon name="chevron_right" size={16} style={{ color: 'var(--ink-4)', flex: 'none' }} />
             </button>);
         })}
       </div>
-      <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--ink-4)', padding: '12px 0 18px' }}>Each item can be coded independently &mdash; click to open.</div>
+      <div style={{ textAlign: 'center', fontSize: 'var(--text-xs)', color: 'var(--ink-4)', padding: 'var(--space-3) 0 var(--space-5)' }}>Each item can be coded independently &mdash; click to open.</div>
     </div>);
 }
 
 // ---- center: email ----
 function RvMail({ sel }) {
   return (
-    <div className="card" style={{ borderRadius: 14, padding: '32px 40px 40px', boxShadow: 'var(--shadow-sm)' }}>
+    <div className="card" style={{ borderRadius: 14, padding: 'var(--space-8) var(--space-10) var(--space-10)', boxShadow: 'var(--shadow-sm)' }}>
       {sel.body.map((line, i) => {
         const isHeader = i < 3 && /^(From|To|Subject):/.test(line);
         return <p key={i} style={{ margin: i === 0 ? '0 0 4px' : isHeader ? '0 0 4px' : '0 0 15px',
-          fontSize: isHeader ? 12.5 : 14.5, lineHeight: 1.6, color: isHeader ? 'var(--ink-3)' : 'var(--ink)',
+          fontSize: isHeader ? 12.5 : 14.5, lineHeight: 1.6, color: isHeader ? 'var(--muted-foreground)' : 'var(--foreground)',
           fontFamily: isHeader ? "ui-monospace, Menlo, monospace" : 'inherit', textWrap: 'pretty' }}>{line}</p>;
       })}
     </div>);
@@ -572,29 +556,29 @@ function RvSummaryCard({ sel }) {
   const [open, setOpen] = React.useState(true);
   const pts = sel.summaryPts || [];
   return (
-    <div className="card" style={{ padding: 0, marginBottom: 22, overflow: 'hidden', borderColor: '#CBDDF5' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '11px 16px', background: 'var(--accent-subtle, #EBF4FF)', borderBottom: open ? '1px solid #DCE8F7' : 0 }}>
+    <div className="card" style={{ padding: 0, marginBottom: 'var(--space-6)', overflow: 'hidden', borderColor: '#CBDDF5' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)', padding: 'var(--space-3) var(--space-4)', background: 'var(--accent-subtle, var(--accent-subtle))', borderBottom: open ? '1px solid #DCE8F7' : 0 }}>
         <span style={{ width: 22, height: 22, borderRadius: 6, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent)', color: '#fff' }}><Icon name="sparkle" size={13} /></span>
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--accent)' }}>File summary</span>
-        <span style={{ fontSize: 11, color: 'var(--ink-4)', fontWeight: 500 }}>VESTA</span>
+        <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--accent)' }}>File summary</span>
+        <span style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-4)', fontWeight: 'var(--weight-medium)' }}>VESTA</span>
         <div style={{ flex: 1 }}></div>
-        <button onClick={() => setOpen(!open)} style={{ border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--ink-3)', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, padding: 0 }}>
+        <button onClick={() => setOpen(!open)} style={{ border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--muted-foreground)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', padding: 0 }}>
           {open ? 'Hide' : 'Show'}<Icon name="chevron_right" size={14} style={{ transform: open ? 'rotate(90deg)' : 'none', transition: '.15s' }} />
         </button>
       </div>
       {open &&
-        <div style={{ padding: '14px 16px 16px' }}>
-          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--ink-2)', textWrap: 'pretty' }}>{rvSummary(sel)}</p>
+        <div style={{ padding: 'var(--space-3-5) var(--space-4) var(--space-4)' }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-base)', lineHeight: 1.6, color: 'var(--secondary-foreground)', textWrap: 'pretty' }}>{rvSummary(sel)}</p>
           {pts.length > 0 &&
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 13 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', marginTop: 'var(--space-3-5)' }}>
               {pts.map((p, i) =>
-                <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500, color: 'var(--ink-2)',
-                  background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 999, padding: '4px 11px 4px 9px' }}>
+                <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-medium)', color: 'var(--secondary-foreground)',
+                  background: 'var(--background)', border: '1px solid var(--border)', borderRadius: 999, padding: 'var(--space-1) var(--space-3) var(--space-1) var(--space-2-5)' }}>
                   <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--accent)', flex: 'none' }}></span>{p}
                 </span>
               )}
             </div>}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 13, fontSize: 11, color: 'var(--ink-4)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', marginTop: 'var(--space-3-5)', fontSize: 'var(--text-xs)', color: 'var(--ink-4)' }}>
             <Icon name="info" size={12} />AI-generated from file contents &mdash; verify before coding.
           </div>
         </div>}
@@ -605,17 +589,17 @@ function RvSummaryCard({ sel }) {
 function RvPlaceholder({ sel }) {
   const t = RV_TYPE[sel.type];
   return (
-    <div className="card" style={{ borderRadius: 14, padding: '60px 30px', textAlign: 'center', boxShadow: 'var(--shadow-sm)',
-      backgroundImage: 'repeating-linear-gradient(135deg, var(--surface-2), var(--surface-2) 12px, #fff 12px, #fff 24px)' }}>
+    <div className="card" style={{ borderRadius: 14, padding: 'var(--space-16) var(--space-8)', textAlign: 'center', boxShadow: 'var(--shadow-sm)',
+      backgroundImage: 'repeating-linear-gradient(135deg, var(--background), var(--background) 12px, #fff 12px, #fff 24px)' }}>
       <span style={{ width: 60, height: 60, borderRadius: 16, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        background: t.color + '18', color: t.color }}><Icon name={t.icon} size={30} /></span>
-      <div style={{ fontSize: 15, fontWeight: 650, color: 'var(--ink)', marginTop: 16 }}>{sel.title}</div>
-      <div style={{ fontSize: 13, color: 'var(--ink-3)', marginTop: 5 }}>{sel.size} &middot; {sel.source}</div>
-      <div style={{ display: 'inline-flex', gap: 9, marginTop: 20 }}>
+        background: withAlpha(t.color,'18'), color: t.color }}><Icon name={t.icon} size={30} /></span>
+      <div style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', marginTop: 'var(--space-4)' }}>{sel.title}</div>
+      <div style={{ fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)', marginTop: 'var(--space-1-5)' }}>{sel.size} &middot; {sel.source}</div>
+      <div style={{ display: 'inline-flex', gap: 'var(--space-2-5)', marginTop: 'var(--space-5)' }}>
         <button className="btn btn-secondary btn-sm"><Icon name="eye" size={14} />Open viewer</button>
-        <button className="btn btn-ghost btn-sm" style={{ border: '1px solid var(--line-2)' }}><Icon name="download" size={14} />Download</button>
+        <button className="btn btn-ghost btn-sm" style={{ border: '1px solid var(--border-strong)' }}><Icon name="download" size={14} />Download</button>
       </div>
-      <div style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 11.5, color: 'var(--ink-4)', marginTop: 22 }}>{sel.type.toUpperCase()} preview \u2014 drop a {sel.type} renderer here</div>
+      <div style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 'var(--text-xs)', color: 'var(--ink-4)', marginTop: 'var(--space-6)' }}>{sel.type.toUpperCase()} preview \u2014 drop a {sel.type} renderer here</div>
     </div>);
 }
 
@@ -628,25 +612,25 @@ function RvCoding({ sel, code, decision, setCode, toggleIssue, rel, setRelCase }
   return (
     <React.Fragment>
       <SectionLabel main="Case relevance" sub="per case you're working" />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginBottom: 'var(--space-6)' }}>
         {RV_CASES.map((c) => {
           const cur = r[c.id] || 'undecided';
           return (
-            <div key={c.id} style={{ border: '1px solid var(--line)', borderRadius: 11, padding: '10px 11px', background: '#fff' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, color: '#334155', border: '1px solid var(--line-2)', borderRadius: 4, padding: '1px 4px', flex: 'none' }}>{c.code}</span>
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
+            <div key={c.id} style={{ border: '1px solid var(--border)', borderRadius: 11, padding: 'var(--space-2-5) var(--space-3)', background: '#fff' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--neutral-700)', border: '1px solid var(--border-strong)', borderRadius: 4, padding: '1px var(--space-1)', flex: 'none' }}>{c.code}</span>
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--space-1)' }}>
                 {RV_REL_ORDER.map((k) => {
                   const on = cur === k;
                   const s = RV_REL[k];
                   return (
                     <button key={k} onClick={() => setRelCase(c.id, k)} aria-label={c.name + ': ' + s.short} aria-pressed={on}
-                      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, height: 30, borderRadius: 7, cursor: 'pointer',
-                        border: '1.5px ' + s.style + ' ' + (on ? s.bd : 'var(--line)'), background: on ? s.bg : '#fff', transition: '.12s' }}>
-                      <span style={{ fontSize: 12, fontWeight: 800, color: on ? s.fg : 'var(--ink-4)', minWidth: 9, textAlign: 'center' }}>{s.glyph}</span>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: on ? s.fg : 'var(--ink-3)', whiteSpace: 'nowrap' }}>{s.short}</span>
+                      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-1-5)', height: 30, borderRadius: 7, cursor: 'pointer',
+                        border: '1.5px ' + s.style + ' ' + (on ? s.bd : 'var(--border)'), background: on ? s.bg : '#fff', transition: '.12s' }}>
+                      <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: on ? s.fg : 'var(--ink-4)', minWidth: 9, textAlign: 'center' }}>{s.glyph}</span>
+                      <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: on ? s.fg : 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>{s.short}</span>
                     </button>);
                 })}
               </div>
@@ -655,24 +639,24 @@ function RvCoding({ sel, code, decision, setCode, toggleIssue, rel, setRelCase }
       </div>
 
       <SectionLabel main="Flags" />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
-        <FlagRow on={priv} icon="shield" label="Privileged" sub="Attorney-client / work product" k="P" accent="#B5851C" onClick={() => setCode({ priv: !priv })} />
-        <FlagRow on={hot} icon="flame" label="Hot / key document" sub="Flag for the trial team" k="H" accent="#DC2626" onClick={() => setCode({ hot: !hot })} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginBottom: 'var(--space-6)' }}>
+        <FlagRow on={priv} icon="shield" label="Privileged" sub="Attorney-client / work product" k="P" accent="var(--brand-gold)" onClick={() => setCode({ priv: !priv })} />
+        <FlagRow on={hot} icon="flame" label="Hot / key document" sub="Flag for the trial team" k="H" accent="var(--destructive)" onClick={() => setCode({ hot: !hot })} />
       </div>
 
       <SectionLabel main="Assign to issue" sub="press 1\u20134" />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginBottom: 'var(--space-6)' }}>
         {RV_ISSUES.map((iss) => {
           const on = issues.includes(iss.id);
           return (
-            <button key={iss.id} onClick={() => toggleIssue(iss.id)} style={{ display: 'flex', alignItems: 'flex-start', gap: 11, textAlign: 'left',
-              border: '1px solid ' + (on ? 'var(--primary)' : 'var(--line)'), background: on ? 'var(--primary-tint)' : '#fff', borderRadius: 11, padding: '12px 13px', cursor: 'pointer', transition: '.13s' }}>
+            <button key={iss.id} onClick={() => toggleIssue(iss.id)} style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)', textAlign: 'left',
+              border: '1px solid ' + (on ? 'var(--primary)' : 'var(--border)'), background: on ? 'var(--primary-tint)' : '#fff', borderRadius: 11, padding: 'var(--space-3) var(--space-3-5)', cursor: 'pointer', transition: '.13s' }}>
               <span style={{ width: 18, height: 18, borderRadius: 5, flex: 'none', marginTop: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: on ? 'var(--primary)' : '#fff', border: on ? 'none' : '1.5px solid var(--line-2)', color: '#fff' }}>
+                background: on ? 'var(--primary)' : '#fff', border: on ? 'none' : '1.5px solid var(--border-strong)', color: '#fff' }}>
                 {on && <Icon name="check" size={12} sw={3} />}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{iss.label}</span>
-                <span style={{ display: 'block', fontSize: 11.5, color: 'var(--ink-3)', marginTop: 2, lineHeight: 1.4 }}>{iss.sub}</span>
+                <span style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>{iss.label}</span>
+                <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', marginTop: 'var(--space-0-5)', lineHeight: 1.4 }}>{iss.sub}</span>
               </span>
               <span className="kbd" style={{ flex: 'none', marginTop: 1 }}>{iss.n}</span>
             </button>);
@@ -682,17 +666,17 @@ function RvCoding({ sel, code, decision, setCode, toggleIssue, rel, setRelCase }
       <SectionLabel main="Notes" />
       <textarea value={code.note || ''} onChange={(e) => setCode({ note: e.target.value })}
         placeholder="Add a note for the team \u2014 why this matters, follow-ups, deposition flags\u2026"
-        style={{ width: '100%', minHeight: 92, resize: 'vertical', border: '1px solid var(--line-2)', borderRadius: 10, padding: '11px 13px',
-          fontSize: 13, fontFamily: 'inherit', color: 'var(--ink)', outline: 'none', lineHeight: 1.5, background: 'var(--surface-2)', marginBottom: 24 }} />
+        style={{ width: '100%', minHeight: 92, resize: 'vertical', border: '1px solid var(--border-strong)', borderRadius: 10, padding: 'var(--space-3) var(--space-3-5)',
+          fontSize: 'var(--text-sm)', fontFamily: 'inherit', color: 'var(--foreground)', outline: 'none', lineHeight: 1.5, background: 'var(--background)', marginBottom: 'var(--space-6)' }} />
 
       <SectionLabel main="Attach to brief" />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, border: '1px dashed var(--line-2)', borderRadius: 11, padding: '14px 15px',
-        background: 'var(--surface-2)', opacity: decision === 'relevant' ? 1 : .7 }}>
-        <Icon name="paperclip" size={16} style={{ color: 'var(--ink-3)', flex: 'none' }} />
-        <span style={{ fontSize: 12.5, color: 'var(--ink-3)', lineHeight: 1.45 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)', border: '1px dashed var(--border-strong)', borderRadius: 11, padding: 'var(--space-3-5) var(--space-4)',
+        background: 'var(--background)', opacity: decision === 'relevant' ? 1 : .7 }}>
+        <Icon name="paperclip" size={16} style={{ color: 'var(--muted-foreground)', flex: 'none' }} />
+        <span style={{ fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)', lineHeight: 1.45 }}>
           {decision === 'relevant'
             ? <React.Fragment>Ready &mdash; <span className="linkish">attach as an exhibit</span> to a brief.</React.Fragment>
-            : <React.Fragment>Mark this document <b style={{ color: 'var(--lime)' }}>Relevant</b> to attach it to a brief as an exhibit.</React.Fragment>}
+            : <React.Fragment>Mark this document <b style={{ color: 'var(--success)' }}>Relevant</b> to attach it to a brief as an exhibit.</React.Fragment>}
         </span>
       </div>
     </React.Fragment>);
@@ -700,9 +684,9 @@ function RvCoding({ sel, code, decision, setCode, toggleIssue, rel, setRelCase }
 
 function SectionLabel({ main, sub }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 11 }}>
-      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ink-2)' }}>{main}</span>
-      {sub && <span style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>{sub}</span>}
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)', marginBottom: 'var(--space-3)' }}>
+      <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--secondary-foreground)' }}>{main}</span>
+      {sub && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-4)' }}>{sub}</span>}
     </div>);
 }
 
@@ -711,30 +695,30 @@ function HdrDecisionBtn({ active, icon, label, k, onClick }) {
     <button onClick={onClick} title={label} className={'btn btn-sm ' + (active ? 'btn-primary' : 'btn-secondary')}>
       <Icon name={icon} size={14} sw={2.2} />
       {label}
-      <span className="kbd" style={{ marginLeft: 2, background: active ? 'rgba(255,255,255,.16)' : '#fff',
-        color: active ? '#fff' : 'var(--ink-3)', borderColor: active ? 'rgba(255,255,255,.4)' : 'var(--line-2)' }}>{k}</span>
+      <span className="kbd" style={{ marginLeft: 'var(--space-0-5)', background: active ? 'rgba(255,255,255,.16)' : '#fff',
+        color: active ? '#fff' : 'var(--muted-foreground)', borderColor: active ? 'rgba(255,255,255,.4)' : 'var(--border-strong)' }}>{k}</span>
     </button>);
 }
 
 function DecisionBtn({ active, accent, icon, label, k, onClick }) {
   return (
-    <button onClick={onClick} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7, border: '1.5px solid ' + (active ? accent : 'var(--line)'),
-      background: active ? accent + '14' : '#fff', borderRadius: 12, padding: '15px 10px', cursor: 'pointer', transition: '.13s' }}>
-      <Icon name={icon} size={20} sw={2.2} style={{ color: active ? accent : 'var(--ink-3)' }} />
-      <span style={{ fontSize: 13.5, fontWeight: 650, color: active ? 'var(--ink)' : 'var(--ink-2)' }}>{label}</span>
+    <button onClick={onClick} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-2)', border: '1.5px solid ' + (active ? accent : 'var(--border)'),
+      background: active ? withAlpha(accent,'14') : '#fff', borderRadius: 12, padding: 'var(--space-4) var(--space-2-5)', cursor: 'pointer', transition: '.13s' }}>
+      <Icon name={icon} size={20} sw={2.2} style={{ color: active ? accent : 'var(--muted-foreground)' }} />
+      <span style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', color: active ? 'var(--foreground)' : 'var(--secondary-foreground)' }}>{label}</span>
       <span className="kbd">{k}</span>
     </button>);
 }
 
 function FlagRow({ on, icon, label, sub, k, accent, onClick }) {
   return (
-    <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 11, textAlign: 'left', border: '1px solid ' + (on ? accent : 'var(--line)'),
-      background: on ? accent + '12' : '#fff', borderRadius: 11, padding: '11px 13px', cursor: 'pointer', transition: '.13s' }}>
+    <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', textAlign: 'left', border: '1px solid ' + (on ? accent : 'var(--border)'),
+      background: on ? withAlpha(accent,'12') : '#fff', borderRadius: 11, padding: 'var(--space-3) var(--space-3-5)', cursor: 'pointer', transition: '.13s' }}>
       <span style={{ width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: on ? accent + '22' : 'var(--surface-2)', color: on ? accent : 'var(--ink-3)' }}><Icon name={icon} size={16} /></span>
+        background: on ? withAlpha(accent,'22') : 'var(--background)', color: on ? accent : 'var(--muted-foreground)' }}><Icon name={icon} size={16} /></span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{label}</span>
-        <span style={{ display: 'block', fontSize: 11.5, color: 'var(--ink-3)', marginTop: 1 }}>{sub}</span>
+        <span style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>{label}</span>
+        <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', marginTop: 1 }}>{sub}</span>
       </span>
       <span className="kbd" style={{ flex: 'none' }}>{k}</span>
     </button>);
@@ -749,9 +733,9 @@ function RvStub({ tab, sel }) {
         <SectionLabel main="Document metadata" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {rows.map(([k, v]) => (
-            <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 14, padding: '11px 2px', borderBottom: '1px solid var(--line)', fontSize: 13 }}>
-              <span style={{ color: 'var(--ink-3)' }}>{k}</span>
-              <span style={{ color: 'var(--ink)', fontWeight: 550, textAlign: 'right', wordBreak: 'break-word' }}>{v}</span>
+            <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3-5)', padding: 'var(--space-3) var(--space-0-5)', borderBottom: '1px solid var(--border)', fontSize: 'var(--text-sm)' }}>
+              <span style={{ color: 'var(--muted-foreground)' }}>{k}</span>
+              <span style={{ color: 'var(--foreground)', fontWeight: 'var(--weight-medium)', textAlign: 'right', wordBreak: 'break-word' }}>{v}</span>
             </div>
           ))}
         </div>
@@ -761,21 +745,21 @@ function RvStub({ tab, sel }) {
     return (
       <div>
         <SectionLabel main="Detected entities" sub="1 person" />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 11, border: '1px solid var(--line)', borderRadius: 11, padding: '12px 13px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', border: '1px solid var(--border)', borderRadius: 11, padding: 'var(--space-3) var(--space-3-5)' }}>
           <RvAvatar who={sel.who} size={32} />
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{sel.who}</div>
-            <div style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>Custodian &middot; mentioned in this document</div>
+            <div style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>{sel.who}</div>
+            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)' }}>Custodian &middot; mentioned in this document</div>
           </div>
         </div>
       </div>);
   }
   const empty = { comments: ['comment', 'No comments yet', 'Start a thread for the trial team on this document.'], history: ['history', 'No activity', 'Coding actions on this document will appear here.'] }[tab];
   return (
-    <div style={{ textAlign: 'center', padding: '46px 16px', color: 'var(--ink-3)' }}>
-      <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--surface-2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={empty[0]} size={21} style={{ color: 'var(--ink-4)' }} /></span>
-      <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', marginTop: 12 }}>{empty[1]}</div>
-      <div style={{ fontSize: 12.5, marginTop: 4, maxWidth: 220, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.5 }}>{empty[2]}</div>
+    <div style={{ textAlign: 'center', padding: 'var(--space-12) var(--space-4)', color: 'var(--muted-foreground)' }}>
+      <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--background)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={empty[0]} size={21} style={{ color: 'var(--ink-4)' }} /></span>
+      <div style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', marginTop: 'var(--space-3)' }}>{empty[1]}</div>
+      <div style={{ fontSize: 'var(--text-sm)', marginTop: 'var(--space-1)', maxWidth: 220, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.5 }}>{empty[2]}</div>
     </div>);
 }
 

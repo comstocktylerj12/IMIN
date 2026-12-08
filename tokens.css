@@ -43,6 +43,10 @@
   --primary-700:#162840; --primary-900:#0F1E30; --primary-tint:#EAF0F7;
   --accent-hover:#005DC0; --accent-active:#004899;
 
+  /* ── links: clickable text. Bright --accent is reserved for ACTIVE / selected state ── */
+  --link:#3D55B8;          /* 6.6:1 on white, 6.3:1 on --background */
+  --link-hover:#2E4294;
+
   /* ── Legacy aliases → canonical (prototype markup resolves) ─── */
   --ink:var(--foreground);
   --ink-2:var(--secondary-foreground);
@@ -58,11 +62,26 @@
   --warning-text:var(--warning-foreground); --warning-t:var(--warning-subtle);
   --info-t:var(--info-subtle);
 
-  /* ── legacy categorical vars — remapped onto restrained palette ─ */
-  --cyan:#0073E6;   --blue:#0073E6;   --indigo:#1D3557;  --violet:#475569;
-  --coral:#DC2626;  --orange:#B5851C; --lime:#16A34A;    --pink:#0EA5E9;  --teal:#0EA5E9;
-  --cyan-t:#EBF4FF; --blue-t:#EBF4FF; --indigo-t:#EAF0F7; --violet-t:#F1F5F9;
-  --coral-t:#FEF2F2;--orange-t:#FFFBEB;--lime-t:#F0FDF4;  --pink-t:#F0F9FF;
+  /* ── brand + supporting colours (named for what they are) ─────── */
+  --brand-gold:#B5851C;                 /* IMIN gold — highlights, briefing books */
+  --success-foreground:#15803D;         /* success text on light backgrounds */
+  --destructive-hover:#B91C1C;          /* danger hover / strong danger text */
+  --purple:#7364C2; --purple-subtle:#EEEBFA;   /* Triage + Labs identity */
+  --seg-track:#EEF1F6;                  /* segmented control track */
+  --warning-tint:#F8EFD9;               /* warm gold tint (sand) */
+
+  /* ── categorical palette (D-025): agent, category, status-type and chart colours.
+     Use for marks (dots, icons, bars, chips). -subtle is the matching tint. Not for text body copy. */
+  --cat-red:#E1574F; --cat-red-subtle:#FDEBEA;
+  --cat-orange:#C2410C; --cat-orange-subtle:#FFF1EB;
+  --cat-amber:#E8920C; --cat-amber-subtle:#FCF0DC;
+  --cat-green:#1F8A5B; --cat-green-subtle:#E4F3EC;
+  --cat-teal:#0E7C9E; --cat-teal-subtle:#E0F1F5;
+  --cat-blue:#1D6BD0; --cat-blue-subtle:#E3EFFD;
+  --cat-violet:#7A4FB5; --cat-violet-subtle:#F1EEFB;
+  --cat-pink:#B4537A; --cat-pink-subtle:#FDE2E7;
+  /* text-safe variants (AA 4.5:1 on white and on -subtle) for the three marks that are too light for text */
+  --cat-red-fg:#BE3A32; --cat-amber-fg:#92600A; --cat-green-fg:#18764E;
 
   /* ── guide-named aliases (used by style-guide.html + legacy code) ─ */
   --color-primary:var(--primary); --color-primary-hover:var(--primary-700); --color-primary-active:var(--primary-900);
@@ -86,9 +105,26 @@
 
   /* ── type ───────────────────────────────────────────────────── */
   --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-display:var(--font-sans);   /* titles = Inter, set apart by weight (D-023); Tweaks can preview other title fonts */
   --font-mono:'JetBrains Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace;
 
+  /* type scale — 7 steps, no half-pixels, nothing below 12px */
+  --text-2xs:11px;  --leading-2xs:14px;   /* badges and counters ONLY (D-020) */
+  --text-xs:12px;   --leading-xs:16px;    /* captions, meta, timestamps, labels, table headers */
+  --text-sm:13px;   --leading-sm:18px;    /* secondary text, table cells, subtitles */
+  --text-base:14px; --leading-base:20px;  /* body and UI default */
+  --text-md:16px;   --leading-md:24px;    /* card + section titles (display) */
+  --text-lg:20px;   --leading-lg:28px;    /* page titles, dialog titles (display) */
+  --text-xl:24px;   --leading-xl:32px;    /* large page headings (display) */
+  --text-2xl:32px;  --leading-2xl:40px;   /* dashboard welcome, hero (display) */
+  --weight-regular:400; --weight-medium:500; --weight-semibold:600; --weight-bold:700;   /* bold: hero / welcome line only */
+  --tracking-display:-0.02em;
+
+  /* layers (z-index) — header < dropdown < drawer < modal < toast < tooltip */
+  --z-header:100; --z-dropdown:200; --z-drawer:340; --z-modal:460; --z-nav:480; --z-popover:500; --z-toast:600; --z-tooltip:1200;
+
   /* ── spacing (8-pt grid) ────────────────────────────────────── */
+  --space-0-5:2px; --space-1-5:6px; --space-2-5:10px; --space-3-5:14px; --space-5:20px;   /* half-steps for dense UI (D-022) */
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
   --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px;
   --space-16:64px; --space-24:96px;
@@ -98,18 +134,18 @@
 
   /* ── elevation — both schemes (prototype --shadow; guide --shadow-none) ─ */
   --shadow-none:none;
-  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
-  --shadow:0 2px 6px rgba(15,23,42,.07);
-  --shadow-md:0 4px 12px rgba(15,23,42,.10);
-  --shadow-lg:0 12px 24px rgba(15,23,42,.14);
+  --shadow-sm:0 1px 2px rgba(15,23,42,.04);
+  --shadow:0 2px 6px rgba(15,23,42,.05);
+  --shadow-md:0 4px 12px rgba(15,23,42,.07);
+  --shadow-lg:0 10px 24px rgba(15,23,42,.10);
 
   /* ── motion ─────────────────────────────────────────────────── */
   --duration-fast:120ms; --duration-base:180ms; --duration-slow:240ms;
   --ease-out:cubic-bezier(0.0,0.0,0.2,1);
 
   /* ── component tokens (style guide) ─────────────────────────── */
-  --btn-sm-h:28px; --btn-sm-r:var(--radius-sm); --btn-sm-fs:12px; --btn-sm-px:10px;
-  --btn-md-h:36px; --btn-md-r:var(--radius-md); --btn-md-fs:14px; --btn-md-px:14px;
+  --btn-sm-h:26px; --btn-sm-r:var(--radius-md); --btn-sm-fs:12px; --btn-sm-px:10px;
+  --btn-md-h:32px; --btn-md-r:var(--radius-md); --btn-md-fs:14px; --btn-md-px:12px;
   --btn-lg-h:42px; --btn-lg-r:var(--radius-md); --btn-lg-fs:14px; --btn-lg-px:18px;
   --card-radius:var(--radius-xl); --card-padding:17px 18px 16px;
   --card-min-height:168px; --card-gap:12px;

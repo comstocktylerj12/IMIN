@@ -4,12 +4,12 @@
 function _mSeed(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
 function _mRng(seed){ return function(){ let t=seed+=0x6D2B79F5; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
 const MTG_TYPE = {
-  kickoff:  {label:'Kickoff',         icon:'bulb',    color:'#0073E6'},
-  checkin:  {label:'Weekly check‑in', icon:'message', color:'#16A34A'},
-  review:   {label:'Creative review', icon:'eye',     color:'#475569'},
-  delivery: {label:'Delivery sync',   icon:'check',   color:'#16A34A'},
-  renewal:  {label:'Renewal call',    icon:'route',   color:'#B5851C'},
-  qbr:      {label:'Quarterly review',icon:'chart',   color:'#1D3557'},
+  kickoff:  {label:'Kickoff',         icon:'calendar',    color:'var(--accent)'},
+  checkin:  {label:'Weekly check‑in', icon:'message', color:'var(--success)'},
+  review:   {label:'Creative review', icon:'eye',     color:'var(--secondary-foreground)'},
+  delivery: {label:'Delivery sync',   icon:'check',   color:'var(--success)'},
+  renewal:  {label:'Renewal call',    icon:'phone',   color:'var(--brand-gold)'},
+  qbr:      {label:'Quarterly review',icon:'chart',   color:'var(--primary)'},
 };
 const MTG_CH = {video:{label:'Video',icon:'video'}, call:{label:'Call',icon:'phone'}, person:{label:'In person',icon:'users'}};
 const _MTG_NOTE = {
@@ -35,25 +35,15 @@ function genMeetings(p){
   }));
 }
 
-function ProfileStat({value, label, icon, color, accent}){
-  return (
-    <div className="card card-pad" style={{display:'flex',alignItems:'center',gap:13}}>
-      <span style={{width:38,height:38,borderRadius:10,background:(color||'#0073E6')+'1a',color:color||'#0073E6',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={icon} size={19}/></span>
-      <div style={{minWidth:0}}>
-        <div style={{fontSize:21,fontWeight:700,color:accent||'var(--ink)',letterSpacing:'-.02em',lineHeight:1,whiteSpace:'nowrap'}}>{value}</div>
-        <div className="muted" style={{fontSize:11.5,marginTop:3,fontWeight:500}}>{label}</div>
-      </div>
-    </div>
-  );
-}
+function ProfileStat({value, label, icon, color, accent}){ return <StatCard value={value} label={label} icon={icon} color={color} valueColor={accent}/>; }
 
 function InfoRow({icon, label, value, mono, copyable, flash, last}){
   return (
-    <div style={{display:'flex',alignItems:'center',gap:11,padding:'9px 0',borderTop:'1px solid var(--line)'}}>
+    <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) 0',borderTop:'1px solid var(--border)'}}>
       <Icon name={icon} size={15} style={{color:'var(--ink-4)',flex:'none'}}/>
-      <span style={{fontSize:12.5,color:'var(--ink-3)',width:74,flex:'none'}}>{label}</span>
-      <span style={{flex:1,minWidth:0,fontSize:12.5,color:'var(--ink)',fontWeight:550,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',fontFamily:mono?'ui-monospace,Menlo,monospace':'inherit'}}>{value}</span>
-      {copyable && <button title="Copy" onClick={()=>flash&&flash('Copied '+label.toLowerCase())} style={{border:0,background:'transparent',padding:2,cursor:'pointer',color:'var(--ink-4)',flex:'none'}}><Icon name="link" size={13}/></button>}
+      <span style={{fontSize:'var(--text-sm)',color:'var(--muted-foreground)',width:74,flex:'none'}}>{label}</span>
+      <span style={{flex:1,minWidth:0,fontSize:'var(--text-sm)',color:'var(--foreground)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',fontFamily:mono?'ui-monospace,Menlo,monospace':'inherit'}}>{value}</span>
+      {copyable && <button title="Copy" onClick={()=>flash&&flash('Copied '+label.toLowerCase())} style={{border:0,background:'transparent',padding:'var(--space-0-5)',cursor:'pointer',color:'var(--ink-4)',flex:'none'}}><Icon name="link" size={13}/></button>}
     </div>
   );
 }
@@ -70,41 +60,42 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
   const renewPct = days==null ? null : Math.max(4, Math.min(100, Math.round((365-days)/365*100)));
 
   const actions = (
-    <div style={{display:'flex',gap:9,flexWrap:'wrap'}}>
+    <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
       <button className="btn btn-primary btn-sm" onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="calendar" size={15}/>Log meeting</button>
       <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Opening email…')}><Icon name="mail" size={15}/>Email</button>
-      <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--line-2)',padding:'0 10px'}} onClick={()=>flash&&flash('More actions')}><Icon name="more" size={16}/></button>
+      <Menu label="Actions for this person" width={232} trigger={({props})=><button {...props} className="btn btn-ghost btn-sm" aria-label="More actions for this person" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
+                items={[{icon:'link',label:'Copy link to profile',onSelect:()=>{ try{navigator.clipboard.writeText(location.href);}catch(e){} flash&&flash('Link copied'); }},{icon:'bell',label:'Watch for updates',onSelect:()=>flash&&flash('You’ll be notified about changes to this person')},{icon:'user_plus',label:'Add to a workspace…',onSelect:()=>flash&&flash('Choose a workspace…')},{icon:'download',label:'Export contact card',onSelect:()=>flash&&flash('Preparing contact card…')},{icon:'history',label:'View change history',onSelect:()=>flash&&flash('Opening history…')}]}/>
     </div>
   );
 
   return (
     <div className="rise">
       {/* header band */}
-      <div style={{borderBottom:'1px solid var(--line)',background:'rgba(255,255,255,.65)',backdropFilter:'blur(4px)'}}>
-        <div className="page" style={{paddingTop:16,paddingBottom:20}}>
-          <div style={{display:'flex',alignItems:'center',gap:7,fontSize:12.5,color:'var(--ink-3)',fontWeight:500,marginBottom:16}}>
+      <div style={{borderBottom:'1px solid var(--border)',background:'rgba(255,255,255,.65)',backdropFilter:'blur(4px)'}}>
+        <div className="page" style={{paddingTop:'var(--space-4)',paddingBottom:'var(--space-5)'}}>
+          <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)',marginBottom:'var(--space-4)'}}>
             <span style={{cursor:'pointer'}} onClick={()=>setPage('dashboard')}>Home</span>
             <Icon name="chevron_right" size={13} style={{opacity:.6}}/>
             <span style={{cursor:'pointer'}} onClick={()=>setPage('explore')}>Explore</span>
             <Icon name="chevron_right" size={13} style={{opacity:.6}}/>
-            <span style={{color:'var(--ink-2)'}}>{p.name}</span>
+            <span style={{color:'var(--secondary-foreground)'}}>{p.name}</span>
           </div>
-          <div style={{display:'flex',alignItems:'flex-end',justifyContent:'space-between',gap:20,flexWrap:'wrap'}}>
-            <div style={{display:'flex',alignItems:'center',gap:18,minWidth:0}}>
+          <div style={{display:'flex',alignItems:'flex-end',justifyContent:'space-between',gap:'var(--space-5)',flexWrap:'wrap'}}>
+            <div style={{display:'flex',alignItems:'center',gap:'var(--space-5)',minWidth:0}}>
               <span style={{position:'relative',flex:'none'}}>
                 <Avatar id={p.id} size={72} ring={false}/>
                 <span title={ps.label} style={{position:'absolute',right:1,bottom:1,width:17,height:17,borderRadius:'50%',background:ps.color,boxShadow:'0 0 0 3.5px #fff'}}></span>
               </span>
               <div style={{minWidth:0}}>
-                <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}}>
-                  <h1 style={{fontSize:25,fontWeight:700,letterSpacing:'-.03em',margin:0,color:'var(--ink)'}}>{p.name}</h1>
-                  <span className="badge" style={{background:rs.tint,color:rs.color,height:21,fontWeight:600}}><span style={{width:5.5,height:5.5,borderRadius:'50%',background:rs.color}}></span>{rs.label}</span>
+                <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
+                  <h1 style={{fontSize:'var(--text-xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.03em',margin:0,color:'var(--foreground)'}}>{p.name}</h1>
+                  <span className="badge" style={{background:rs.tint,color:rs.color,height:21,fontWeight:'var(--weight-semibold)'}}><span style={{width:5.5,height:5.5,borderRadius:'50%',background:rs.color}}></span>{rs.label}</span>
                 </div>
-                <div style={{fontSize:14,color:'var(--ink-2)',fontWeight:550,marginTop:5}}>{p.relType} · {p.company}</div>
-                <div style={{display:'flex',alignItems:'center',gap:9,marginTop:6,fontSize:12.5,color:'var(--ink-3)',flexWrap:'wrap'}}>
-                  <span style={{display:'flex',alignItems:'center',gap:5}}><Icon name="pin_loc" size={13}/>{p.location}</span>
+                <div style={{fontSize:'var(--text-base)',color:'var(--secondary-foreground)',fontWeight:'var(--weight-medium)',marginTop:'var(--space-1-5)'}}>{p.relType} · {p.company}</div>
+                <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',marginTop:'var(--space-1-5)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',flexWrap:'wrap'}}>
+                  <span style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}><Icon name="pin_loc" size={13}/>{p.location}</span>
                   <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>
-                  <span style={{display:'flex',alignItems:'center',gap:5}}><Icon name="clock" size={13}/>{p.tz}</span>
+                  <span style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}><Icon name="clock" size={13}/>{p.tz}</span>
                   <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>
                   <span>Working together since {p.since}</span>
                 </div>
@@ -116,37 +107,37 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
       </div>
 
       {/* body */}
-      <div className="page" style={{paddingTop:24}}>
-        <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 340px',gap:20,alignItems:'start'}}>
+      <div className="page" style={{paddingTop:'var(--space-6)'}}>
+        <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 340px',gap:'var(--space-5)',alignItems:'start'}}>
           {/* MAIN */}
-          <div style={{display:'flex',flexDirection:'column',gap:20,minWidth:0}}>
+          <div style={{display:'flex',flexDirection:'column',gap:'var(--space-5)',minWidth:0}}>
             {/* CRM stat tiles */}
-            <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:14}}>
-              <ProfileStat value={p.value||'In‑house'} label="Contract value" icon="chart" color="#16A34A"/>
-              <ProfileStat value={days==null?'—':days+'d'} label="To renewal" icon="calendar" color="#B5851C" accent={days!=null&&p.rel==='renewal'?'var(--orange)':undefined}/>
-              <ProfileStat value={p.meetings} label="Meetings logged" icon="message" color="#475569"/>
-              <ProfileStat value={p.lastMet} label="Last contact" icon="clock" color="#0073E6"/>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'var(--space-3-5)'}}>
+              <ProfileStat value={p.value||'In‑house'} label="Contract value" icon="chart" color="var(--success)"/>
+              <ProfileStat value={days==null?'—':days+'d'} label="To renewal" icon="calendar" color="var(--brand-gold)" accent={days!=null&&p.rel==='renewal'?'var(--brand-gold)':undefined}/>
+              <ProfileStat value={p.meetings} label="Meetings logged" icon="message" color="var(--secondary-foreground)"/>
+              <ProfileStat value={p.lastMet} label="Last contact" icon="clock" color="var(--accent)"/>
             </div>
 
             {/* meeting history */}
             <div className="card card-pad">
               <SectionHead icon="message" title="Meeting history" sub={`${meetings.length} recent · ${p.meetings} all‑time`}
-                action={<button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--line-2)'}} onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="plus" size={14}/>Log</button>}/>
+                action={<button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)'}} onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="plus" size={14}/>Log</button>}/>
               <div style={{display:'flex',flexDirection:'column'}}>
                 {meetings.map((m,i)=>{ const mt=MTG_TYPE[m.type], ch=MTG_CH[m.channel]; return (
-                  <div key={i} style={{display:'flex',gap:14,position:'relative'}}>
+                  <div key={i} style={{display:'flex',gap:'var(--space-3-5)',position:'relative'}}>
                     <div style={{display:'flex',flexDirection:'column',alignItems:'center',flex:'none'}}>
-                      <span style={{width:32,height:32,borderRadius:'50%',background:mt.color+'1a',color:mt.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={mt.icon} size={15}/></span>
-                      {i<meetings.length-1 && <span style={{width:2,flex:1,background:'var(--line)',minHeight:18}}></span>}
+                      <span style={{width:32,height:32,borderRadius:'50%',background:withAlpha(mt.color,'1a'),color:mt.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={mt.icon} size={15}/></span>
+                      {i<meetings.length-1 && <span style={{width:2,flex:1,background:'var(--border)',minHeight:18}}></span>}
                     </div>
                     <div style={{flex:1,minWidth:0,paddingBottom:i<meetings.length-1?16:0}}>
-                      <div style={{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap'}}>
-                        <span style={{fontSize:13.5,fontWeight:600,color:'var(--ink)'}}>{mt.label}</span>
-                        <span className="badge" style={{background:'var(--surface-2)',color:'var(--ink-3)',height:18,fontSize:10.5,border:'1px solid var(--line)'}}><Icon name={ch.icon} size={11}/>{ch.label}</span>
-                        <span className="muted" style={{fontSize:11.5,marginLeft:'auto'}}>{m.date}</span>
+                      <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
+                        <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{mt.label}</span>
+                        <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',height:18,fontSize:'var(--text-2xs)',border:'1px solid var(--border)'}}><Icon name={ch.icon} size={11}/>{ch.label}</span>
+                        <span className="muted" style={{fontSize:'var(--text-xs)',marginLeft:'auto'}}>{m.date}</span>
                       </div>
-                      <div className="muted" style={{fontSize:12.5,marginTop:4,lineHeight:1.45}}>{m.note}</div>
-                      <div style={{display:'flex',alignItems:'center',gap:6,marginTop:6,fontSize:11.5,color:'var(--ink-3)'}}><Avatar id={m.who} size={16}/>with {PEOPLE[m.who].name}</div>
+                      <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1)',lineHeight:1.45}}>{m.note}</div>
+                      <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',marginTop:'var(--space-1-5)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)'}}><Avatar id={m.who} size={16}/>with {PEOPLE[m.who].name}</div>
                     </div>
                   </div>
                 );})}
@@ -156,22 +147,22 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
             {/* work in flight */}
             <div className="card card-pad">
               <SectionHead icon="check_square" title="Work in flight" sub={`${st.total} total · ${st.active} active`}
-                action={<span className="linkish" style={{fontSize:12.5,cursor:'pointer'}} onClick={()=>setPage('tasks')}>View board</span>}/>
-              {st.tasks.length===0 ? <div className="muted" style={{fontSize:13,padding:'10px 0'}}>No active work.</div> : (
+                action={<span className="linkish" style={{fontSize:'var(--text-sm)',cursor:'pointer'}} onClick={()=>setPage('tasks')}>View board</span>}/>
+              {st.tasks.length===0 ? <div className="muted" style={{fontSize:'var(--text-sm)',padding:'var(--space-2-5) 0'}}>No active work.</div> : (
                 <div style={{display:'flex',flexDirection:'column'}}>
                   {st.tasks.map((t,i)=>{
                     const s=STATUS[t.col];
                     return (
                       <div key={t.id} onClick={()=>openTask&&openTask(t.id)}
-                        style={{display:'flex',alignItems:'center',gap:12,padding:'11px 8px',margin:'0 -8px',borderTop:i?'1px solid var(--line)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
-                        onMouseEnter={e=>e.currentTarget.style.background='var(--surface-2)'}
+                        style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                        onMouseEnter={e=>e.currentTarget.style.background='var(--background)'}
                         onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                         <PriorityFlag k={t.priority}/>
                         <div style={{flex:1,minWidth:0}}>
-                          <div style={{fontSize:13,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t.file}</div>
-                          <div style={{display:'flex',alignItems:'center',gap:8,marginTop:3}}>
+                          <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t.file}</div>
+                          <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginTop:'var(--space-1)'}}>
                             {t.tags.slice(0,2).map(tg=><Tag key={tg} k={tg} sm/>)}
-                            <span className="muted" style={{fontSize:11}}>Due {t.due}</span>
+                            <span className="muted" style={{fontSize:'var(--text-xs)'}}>Due {t.due}</span>
                           </div>
                         </div>
                         <span className="st" style={{background:s.tint,color:s.color}}><span className="dot" style={{background:s.color}}></span>{s.label}</span>
@@ -184,24 +175,24 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
           </div>
 
           {/* SIDEBAR */}
-          <div style={{display:'flex',flexDirection:'column',gap:16}}>
+          <div style={{display:'flex',flexDirection:'column',gap:'var(--space-4)'}}>
             {/* relationship */}
             <div className="card card-pad">
-              <div className="eyebrow" style={{marginBottom:11}}>Relationship</div>
-              <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:4}}>
+              <div className="eyebrow" style={{marginBottom:'var(--space-3)'}}>Relationship</div>
+              <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',marginBottom:'var(--space-1)'}}>
                 <span style={{width:34,height:34,borderRadius:9,background:rs.tint,color:rs.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="route" size={17}/></span>
                 <div style={{flex:1}}>
-                  <div style={{fontSize:13.5,fontWeight:600,color:'var(--ink)'}}>{p.relType}</div>
-                  <div className="muted" style={{fontSize:11.5}}>{p.company}</div>
+                  <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{p.relType}</div>
+                  <div className="muted" style={{fontSize:'var(--text-xs)'}}>{p.company}</div>
                 </div>
-                <span className="badge" style={{background:rs.tint,color:rs.color,height:20,fontSize:10.5,fontWeight:600}}>{rs.label}</span>
+                <span className="badge" style={{background:rs.tint,color:rs.color,height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)'}}>{rs.label}</span>
               </div>
               {owner ? (
-                <div style={{display:'flex',alignItems:'center',gap:11,padding:'9px 0',borderTop:'1px solid var(--line)',marginTop:8}}>
+                <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) 0',borderTop:'1px solid var(--border)',marginTop:'var(--space-2)'}}>
                   <Icon name="user" size={15} style={{color:'var(--ink-4)',flex:'none'}}/>
-                  <span style={{fontSize:12.5,color:'var(--ink-3)',width:74,flex:'none'}}>Owner</span>
-                  <span style={{flex:1,display:'flex',alignItems:'center',gap:7,cursor:'pointer'}} onClick={()=>window.__openPerson&&window.__openPerson(owner.id)}>
-                    <Avatar id={owner.id} size={20}/><span style={{fontSize:12.5,fontWeight:600,color:'var(--ink)'}}>{owner.name}</span>
+                  <span style={{fontSize:'var(--text-sm)',color:'var(--muted-foreground)',width:74,flex:'none'}}>Owner</span>
+                  <span style={{flex:1,display:'flex',alignItems:'center',gap:'var(--space-2)',cursor:'pointer'}} onClick={()=>window.__openPerson&&window.__openPerson(owner.id)}>
+                    <Avatar id={owner.id} size={20}/><span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{owner.name}</span>
                   </span>
                 </div>
               ) : (
@@ -211,48 +202,48 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
               {p.value && <InfoRow icon="chart" label="Value" value={p.value}/>}
               {/* renewal */}
               {days!=null ? (
-                <div style={{paddingTop:12,marginTop:6,borderTop:'1px solid var(--line)'}}>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:7}}>
-                    <span style={{fontSize:12.5,color:'var(--ink-3)'}}>Contract term</span>
-                    <span style={{fontSize:12.5,fontWeight:600,color:p.rel==='renewal'?'var(--orange)':'var(--ink)'}}>{days}d to renewal</span>
+                <div style={{paddingTop:'var(--space-3)',marginTop:'var(--space-1-5)',borderTop:'1px solid var(--border)'}}>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:'var(--space-2)'}}>
+                    <span style={{fontSize:'var(--text-sm)',color:'var(--muted-foreground)'}}>Contract term</span>
+                    <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:p.rel==='renewal'?'var(--brand-gold)':'var(--foreground)'}}>{days}d to renewal</span>
                   </div>
-                  <div style={{height:6,borderRadius:3,background:'var(--surface-2)',overflow:'hidden'}}>
-                    <div style={{width:renewPct+'%',height:'100%',background:p.rel==='renewal'?'var(--orange)':'var(--blue)',borderRadius:3}}></div>
+                  <div style={{height:6,borderRadius:3,background:'var(--background)',overflow:'hidden'}}>
+                    <div style={{width:renewPct+'%',height:'100%',background:p.rel==='renewal'?'var(--brand-gold)':'var(--accent)',borderRadius:3}}></div>
                   </div>
-                  <div className="muted" style={{fontSize:11,marginTop:6}}>Renews {new Date(p.contractEnd).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
-                  {p.rel==='renewal' && <button className="btn btn-secondary btn-sm" style={{marginTop:11,width:'100%'}} onClick={()=>flash&&flash('Renewal started')}><Icon name="route" size={14}/>Start renewal</button>}
+                  <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)'}}>Renews {new Date(p.contractEnd).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+                  {p.rel==='renewal' && <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-3)',width:'100%'}} onClick={()=>flash&&flash('Renewal started')}><Icon name="route" size={14}/>Start renewal</button>}
                 </div>
               ) : (
-                <div style={{paddingTop:11,marginTop:6,borderTop:'1px solid var(--line)',fontSize:12.5,color:'var(--ink-3)',display:'flex',alignItems:'center',gap:7}}>
-                  <Icon name="shield_check" size={14} style={{color:'var(--lime)'}}/>Internal team member — no contract
+                <div style={{paddingTop:'var(--space-3)',marginTop:'var(--space-1-5)',borderTop:'1px solid var(--border)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',display:'flex',alignItems:'center',gap:'var(--space-2)'}}>
+                  <Icon name="shield_check" size={14} style={{color:'var(--success)'}}/>Internal team member — no contract
                 </div>
               )}
             </div>
 
             {/* contact */}
             <div className="card card-pad">
-              <div className="eyebrow" style={{marginBottom:6}}>Contact</div>
+              <div className="eyebrow" style={{marginBottom:'var(--space-1-5)'}}>Contact</div>
               <InfoRow icon="mail"    label="Email"    value={p.email} copyable flash={flash}/>
               <InfoRow icon="phone"   label="Phone"    value={p.phone} copyable flash={flash}/>
               <InfoRow icon="pin_loc" label="Location" value={p.location}/>
               <InfoRow icon="clock"   label="Timezone" value={p.tz}/>
-              <div style={{marginTop:12,paddingTop:12,borderTop:'1px solid var(--line)',fontSize:12.5,color:'var(--ink-2)',lineHeight:1.55}}>{p.bio}</div>
+              <div style={{marginTop:'var(--space-3)',paddingTop:'var(--space-3)',borderTop:'1px solid var(--border)',fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.55}}>{p.bio}</div>
             </div>
 
             {/* collections */}
             {st.owned.length>0 && (
               <div className="card card-pad">
-                <div className="eyebrow" style={{marginBottom:11}}>Collections · {st.collections}</div>
-                <div style={{display:'flex',flexDirection:'column',gap:2}}>
+                <div className="eyebrow" style={{marginBottom:'var(--space-3)'}}>Collections · {st.collections}</div>
+                <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
                   {st.owned.map((f,i)=>(
                     <div key={f.id} onClick={()=>{window.__reviewFolder=f.name;setPage('review');}}
-                      style={{display:'flex',alignItems:'center',gap:11,padding:'9px 8px',margin:'0 -8px',borderTop:i?'1px solid var(--line)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
-                      onMouseEnter={e=>e.currentTarget.style.background='var(--surface-2)'}
+                      style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                      onMouseEnter={e=>e.currentTarget.style.background='var(--background)'}
                       onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
-                      <span style={{width:28,height:28,borderRadius:8,background:f.color+'1a',color:f.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="folder" size={15}/></span>
+                      <span style={{width:28,height:28,borderRadius:8,background:withAlpha(f.color,'1a'),color:f.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="folder" size={15}/></span>
                       <div style={{flex:1,minWidth:0}}>
-                        <div style={{fontSize:12.5,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</div>
-                        <div className="muted" style={{fontSize:11,marginTop:1}}>{f.files} files · {f.size}</div>
+                        <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</div>
+                        <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1}}>{f.files} files · {f.size}</div>
                       </div>
                       <Icon name="chevron_right" size={15} style={{color:'var(--ink-4)',flex:'none'}}/>
                     </div>
@@ -264,21 +255,21 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
             {/* devices */}
             {st.devices.length>0 && (
               <div className="card card-pad">
-                <div className="eyebrow" style={{marginBottom:11}}>Devices in custody · {st.devices.length}</div>
-                <div style={{display:'flex',flexDirection:'column',gap:2}}>
+                <div className="eyebrow" style={{marginBottom:'var(--space-3)'}}>Devices in custody · {st.devices.length}</div>
+                <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
                   {st.devices.map((d,i)=>{
                     const ty=DEVICE_TYPE[d.type], stt=DEVICE_STATUS[d.status];
                     return (
                       <div key={d.id} onClick={()=>openDevice&&openDevice(d.id)}
-                        style={{display:'flex',alignItems:'center',gap:11,padding:'9px 8px',margin:'0 -8px',borderTop:i?'1px solid var(--line)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
-                        onMouseEnter={e=>e.currentTarget.style.background='var(--surface-2)'}
+                        style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                        onMouseEnter={e=>e.currentTarget.style.background='var(--background)'}
                         onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
-                        <span style={{width:28,height:28,borderRadius:8,background:d.color+'1a',color:d.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={ty.icon} size={15}/></span>
+                        <span style={{width:28,height:28,borderRadius:8,background:withAlpha(d.color,'1a'),color:d.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={ty.icon} size={15}/></span>
                         <div style={{flex:1,minWidth:0}}>
-                          <div style={{fontSize:12.5,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{d.name}</div>
-                          <div className="muted" style={{fontSize:11,marginTop:1,fontFamily:'ui-monospace,Menlo,monospace'}}>{d.ev}</div>
+                          <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{d.name}</div>
+                          <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,fontFamily:'ui-monospace,Menlo,monospace'}}>{d.ev}</div>
                         </div>
-                        <span className="badge" style={{background:stt.tint,color:stt.color,height:19,fontSize:10.5,flex:'none'}}>{stt.label}</span>
+                        <span className="badge" style={{background:stt.tint,color:stt.color,height:19,fontSize:'var(--text-2xs)',flex:'none'}}>{stt.label}</span>
                       </div>
                     );
                   })}

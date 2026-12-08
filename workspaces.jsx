@@ -1,25 +1,9 @@
 // workspaces.jsx — internal workspace pages (no landing page; nav is a dropdown)
 
 function WsHeader({name, icon, color, tint, setPage, action}){
-  return (
-    <div style={{borderBottom:'1px solid var(--line)',background:'rgba(255,255,255,.65)',backdropFilter:'blur(4px)'}}>
-      <div className="page" style={{paddingTop:20,paddingBottom:18}}>
-        <div style={{display:'flex',alignItems:'flex-end',justifyContent:'space-between',gap:16,flexWrap:'wrap'}} data-tour="ws-header">
-          <div data-tour="ws-title">
-            <div style={{display:'flex',alignItems:'center',gap:7,fontSize:12.5,color:'var(--ink-3)',fontWeight:500,marginBottom:7}}>
-              <span style={{cursor:'pointer'}} onClick={()=>setPage('dashboard')}>Workspaces</span>
-              <Icon name="chevron_right" size={13} style={{opacity:.6}}/>
-              <span style={{color:'var(--ink-2)'}}>{name}</span>
-            </div>
-            <div style={{display:'flex',alignItems:'center',gap:11}}>
-              <h1 style={{fontSize:23,fontWeight:700,letterSpacing:'-.03em',margin:0,color:'var(--ink)'}}>{name}</h1>
-            </div>
-          </div>
-          {action && <div data-tour="ws-action" style={{display:'flex',alignItems:'center',gap:10}}>{action}</div>}
-        </div>
-      </div>
-    </div>
-  );
+  // workspace name is the title; the first page of every workspace is its Queue
+  return <PageHeader crumbs={[{label:'Queue'}]} title={name} action={action} setPage={setPage}
+    tourRoot="ws-header" tour="ws-title" tourAction="ws-action"/>;
 }
 
 function WorkspaceDetail({id, setPage, openTask, openCreate, flash, onSearch}){
@@ -31,12 +15,12 @@ function WorkspaceDetail({id, setPage, openTask, openCreate, flash, onSearch}){
     <div className="rise">
       <WsHeader name={w.name} icon={w.icon} color={w.color} tint={w.tint} setPage={setPage}
         action={<button className="btn btn-primary" onClick={openCreate}><Icon name="plus" size={16} sw={2.2}/>New item</button>}/>
-      <div className="page" style={{paddingTop:24}}>
-        <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16,marginBottom:22}}>
-          {[['Active items',w.active,w.color],['Due today',w.today,'#DC2626'],['Completed (wk)',Math.round(w.active*0.7),'#16A34A'],['Avg cycle','2.4d','#475569']].map(([l,v,c])=>(
+      <div className="page" style={{paddingTop:'var(--space-6)'}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'var(--space-4)',marginBottom:'var(--space-6)'}}>
+          {[['Active items',w.active,w.color],['Due today',w.today,'var(--destructive)'],['Completed (wk)',Math.round(w.active*0.7),'var(--success)'],['Avg cycle','2.4d','var(--secondary-foreground)']].map(([l,v,c])=>(
             <div key={l} className="card card-pad">
-              <div style={{fontSize:12.5,fontWeight:550,color:'var(--ink-2)',marginBottom:8}}>{l}</div>
-              <div style={{fontSize:26,fontWeight:700,letterSpacing:'-.03em',color:c}}>{v}</div>
+              <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--secondary-foreground)',marginBottom:'var(--space-2)'}}>{l}</div>
+              <div style={{fontSize:'var(--text-xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.03em',color:c}}>{v}</div>
             </div>
           ))}
         </div>
@@ -48,10 +32,10 @@ function WorkspaceDetail({id, setPage, openTask, openCreate, flash, onSearch}){
               action={<button className="btn btn-secondary btn-sm" onClick={()=>setPage('tasks')}>Open board<Icon name="arrow_right" size={14}/></button>}/>
             <div style={{display:'flex',flexDirection:'column'}}>
               {TASKS.filter((t,i)=> i%2 === (wid==='teams'?1:0)).slice(0,6).map((t,i)=>(
-                <div key={t.id} onClick={()=>openTask(t.id)} style={{display:'flex',alignItems:'center',gap:13,padding:'12px 6px',borderTop:i?'1px solid var(--line)':0,cursor:'pointer',borderRadius:8}}
-                  onMouseEnter={e=>e.currentTarget.style.background='var(--surface-2)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                <div key={t.id} onClick={()=>openTask(t.id)} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3) var(--space-1-5)',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8}}
+                  onMouseEnter={e=>e.currentTarget.style.background='var(--background)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                   <span style={{width:8,height:8,borderRadius:'50%',background:STATUS[t.col].color}}></span>
-                  <span style={{flex:1,fontSize:13.5,fontWeight:550,color:'var(--ink)'}}>{t.file}</span>
+                  <span style={{flex:1,fontSize:'var(--text-base)',fontWeight:'var(--weight-medium)',color:'var(--foreground)'}}>{t.file}</span>
                   {t.tags.slice(0,2).map(tg=><Tag key={tg} k={tg} sm/>)}
                   <StatusPill k={t.col}/>
                   <AvatarStack ids={t.assignees} size={24} max={2}/>
@@ -67,15 +51,20 @@ function WorkspaceDetail({id, setPage, openTask, openCreate, flash, onSearch}){
 
 // ---------------- Content workspace (search + browse + folders) ----------------
 function ContentWorkspace({w, setPage, openCreate, flash, onSearch, embed, openPerson, openDevice, openTopic, openEntity, onAISearch}){
-  const [ai,setAi]=React.useState(false);
-  const [browse,setBrowse]=React.useState('Collections');
+  const aiModeOn = labActive('ai_search_mode');
+  const [aiPick,setAi]=React.useState(false);
+  const ai = aiModeOn && aiPick;
+  const [browse,setBrowse]=React.useState('Searches');
   const [query,setQuery]=React.useState('');
   const [filter,setFilter]=React.useState('');
   const [gv,setGv]=React.useState('card');
+  React.useEffect(()=>{ if(browse!=='Folders' && gv==='expanded') setGv('card'); },[browse]); // expanded is a Folders-only view
   const [favOnly,setFavOnly]=React.useState(false);
+  const [folderF,setFolderF]=React.useState(FOLDER_FILTER_DEFAULT);
   const [favs,setFavs]=React.useState(()=>{const o={};FOLDERS.forEach(f=>{if(f.fav)o[f.id]=true;});return o;});
   const toggleFav=id=>setFavs(s=>({...s,[id]:!s[id]}));
   const tryChips=['Q3 campaign','Brand assets','Hero video'];
+  const [qbOpen,setQbOpen]=React.useState(false);
   const go=()=>{ if(ai && onAISearch){ onAISearch(query); } else { onSearch&&onSearch(query); } };
 
   return (
@@ -87,39 +76,41 @@ function ContentWorkspace({w, setPage, openCreate, flash, onSearch, embed, openP
         <HeroPattern opacity={0.6}/>
         <div className="page" style={{position:'relative',zIndex:1,paddingTop:embed?18:30,paddingBottom:embed?26:32}}>
           <div style={{maxWidth:760,margin:'0 auto',textAlign:'center'}}>
-            {!embed && <h2 style={{fontSize:32,fontWeight:700,letterSpacing:'-.035em',margin:0,color:'var(--ink)'}}>
+            {!embed && <h2 style={{fontSize:'var(--text-2xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.035em',margin:0,color:'var(--foreground)'}}>
               What are you <span className="grad-text">looking for?</span>
             </h2>}
-            {!embed && <div className="sec" style={{fontSize:13.5,margin:'10px 0 0',display:'flex',flexWrap:'wrap',gap:8,alignItems:'center',justifyContent:'center'}}>
+            {!embed && <div className="sec" style={{fontSize:'var(--text-base)',margin:'var(--space-2-5) 0 0',display:'flex',flexWrap:'wrap',gap:'var(--space-2)',alignItems:'center',justifyContent:'center'}}>
               <span>Type a topic, name, or keyword — or browse below.</span>
               <span style={{color:'var(--ink-4)'}}>Try:</span>
               {tryChips.map(c=>(
-                <button key={c} onClick={()=>onSearch&&onSearch(c)} className="chip" style={{height:24,fontSize:11.5,background:'rgba(255,255,255,.7)'}}>{c}</button>
+                <button key={c} onClick={()=>onSearch&&onSearch(c)} className="chip" style={{height:24,fontSize:'var(--text-xs)',background:'rgba(255,255,255,.7)'}}>{c}</button>
               ))}
             </div>}
 
             <div className="card" data-tour="explore-search" style={{marginTop:embed?0:22,boxShadow:'var(--shadow-md)',borderRadius:14,overflow:'hidden',textAlign:'left'}}>
-              <div style={{display:'flex',alignItems:'center',gap:12,padding:'14px 16px'}}>
-                <Icon name={ai?'sparkle':'search'} size={20} style={{color:ai?'var(--violet)':'var(--ink-3)',flex:'none'}}/>
+              <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3-5) var(--space-4)'}}>
+                <Icon name={ai?'sparkle':'search'} size={20} style={{color:ai?'var(--secondary-foreground)':'var(--muted-foreground)',flex:'none'}}/>
                 <input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()} placeholder={ai?'Ask anything about your content…':'Search files, folders & people…'}
-                  style={{flex:1,border:0,outline:'none',fontSize:15,fontFamily:'inherit',background:'transparent',color:'var(--ink)'}}/>
+                  style={{flex:1,border:0,outline:'none',fontSize:'var(--text-md)',fontFamily:'inherit',background:'transparent',color:'var(--foreground)'}}/>
+                {aiModeOn &&
                 <button onClick={()=>setAi(a=>!a)} title="Toggle AI search" style={{display:'flex',padding:ai?'1.5px':0,borderRadius:999,
-                  border:ai?'0':'1px solid var(--line-2)',background:ai?'var(--logo-grad)':'#fff',cursor:'pointer',transition:'.15s',flex:'none'}}>
-                  <span style={{display:'flex',alignItems:'center',gap:6,height:ai?25:28,padding:'0 12px',borderRadius:999,background:'#fff',
-                    fontSize:12.5,fontWeight:600,color:ai?'var(--ink)':'var(--ink-3)',transition:'.15s'}}>
-                    <Icon name="sparkle" size={15} style={{color:ai?'var(--violet)':'var(--ink-4)'}}/>AI Mode
+                  border:ai?'0':'1px solid var(--border-strong)',background:ai?'var(--logo-grad)':'#fff',cursor:'pointer',transition:'.15s',flex:'none'}}>
+                  <span style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',height:ai?25:28,padding:'0 var(--space-3)',borderRadius:999,background:'#fff',
+                    fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:ai?'var(--foreground)':'var(--muted-foreground)',transition:'.15s'}}>
+                    <Icon name="sparkle" size={15} style={{color:ai?'var(--secondary-foreground)':'var(--ink-4)'}}/>AI Mode
                   </span>
-                </button>
-                <button className="btn btn-primary btn-icon" onClick={go}><Icon name="arrow_right" size={17} sw={2.2}/></button>
+                </button>}
+                <button aria-label="Search" title="Search" className="btn btn-primary btn-icon" onClick={go}><Icon name="arrow_right" size={17} sw={2.2}/></button>
               </div>
-              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 16px',borderTop:'1px solid var(--line)',background:'var(--surface-2)'}}>
-                <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12.5,color:'var(--ink-2)',cursor:'pointer',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'var(--space-2-5) var(--space-4)',borderTop:'1px solid var(--border)',background:'var(--background)'}}>
+                <label style={{display:'flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',cursor:'pointer',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
                   <input type="checkbox" defaultChecked style={{accentColor:'var(--primary)',width:14,height:14,flex:'none'}}/>Search within file contents
                 </label>
-                <div style={{display:'flex',alignItems:'center',gap:14,fontSize:12.5,flexShrink:0,marginLeft:14}}>
-                  <span className="linkish" style={{display:'flex',alignItems:'center',gap:5,whiteSpace:'nowrap'}}><Icon name="settings" size={13}/>Query Builder</span>
-                  <span style={{width:1,height:13,background:'var(--line-2)'}}></span>
-                  <span className="linkish" style={{display:'flex',alignItems:'center',gap:5,whiteSpace:'nowrap'}}><Icon name="history" size={13}/>Search History</span>
+                <div style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',fontSize:'var(--text-sm)',flexShrink:0,marginLeft:'var(--space-3-5)'}}>
+                  <button className="linkish" aria-haspopup="dialog" onClick={()=>setQbOpen(true)} style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',whiteSpace:'nowrap',border:0,background:'transparent',padding:0,font:'inherit',cursor:'pointer'}}><Icon name="filter" size={13}/>Query builder</button>
+                  {qbOpen && <QueryBuilderModal initial={query.trim()||undefined} onClose={()=>setQbOpen(false)} onSearch={(nq)=>{ setQuery(nq); onSearch&&onSearch(nq); }}/>}
+                  <span style={{width:1,height:13,background:'var(--border-strong)'}}></span>
+                  <span className="linkish" style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',whiteSpace:'nowrap'}}><Icon name="history" size={13}/>Search History</span>
                 </div>
               </div>
             </div>
@@ -127,67 +118,223 @@ function ContentWorkspace({w, setPage, openCreate, flash, onSearch, embed, openP
         </div>
       </div>
 
-      <div style={{borderTop:'1px solid var(--line)'}}>
-        <div className="page" style={{paddingTop:24}}>
+      <div style={{borderTop:'1px solid var(--border)'}}>
+        <div className="page" style={{paddingTop:'var(--space-6)'}}>
           {/* browse bar */}
-          <div style={{display:'flex',alignItems:'center',gap:14,flexWrap:'wrap',marginBottom:18}}>
-            <span style={{fontSize:13,fontWeight:600,color:'var(--ink-2)'}}>Browse</span>
-            <div style={{display:'flex',gap:3,background:'#EEF1F6',padding:3,borderRadius:9}} data-tour="explore-browse">
-              {[['Collections','collections'],['Topics','layers'],['Devices','device'],['Entities','users']].map(([b,ic])=>(
-                <button key={b} onClick={()=>setBrowse(b)} style={{display:'flex',alignItems:'center',gap:6,border:0,
-                  background:browse===b?'#fff':'transparent',color:browse===b?'var(--ink)':'var(--ink-3)',fontSize:12.5,fontWeight:550,
-                  padding:'6px 13px',borderRadius:7,cursor:'pointer',boxShadow:browse===b?'var(--shadow-sm)':'none',transition:'.12s'}}>
+          <div style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',flexWrap:'wrap',marginBottom:'var(--space-5)'}}>
+            <div role="tablist" aria-label="Browse" style={{display:'flex',gap:'var(--space-1)',background:'var(--seg-track)',padding:'var(--space-1)',borderRadius:9}} data-tour="explore-browse">
+              {[['Searches','search'],['Folders','folder'],['Devices','device'],['People','users'],...(labActive('map_search')?[['Map','globe']]:[])].map(([b,ic])=>(
+                <button key={b} role="tab" aria-selected={browse===b} onClick={()=>setBrowse(b)} style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',border:0,
+                  background:browse===b?'#fff':'transparent',color:browse===b?'var(--foreground)':'var(--muted-foreground)',fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',
+                  padding:'var(--space-1-5) var(--space-3-5)',borderRadius:7,cursor:'pointer',boxShadow:browse===b?'var(--shadow-sm)':'none',transition:'.12s'}}>
                   <Icon name={ic} size={14}/>{b}</button>
               ))}
             </div>
             <div style={{flex:1}}></div>
-            <button onClick={()=>setFavOnly(v=>!v)} className="chip" style={favOnly?{background:'#FFFBEB',borderColor:'#E6C975',color:'#92600A'}:undefined}>
-              <Icon name={favOnly?'star_fill':'star'} size={13} style={{color:favOnly?'#B5851C':'var(--ink-3)'}}/>Favorites
-            </button>
-            <div style={{display:'flex',gap:3,background:'#EEF1F6',padding:3,borderRadius:9}}>
-              {[['card','grid','Card view'],['list','list','List view']].map(([id,ic,lb])=>(
-                <button key={id} onClick={()=>setGv(id)} title={lb}
+            {browse!=='Searches' && browse!=='Map' && <React.Fragment>
+            {browse==='Folders'
+              ? <FolderFilters value={folderF} onChange={setFolderF}/>
+              : <button onClick={()=>setFavOnly(v=>!v)} className="chip" style={favOnly?{background:'var(--warning-subtle)',borderColor:'#E6C975',color:'var(--warning-foreground)'}:undefined}>
+                  <Icon name={favOnly?'star_fill':'star'} size={13} style={{color:favOnly?'var(--brand-gold)':'var(--muted-foreground)'}}/>Favorites
+                </button>}
+            <div style={{display:'flex',gap:'var(--space-1)',background:'var(--seg-track)',padding:'var(--space-1)',borderRadius:9}}>
+              {[['card','grid','Card view'],['list','list','List view'],...(browse==='Folders'?[['expanded','layers','Expanded view']]:[])].map(([id,ic,lb])=>(
+                <button key={id} onClick={()=>setGv(id)} title={lb} aria-label={lb} aria-pressed={gv===id}
                   style={{display:'flex',alignItems:'center',justifyContent:'center',width:32,height:28,border:0,
-                    background:gv===id?'#fff':'transparent',color:gv===id?'var(--ink)':'var(--ink-3)',
+                    background:gv===id?'#fff':'transparent',color:gv===id?'var(--foreground)':'var(--muted-foreground)',
                     borderRadius:7,cursor:'pointer',boxShadow:gv===id?'var(--shadow-sm)':'none',transition:'.12s'}}>
                   <Icon name={ic} size={15}/></button>
               ))}
             </div>
-            <div style={{display:'flex',alignItems:'center',gap:8,height:34,padding:'0 12px',width:230,border:'1px solid var(--line-2)',background:'#fff',borderRadius:8}}>
-              <Icon name="search" size={15} style={{color:'var(--ink-3)'}}/>
+            <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',height:34,padding:'0 var(--space-3)',width:230,border:'1px solid var(--border-strong)',background:'#fff',borderRadius:8}}>
+              <Icon name="search" size={15} style={{color:'var(--muted-foreground)'}}/>
               <input value={filter} onChange={e=>setFilter(e.target.value)} placeholder={`Filter ${browse.toLowerCase()}…`}
-                style={{flex:1,border:0,outline:'none',fontSize:13,fontFamily:'inherit',background:'transparent'}}/>
+                style={{flex:1,border:0,outline:'none',fontSize:'var(--text-sm)',fontFamily:'inherit',background:'transparent'}}/>
             </div>
+            </React.Fragment>}
           </div>
 
-          {browse==='Collections' && <FolderGrid filter={filter} setPage={setPage} flash={flash} view={gv} favOnly={favOnly} favs={favs} toggleFav={toggleFav}/>}
-          {browse==='Topics' && <TopicsGrid filter={filter} openTopic={openTopic} view={gv} favOnly={favOnly} favs={favs} toggleFav={toggleFav}/>}
+          {browse==='Searches' && <SearchesBoard onSearch={onSearch} flash={flash}/>}
+          {browse==='Map' && labActive('map_search') && <div style={{margin:'0 -28px'}}><MapSearch flash={flash} setPage={setPage}/></div>}
+          {browse==='Folders' && <FolderGrid filter={filter} setPage={setPage} flash={flash} view={gv} ff={folderF} resetFilters={()=>setFolderF(FOLDER_FILTER_DEFAULT)} favs={favs} toggleFav={toggleFav}/>}
           {browse==='Devices' && <DeviceGrid filter={filter} flash={flash} openDevice={openDevice} view={gv} favOnly={favOnly} favs={favs} toggleFav={toggleFav}/>}
-          {browse==='Entities' && <EntitiesGrid filter={filter} flash={flash} openEntity={openEntity} view={gv} favOnly={favOnly} favs={favs} toggleFav={toggleFav}/>}
+          {browse==='People' && <EntitiesGrid filter={filter} flash={flash} openEntity={openEntity} view={gv} favOnly={favOnly} favs={favs} toggleFav={toggleFav}/>}
         </div>
       </div>
     </div>
   );
 }
 
-function FolderGrid({filter, setPage, flash, view='card', favOnly=false, favs={}, toggleFav=()=>{}}){
+// expanded folder card: metric tiles, AI summary, review table
+function FolderExpanded({f}){
+  if(!f.files) return <div style={{padding:'var(--space-5) var(--space-3)',borderRadius:9,border:'1px dashed var(--border-strong)',textAlign:'center',fontSize:'var(--text-sm)',color:'var(--muted-foreground)'}}>Empty folder — no files yet.</div>;
+  const d = fdData(f);
+  const topicsN = d.topics.filter(t=>t.n>=Math.max(2, f.files*.2)).length;
+  const typesN = d.comp.filter(n=>n>0).length;
+  const pct = n => Math.round(n/f.files*100);
+  const main = FD_COMPOSITION[d.comp.indexOf(Math.max(...d.comp))].label.toLowerCase();
+  const tiles = [
+    {icon:'files', label:'Files', value:f.files},
+    {icon:'star', label:'Topics', value:topicsN},
+    {icon:'layers', label:'File types', value:typesN},
+  ];
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:'var(--space-3)'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'var(--space-2)'}}>
+        {tiles.map(t=>(
+          <div key={t.label} style={{padding:'var(--space-2-5) var(--space-2-5) var(--space-2-5)',borderRadius:9,background:'var(--background)',border:'1px solid var(--border)',display:'flex',flexDirection:'column',gap:'var(--space-1-5)',minWidth:0}}>
+            <span style={{width:32,height:32,borderRadius:9,background:'var(--primary-tint)',color:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name={t.icon} size={17}/></span>
+            <span style={{fontSize:'var(--text-lg)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',lineHeight:1,color:'var(--foreground)'}}>{t.value}</span>
+            <span style={{fontSize:'var(--text-xs)',color:'var(--secondary-foreground)'}}>{t.label}</span>
+          </div>
+        ))}
+      </div>
+      <div>
+        <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'#5B4DAE',marginBottom:'var(--space-1)'}}><Icon name="sparkle" size={12}/>AI summary</div>
+        <p style={{margin:0,fontSize:'var(--text-sm)',lineHeight:1.55,color:'var(--secondary-foreground)'}}>
+          Mostly {main}{f.bucket?' across '+f.children.length+' folders':''}, centred on {d.topics[0].t.toLowerCase()} and {d.topics[1].t.toLowerCase()}. {pct(d.review[0])}% marked valuable; {d.review[2]} still to review.
+        </p>
+      </div>
+      <table style={{width:'100%',borderCollapse:'collapse',fontSize:'var(--text-sm)'}}>
+        <caption style={{textAlign:'left',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)',paddingBottom:'var(--space-1)'}}>Review breakdown</caption>
+        <tbody>
+          {FD_REVIEW.map((x,i)=>(
+            <tr key={x.id} style={{borderTop:'1px solid var(--border)'}}>
+              <td style={{padding:'var(--space-1-5) 0'}}><span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-2)',color:'var(--secondary-foreground)'}}><span aria-hidden="true" style={{width:8,height:8,borderRadius:2,background:x.color}}></span>{x.label}</span></td>
+              <td style={{padding:'var(--space-1-5) 0',textAlign:'right',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',fontVariantNumeric:'tabular-nums',width:48}}>{d.review[i]}</td>
+              <td style={{padding:'var(--space-1-5) 0',textAlign:'right',color:'var(--muted-foreground)',fontVariantNumeric:'tabular-nums',width:44}}>{pct(d.review[i])}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ---- Folders: filters popup ----
+const FOLDER_FILTER_DEFAULT = {fav:false, hideEmpty:false, kind:'all', owners:[], updated:'any', review:'any', translation:false};
+const FF_UPDATED = [['any','Any time'],['week','Past week'],['month','Past month']];
+const FF_REVIEW = [['any','Any'],['todo','Mostly unreviewed'],['done','Mostly reviewed'],['valuable','Has valuable files']];
+function folderFilterCount(ff){
+  return (ff.fav?1:0)+(ff.hideEmpty?1:0)+(ff.kind!=='all'?1:0)+ff.owners.length+(ff.updated!=='any'?1:0)+(ff.review!=='any'?1:0)+(ff.translation?1:0);
+}
+function folderDaysAgo(f){ // "Jun 5" / "May 30" relative to the prototype's today (Jun 6, 2026)
+  const d = new Date(f.updated+' 2026'); return isNaN(d) ? 99 : Math.round((new Date('Jun 6 2026') - d)/864e5);
+}
+function folderMatches(f, ff, favs){
+  if(ff.fav && !favs[f.id]) return false;
+  if(ff.hideEmpty && !f.files) return false;
+  if(ff.kind==='bucket' && !f.bucket) return false;
+  if(ff.kind==='folder' && f.bucket) return false;
+  if(ff.owners.length && !ff.owners.includes(f.owner)) return false;
+  if(ff.updated==='week' && folderDaysAgo(f)>7) return false;
+  if(ff.updated==='month' && folderDaysAgo(f)>31) return false;
+  if(ff.review!=='any' || ff.translation){
+    if(!f.files) return false;
+    const r = fdData(f).review, un = r[2]/f.files;
+    if(ff.review==='todo' && un<=.5) return false;
+    if(ff.review==='done' && un>.5) return false;
+    if(ff.review==='valuable' && !r[0]) return false;
+    if(ff.translation && !(hashStr(f.name)%3)) return false;
+  }
+  return true;
+}
+function FolderFilters({value:ff, onChange}){
+  const [open,setOpen]=React.useState(false);
+  const ref=React.useRef();
+  useClickOutside(ref,()=>setOpen(false));
+  const n = folderFilterCount(ff);
+  const set = patch=>onChange({...ff,...patch});
+  const owners = [...new Set(FOLDERS.map(f=>f.owner))].filter(Boolean);
+  const head = t=><div className="eyebrow" style={{margin:'var(--space-3) 0 var(--space-1-5)'}}>{t}</div>;
+  const toggleRow = (label, on, onClick, icon)=>(
+    <label style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-1-5) 0',cursor:'pointer',fontSize:'var(--text-sm)',color:'var(--foreground)'}}>
+      {icon}<span style={{flex:1}}>{label}</span>
+      <input type="checkbox" role="switch" checked={on} onChange={onClick} style={{width:16,height:16,accentColor:'var(--accent)',margin:0}}/>
+    </label>
+  );
+  const seg = (opts, cur, key)=>(
+    <div role="radiogroup" style={{display:'flex',gap:'var(--space-0-5)',background:'var(--seg-track)',padding:'var(--space-1)',borderRadius:8}}>
+      {opts.map(([id,lb])=>(
+        <button key={id} role="radio" aria-checked={cur===id} onClick={()=>set({[key]:id})}
+          style={{flex:1,height:26,border:0,borderRadius:6,cursor:'pointer',fontFamily:'inherit',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',whiteSpace:'nowrap',
+            background:cur===id?'#fff':'transparent',color:cur===id?'var(--accent)':'var(--secondary-foreground)',boxShadow:cur===id?'var(--shadow-sm)':'none'}}>{lb}</button>
+      ))}
+    </div>
+  );
+  return (
+    <div ref={ref} style={{position:'relative'}}>
+      <button className="chip" onClick={()=>setOpen(o=>!o)} aria-haspopup="dialog" aria-expanded={open}
+        style={n?{background:'var(--accent-subtle)',borderColor:'var(--accent)',color:'var(--accent)'}:undefined}>
+        <Icon name="filter" size={13}/>Filters
+        {n>0 && <span style={{minWidth:18,height:18,borderRadius:9,background:'var(--accent)',color:'#fff',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:'0 var(--space-1-5)'}}>{n}</span>}
+      </button>
+      {open && (
+        <div role="dialog" aria-label="Folder filters" className="pop card" style={{position:'absolute',top:38,right:0,width:310,padding:'var(--space-1-5) var(--space-4) var(--space-3-5)',zIndex:60,boxShadow:'var(--shadow-lg)',borderRadius:12,maxHeight:'70vh',overflowY:'auto'}}>
+          <div style={{display:'flex',alignItems:'center',padding:'var(--space-2) 0 var(--space-0-5)'}}>
+            <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',flex:1}}>Filter folders</span>
+            {n>0 && <button className="linkish" onClick={()=>onChange(FOLDER_FILTER_DEFAULT)} style={{border:0,background:'transparent',padding:0,fontSize:'var(--text-sm)',fontFamily:'inherit'}}>Reset</button>}
+          </div>
+          {head('Show')}
+          {toggleRow('Favorites only', ff.fav, ()=>set({fav:!ff.fav}), <Icon name={ff.fav?'star_fill':'star'} size={15} style={{color:ff.fav?'var(--brand-gold)':'var(--muted-foreground)'}}/>)}
+          {toggleRow('Hide empty folders', ff.hideEmpty, ()=>set({hideEmpty:!ff.hideEmpty}), <Icon name="folder" size={15} style={{color:'var(--muted-foreground)'}}/>)}
+          {toggleRow('Has files needing translation', ff.translation, ()=>set({translation:!ff.translation}), <Icon name="translate" size={15} style={{color:'var(--muted-foreground)'}}/>)}
+          {head('Type')}
+          {seg([['all','All'],['bucket','Buckets'],['folder','Folders']], ff.kind, 'kind')}
+          {head('Last updated')}
+          {seg(FF_UPDATED, ff.updated, 'updated')}
+          {head('Review progress')}
+          <div role="radiogroup" aria-label="Review progress">
+            {FF_REVIEW.map(([id,lb])=>(
+              <label key={id} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-1-5) 0',cursor:'pointer',fontSize:'var(--text-sm)',color:ff.review===id?'var(--foreground)':'var(--secondary-foreground)',fontWeight:ff.review===id?600:400}}>
+                <input type="radio" name="ff-review" checked={ff.review===id} onChange={()=>set({review:id})} style={{accentColor:'var(--accent)',margin:0}}/>{lb}
+              </label>
+            ))}
+          </div>
+          {head('Owner')}
+          {owners.map(o=>(
+            <label key={o} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-1-5) 0',cursor:'pointer',fontSize:'var(--text-sm)',color:'var(--foreground)'}}>
+              <input type="checkbox" checked={ff.owners.includes(o)} onChange={()=>set({owners:ff.owners.includes(o)?ff.owners.filter(x=>x!==o):[...ff.owners,o]})} style={{width:15,height:15,accentColor:'var(--accent)',margin:0}}/>
+              <span className="av" style={{width:20,height:20,fontSize:9,background:(PEOPLE[o]||{}).color}}>{((PEOPLE[o]||{}).name||'?').split(' ').map(x=>x[0]).join('')}</span>
+              {(PEOPLE[o]||{}).name||o}
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BucketBadge(){
+  return <span className="badge" title="A bucket holds several folders" style={{background:'var(--primary-tint)',color:'var(--primary)',height:18,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}>Bucket</span>;
+}
+
+function FolderGrid({filter, setPage, flash, view='card', ff=FOLDER_FILTER_DEFAULT, resetFilters, favs={}, toggleFav=()=>{}}){
   const [detail,setDetail]=React.useState(null);
-  const list=FOLDERS.filter(f=>f.name.toLowerCase().includes(filter.toLowerCase()) && (!favOnly || favs[f.id]));
-  if(!list.length) return <Empty label={favOnly?"No favorite collections yet.":"No collections match your filter."}/>;
+  const list=FOLDERS.filter(f=>f.name.toLowerCase().includes(filter.toLowerCase()) && folderMatches(f, ff, favs));
+  if(!list.length) return (
+    <div style={{textAlign:'center',padding:'var(--space-10) 0'}}>
+      <Empty label={ff.fav && folderFilterCount(ff)===1 ? "No favorite folders yet." : "No folders match these filters."}/>
+      {folderFilterCount(ff)>0 && <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2-5)'}} onClick={resetFilters}>Clear filters</button>}
+    </div>);
   const star=(f)=><FavStar on={!!favs[f.id]} onToggle={()=>toggleFav(f.id)}/>;
-  const open=(f)=>{window.__reviewFolder=f.name;setPage('review');};
+  // View Files → search results with this folder as an active filter
+  const open=(f)=>{ window.__searchFolder=f.name; setPage('search'); };
   return (
     <React.Fragment>
     {view==='list' ? (
       <div className="card" style={{padding:0,overflow:'hidden'}}>
         {list.map((f,i)=>(
-          <div key={f.id} style={{display:'flex',alignItems:'center',gap:14,padding:'13px 16px',borderTop:i?'1px solid var(--line)':0}}>
+          <div key={f.id} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3-5) var(--space-4)',borderTop:i?'1px solid var(--border)':0}}>
             {star(f)}
-            <div style={{width:230,flex:'none',minWidth:0}}>
-              <div style={{fontSize:13.5,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</div>
-              <div className="muted" style={{fontSize:11.5}}>Updated {f.updated}</div>
+            <div className="fold-row-name" style={{width:230,flex:'none',minWidth:0}}>
+              <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',minWidth:0}}>
+                <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</span>
+                {f.bucket && <BucketBadge/>}
+              </div>
+              <div className="muted" style={{fontSize:'var(--text-xs)'}}>Updated {f.updated}{f.bucket?' · '+f.children.length+' folders':''}</div>
             </div>
-            <div style={{flex:1,minWidth:0,display:'flex',alignItems:'center',gap:8,fontSize:12,color:'var(--ink-3)',fontWeight:500,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
+            <div className="fold-row-meta" style={{flex:1,minWidth:0,display:'flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
               <Icon name="files" size={13}/>{f.files} files<span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>{f.size}<span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>{f.types}
             </div>
             <CardActions stacked viewLabel="View Files" viewIcon="files" onView={()=>open(f)} onDetails={()=>setDetail(f)}/>
@@ -195,41 +342,48 @@ function FolderGrid({filter, setPage, flash, view='card', favOnly=false, favs={}
         ))}
       </div>
     ) : (
-      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16,paddingBottom:8}}>
+      <div className="fold-grid" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'var(--space-4)',paddingBottom:'var(--space-2)'}}>
         {list.map(f=>(
-          <div key={f.id} className="card card-hover" style={{padding:'15px 16px 14px',display:'flex',flexDirection:'column',gap:10}}>
-            <div style={{display:'flex',alignItems:'flex-start',gap:10}}>
+          <div key={f.id} className="card card-hover" style={{padding:'var(--space-4) var(--space-4) var(--space-3-5)',display:'flex',flexDirection:'column',gap:'var(--space-2-5)'}}>
+            <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-2-5)'}}>
+              <span style={{marginTop:1}}>{star(f)}</span>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:14,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</div>
-                <div className="muted" style={{fontSize:11.5,marginTop:1}}>Updated {f.updated}</div>
+                <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',minWidth:0}}>
+                  <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</span>
+                  {f.bucket && <BucketBadge/>}
+                </div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1}}>Updated {f.updated}</div>
               </div>
-              {star(f)}
             </div>
-            <div style={{display:'flex',alignItems:'center',gap:8,fontSize:11.5,color:'var(--ink-3)',fontWeight:500}}>
-              <span style={{display:'flex',alignItems:'center',gap:4}}><Icon name="files" size={13}/>{f.files} files</span>
+            {view==='expanded' ? <FolderExpanded f={f}/> :
+            <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)'}}>
+              {f.bucket && <React.Fragment><span style={{display:'flex',alignItems:'center',gap:'var(--space-1)'}}><Icon name="folder" size={13}/>{f.children.length} folders</span><span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span></React.Fragment>}
+              <span style={{display:'flex',alignItems:'center',gap:'var(--space-1)'}}><Icon name="files" size={13}/>{f.files} files</span>
               <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>{f.size}
               <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>{f.types}
-            </div>
+            </div>}
             <CardActions viewLabel="View Files" viewIcon="files" onView={()=>open(f)} onDetails={()=>setDetail(f)}/>
           </div>
         ))}
       </div>
     )}
-    {detail && <CollectionDetails folder={detail} onClose={()=>setDetail(null)} onOpen={()=>{window.__reviewFolder=detail.name;setPage('review');}}/>}
+    {detail && <FolderDetailsDrawer folder={detail} fav={!!favs[detail.id]} onToggleFav={()=>toggleFav(detail.id)} onClose={()=>setDetail(null)}
+      onBrowse={name=>{ window.__searchFolder=name||detail.name; setDetail(null); setPage('search'); }}
+      onTopic={(t,name)=>{ window.__searchFolder=name||detail.name; window.__searchInclude=t; setDetail(null); setPage('search'); }}/>}
     </React.Fragment>
   );
 }
 
 // ---- file-type presentation for composition ----
 const FT_META = {
-  MP4:{label:'Video',color:'#B5851C',icon:'video'}, MOV:{label:'Video',color:'#B5851C',icon:'video'},
-  AE:{label:'After Effects',color:'#7A5BD0',icon:'video'}, PR:{label:'Premiere',color:'#7A5BD0',icon:'video'},
-  PDF:{label:'PDF',color:'#DC2626',icon:'file'}, AI:{label:'Illustrator',color:'#B5851C',icon:'pen'},
-  PSD:{label:'Photoshop',color:'#0073E6',icon:'image'}, PNG:{label:'Image',color:'#0EA5E9',icon:'image'},
-  JPG:{label:'Image',color:'#0EA5E9',icon:'image'}, DOCX:{label:'Document',color:'#0073E6',icon:'file'},
-  SRT:{label:'Captions',color:'#475569',icon:'text'}, XLSX:{label:'Spreadsheet',color:'#16A34A',icon:'grid'},
+  MP4:{label:'Video',color:'var(--brand-gold)',icon:'video'}, MOV:{label:'Video',color:'var(--brand-gold)',icon:'video'},
+  AE:{label:'After Effects',color:'var(--cat-violet)',icon:'video'}, PR:{label:'Premiere',color:'var(--cat-violet)',icon:'video'},
+  PDF:{label:'PDF',color:'var(--destructive)',icon:'file'}, AI:{label:'Illustrator',color:'var(--brand-gold)',icon:'pen'},
+  PSD:{label:'Photoshop',color:'var(--accent)',icon:'image'}, PNG:{label:'Image',color:'var(--info)',icon:'image'},
+  JPG:{label:'Image',color:'var(--info)',icon:'image'}, DOCX:{label:'Document',color:'var(--accent)',icon:'file'},
+  SRT:{label:'Captions',color:'var(--secondary-foreground)',icon:'text'}, XLSX:{label:'Spreadsheet',color:'var(--success)',icon:'sheet'},
 };
-function ftMeta(t){ return FT_META[t.toUpperCase()] || {label:t.toUpperCase(),color:'#64748B',icon:'file'}; }
+function ftMeta(t){ return FT_META[t.toUpperCase()] || {label:t.toUpperCase(),color:'var(--muted-foreground)',icon:'file'}; }
 
 // deterministic small hash from a string
 function hashStr(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; }
@@ -256,12 +410,8 @@ function topicsFor(f){
 }
 
 function CollectionDetails({folder:f, onClose, onOpen}){
-  React.useEffect(()=>{
-    function esc(e){ if(e.key==='Escape') onClose(); }
-    window.addEventListener('keydown',esc); return ()=>window.removeEventListener('keydown',esc);
-  },[]);
 
-  const owner = PEOPLE[f.owner] || {name:f.owner,initials:'?',color:'#64748B'};
+  const owner = PEOPLE[f.owner] || {name:f.owner,initials:'?',color:'var(--muted-foreground)'};
   const types = f.types.split(',').map(s=>s.trim()).filter(Boolean);
   // distribute file count across types using deterministic weights
   const seed = hashStr(f.name);
@@ -286,19 +436,19 @@ function CollectionDetails({folder:f, onClose, onOpen}){
 
   function Stat({label,value,sub}){
     return (
-      <div style={{flex:1,border:'1px solid var(--line)',borderRadius:11,padding:'12px 13px',background:'var(--surface-2)'}}>
-        <div style={{fontSize:11,fontWeight:600,color:'var(--ink-3)',letterSpacing:'.02em'}}>{label}</div>
-        <div style={{fontSize:19,fontWeight:700,letterSpacing:'-.02em',color:'var(--ink)',marginTop:4}}>{value}</div>
-        {sub&&<div style={{fontSize:11,color:'var(--ink-4)',marginTop:1}}>{sub}</div>}
+      <div style={{flex:1,border:'1px solid var(--border)',borderRadius:11,padding:'var(--space-3) var(--space-3-5)',background:'var(--background)'}}>
+        <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)',letterSpacing:'.02em'}}>{label}</div>
+        <div style={{fontSize:'var(--text-lg)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',color:'var(--foreground)',marginTop:'var(--space-1)'}}>{value}</div>
+        {sub&&<div style={{fontSize:'var(--text-xs)',color:'var(--ink-4)',marginTop:1}}>{sub}</div>}
       </div>
     );
   }
   function Section({label,sub,children}){
     return (
-      <div style={{padding:'20px 22px',borderTop:'1px solid var(--line)'}}>
-        <div style={{display:'flex',alignItems:'baseline',gap:8,marginBottom:13}}>
-          <span style={{fontSize:11,fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',color:'var(--ink-2)'}}>{label}</span>
-          {sub&&<span style={{fontSize:11.5,color:'var(--ink-4)'}}>{sub}</span>}
+      <div style={{padding:'var(--space-5) var(--space-6)',borderTop:'1px solid var(--border)'}}>
+        <div style={{display:'flex',alignItems:'baseline',gap:'var(--space-2)',marginBottom:'var(--space-3-5)'}}>
+          <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)'}}>{label}</span>
+          {sub&&<span style={{fontSize:'var(--text-xs)',color:'var(--ink-4)'}}>{sub}</span>}
         </div>
         {children}
       </div>
@@ -306,22 +456,19 @@ function CollectionDetails({folder:f, onClose, onOpen}){
   }
 
   return (
-    <div style={{position:'fixed',inset:0,zIndex:200}}>
-      <div onClick={onClose} style={{position:'absolute',inset:0,background:'rgba(36,39,45,.28)',backdropFilter:'blur(1px)',animation:'fade .2s'}}></div>
-      <div style={{position:'absolute',top:0,right:0,bottom:0,width:'min(456px,96vw)',background:'#fff',
-        boxShadow:'-20px 0 60px rgba(29,53,87,.18)',animation:'slidein .26s cubic-bezier(.2,.8,.3,1)',display:'flex',flexDirection:'column'}}>
+    <Dialog side="right" size={456} label={f.name} onClose={onClose}>
         {/* header */}
-        <div style={{padding:'18px 22px 17px',borderBottom:'1px solid var(--line)'}}>
-          <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12,marginBottom:14}}>
-            <span style={{fontSize:11,fontWeight:600,letterSpacing:'.06em',textTransform:'uppercase',color:'var(--ink-3)'}}>Collection details</span>
+        <div style={{padding:'var(--space-5) var(--space-6) var(--space-4)',borderBottom:'1px solid var(--border)'}}>
+          <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'var(--space-3)',marginBottom:'var(--space-3-5)'}}>
+            <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)'}}>Collection details</span>
             <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} title="Close"><Icon name="x" size={17}/></button>
           </div>
-          <div style={{display:'flex',alignItems:'flex-start',gap:13}}>
-            <span style={{width:42,height:42,borderRadius:11,background:f.color+'1a',color:f.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="collections" size={21}/></span>
+          <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3-5)'}}>
+            <span style={{width:42,height:42,borderRadius:11,background:withAlpha(f.color,'1a'),color:f.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="collections" size={21}/></span>
             <div style={{flex:1,minWidth:0}}>
-              <h2 style={{fontSize:18,fontWeight:700,letterSpacing:'-.02em',margin:0,color:'var(--ink)',lineHeight:1.25}}>{f.name}</h2>
-              <div style={{display:'flex',alignItems:'center',gap:8,marginTop:6,fontSize:12,color:'var(--ink-3)'}}>
-                <span style={{display:'inline-flex',alignItems:'center',gap:6}}><span className="av" style={{width:18,height:18,background:owner.color,fontSize:8}}>{owner.initials}</span>{owner.name}</span>
+              <h2 style={{fontSize:'var(--text-lg)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',margin:0,color:'var(--foreground)',lineHeight:1.25}}>{f.name}</h2>
+              <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginTop:'var(--space-1-5)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)'}}>
+                <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)'}}><span className="av" data-person={f.owner} style={{width:18,height:18,fontSize:8}}>{owner.initials}</span>{owner.name}</span>
                 <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>Updated {f.updated}
               </div>
             </div>
@@ -331,14 +478,14 @@ function CollectionDetails({folder:f, onClose, onOpen}){
         <div style={{flex:1,overflowY:'auto'}}>
           {/* summary */}
           <Section label="Summary">
-            <p style={{fontSize:13.5,lineHeight:1.6,color:'var(--ink-2)',margin:0,textWrap:'pretty'}}>
-              <b style={{color:'var(--ink)',fontWeight:600}}>{f.name}</b> holds <b style={{color:'var(--ink)',fontWeight:600}}>{f.files} files</b> ({f.size}) spanning {types.map(t=>ftMeta(t).label.toLowerCase()).join(', ')}. Owned by {owner.name.split(' ')[0]}, it has been active since {startMo} with steady review activity. {pending? `${pending} item${pending>1?'s':''} still need a first-pass review.` : 'All items have had a first-pass review.'}
+            <p style={{fontSize:'var(--text-base)',lineHeight:1.6,color:'var(--secondary-foreground)',margin:0,textWrap:'pretty'}}>
+              <b style={{color:'var(--foreground)',fontWeight:'var(--weight-semibold)'}}>{f.name}</b> holds <b style={{color:'var(--foreground)',fontWeight:'var(--weight-semibold)'}}>{f.files} files</b> ({f.size}) spanning {types.map(t=>ftMeta(t).label.toLowerCase()).join(', ')}. Owned by {owner.name.split(' ')[0]}, it has been active since {startMo} with steady review activity. {pending? `${pending} item${pending>1?'s':''} still need a first-pass review.` : 'All items have had a first-pass review.'}
             </p>
           </Section>
 
           {/* quick stats */}
           <Section label="At a glance">
-            <div style={{display:'flex',gap:9}}>
+            <div style={{display:'flex',gap:'var(--space-2-5)'}}>
               <Stat label="Files" value={f.files}/>
               <Stat label="Size" value={f.size}/>
               <Stat label="Reviews" value={reviews} sub={pending?`${pending} pending`:'all done'}/>
@@ -347,10 +494,10 @@ function CollectionDetails({folder:f, onClose, onOpen}){
 
           {/* topics */}
           <Section label="Topics" sub="auto-extracted">
-            <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+            <div style={{display:'flex',flexWrap:'wrap',gap:'var(--space-2)'}}>
               {topics.map(t=>(
-                <span key={t} style={{display:'inline-flex',alignItems:'center',gap:6,height:28,padding:'0 12px',borderRadius:999,
-                  border:'1px solid var(--line-2)',background:'#fff',fontSize:12.5,fontWeight:500,color:'var(--ink-2)'}}>
+                <span key={t} style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',height:28,padding:'0 var(--space-3)',borderRadius:999,
+                  border:'1px solid var(--border-strong)',background:'#fff',fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--secondary-foreground)'}}>
                   <span style={{width:6,height:6,borderRadius:'50%',background:f.color}}></span>{t}</span>
               ))}
             </div>
@@ -358,21 +505,21 @@ function CollectionDetails({folder:f, onClose, onOpen}){
 
           {/* composition */}
           <Section label="Collection composition" sub={`${types.length} file types`}>
-            <div style={{display:'flex',height:9,borderRadius:6,overflow:'hidden',marginBottom:15}}>
+            <div style={{display:'flex',height:9,borderRadius:6,overflow:'hidden',marginBottom:'var(--space-4)'}}>
               {comp.map((c,i)=>(<span key={i} style={{width:(c.count/compTotal*100)+'%',background:c.color}}></span>))}
             </div>
-            <div style={{display:'flex',flexDirection:'column',gap:11}}>
+            <div style={{display:'flex',flexDirection:'column',gap:'var(--space-3)'}}>
               {comp.map((c,i)=>{
                 const pct=Math.round(c.count/compTotal*100);
                 return (
-                  <div key={i} style={{display:'flex',alignItems:'center',gap:11}}>
-                    <span style={{width:28,height:28,borderRadius:8,background:c.color+'1a',color:c.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={c.icon} size={15}/></span>
+                  <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)'}}>
+                    <span style={{width:28,height:28,borderRadius:8,background:withAlpha(c.color,'1a'),color:c.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={c.icon} size={15}/></span>
                     <div style={{flex:1,minWidth:0}}>
-                      <div style={{display:'flex',justifyContent:'space-between',gap:8,fontSize:12.5}}>
-                        <span style={{fontWeight:600,color:'var(--ink)'}}>{c.label}</span>
-                        <span style={{color:'var(--ink-3)'}}>{c.count} &middot; {pct}%</span>
+                      <div style={{display:'flex',justifyContent:'space-between',gap:'var(--space-2)',fontSize:'var(--text-sm)'}}>
+                        <span style={{fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{c.label}</span>
+                        <span style={{color:'var(--muted-foreground)'}}>{c.count} &middot; {pct}%</span>
                       </div>
-                      <div style={{height:5,borderRadius:3,background:'var(--line)',marginTop:5,overflow:'hidden'}}>
+                      <div style={{height:5,borderRadius:3,background:'var(--border)',marginTop:'var(--space-1-5)',overflow:'hidden'}}>
                         <div style={{width:pct+'%',height:'100%',background:c.color,borderRadius:3}}></div>
                       </div>
                     </div>
@@ -384,15 +531,15 @@ function CollectionDetails({folder:f, onClose, onOpen}){
 
           {/* contributors */}
           <Section label="Contributors" sub={`${contribs.length} people`}>
-            <div style={{display:'flex',flexDirection:'column',gap:2}}>
+            <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
               {contribs.map((p,i)=>(
-                <div key={i} style={{display:'flex',alignItems:'center',gap:11,padding:'8px 2px'}}>
-                  <span className="av" style={{width:30,height:30,background:p.color,fontSize:11}}>{p.initials}</span>
+                <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2) var(--space-0-5)'}}>
+                  <span className="av" data-person={p.id} style={{width:30,height:30,fontSize:11}}>{p.initials}</span>
                   <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontSize:13,fontWeight:550,color:'var(--ink)'}}>{p.name}</div>
-                    <div style={{fontSize:11.5,color:'var(--ink-3)'}}>{p.role||'Contributor'}</div>
+                    <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--foreground)'}}>{p.name}</div>
+                    <div style={{fontSize:'var(--text-xs)',color:'var(--muted-foreground)'}}>{p.role||'Contributor'}</div>
                   </div>
-                  {i===0&&<span className="badge" style={{background:f.color+'1a',color:f.color}}>Owner</span>}
+                  {i===0&&<span className="badge" style={{background:withAlpha(f.color,'1a'),color:f.color}}>Owner</span>}
                 </div>
               ))}
             </div>
@@ -402,9 +549,9 @@ function CollectionDetails({folder:f, onClose, onOpen}){
           <Section label="Metadata">
             <div style={{display:'flex',flexDirection:'column'}}>
               {[['Collection ID',f.id.toUpperCase()+'-'+(seed%9000+1000)],['Created',startMo+' 2024'],['Last updated',f.updated+', 2024'],['Storage',f.size],['Visibility','Team \u00B7 Operations'],['Retention','Standard \u2014 7 years']].map(([k,v])=>(
-                <div key={k} style={{display:'flex',justifyContent:'space-between',gap:14,padding:'10px 2px',borderBottom:'1px solid var(--line)',fontSize:12.5}}>
-                  <span style={{color:'var(--ink-3)'}}>{k}</span>
-                  <span style={{color:'var(--ink)',fontWeight:550,textAlign:'right'}}>{v}</span>
+                <div key={k} style={{display:'flex',justifyContent:'space-between',gap:'var(--space-3-5)',padding:'var(--space-2-5) var(--space-0-5)',borderBottom:'1px solid var(--border)',fontSize:'var(--text-sm)'}}>
+                  <span style={{color:'var(--muted-foreground)'}}>{k}</span>
+                  <span style={{color:'var(--foreground)',fontWeight:'var(--weight-medium)',textAlign:'right'}}>{v}</span>
                 </div>
               ))}
             </div>
@@ -412,12 +559,11 @@ function CollectionDetails({folder:f, onClose, onOpen}){
         </div>
 
         {/* footer */}
-        <div style={{borderTop:'1px solid var(--line)',padding:'13px 22px',display:'flex',gap:10}}>
+        <div style={{borderTop:'1px solid var(--border)',padding:'var(--space-3-5) var(--space-6)',display:'flex',gap:'var(--space-2-5)'}}>
           <button className="btn btn-primary" style={{flex:1}} onClick={onOpen}><Icon name="files" size={16}/>View Files</button>
           <button className="btn btn-secondary" onClick={onClose}>Close</button>
         </div>
-      </div>
-    </div>
+      </Dialog>
   );
 }
 
@@ -432,15 +578,15 @@ function DeviceGrid({filter, flash, openDevice, view='card', favs={}, toggleFav=
       <div className="card" style={{padding:0,overflow:'hidden'}}>
         {list.map((d,i)=>{ const ty=DEVICE_TYPE[d.type], stt=DEVICE_STATUS[d.status];
           return (
-          <div key={d.id} style={{display:'flex',alignItems:'center',gap:14,padding:'13px 16px',borderTop:i?'1px solid var(--line)':0}}>
+          <div key={d.id} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3-5) var(--space-4)',borderTop:i?'1px solid var(--border)':0}}>
             <FavStar on={!!favs[d.id]} onToggle={()=>toggleFav(d.id)} size={16}/>
-            <span style={{width:36,height:36,borderRadius:9,background:'var(--hover)',color:'var(--ink-2)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={ty.icon} size={18}/></span>
+            <span style={{width:36,height:36,borderRadius:9,background:'var(--secondary)',color:'var(--secondary-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={ty.icon} size={18}/></span>
             <div style={{width:214,flex:'none',minWidth:0}}>
-              <div style={{fontSize:13,fontWeight:700,color:'var(--ink)',fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'-.01em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={'IMEI '+d.imei}>{d.imei}</div>
-              <div className="muted" style={{fontSize:11.5,display:'flex',alignItems:'center',gap:6,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}><span style={{fontWeight:600,color:'var(--ink-2)'}}>{d.name}</span><span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)',flex:'none'}}></span>{ty.label}<span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)',flex:'none'}}></span><span style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{d.ev}</span></div>
+              <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'-.01em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={'IMEI '+d.imei}>{d.imei}</div>
+              <div className="muted" style={{fontSize:'var(--text-xs)',display:'flex',alignItems:'center',gap:'var(--space-1-5)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}><span style={{fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)'}}>{d.name}</span><span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)',flex:'none'}}></span>{ty.label}<span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)',flex:'none'}}></span><span style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{d.ev}</span></div>
             </div>
-            <span className="badge" style={{background:stt.tint,color:stt.color,height:21,fontSize:11,fontWeight:600,flex:'none'}}>{stt.label}</span>
-            <div style={{flex:1,minWidth:0,fontSize:12,color:'var(--ink-3)',fontWeight:500,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
+            <span className="badge" style={{background:stt.tint,color:stt.color,height:21,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}>{stt.label}</span>
+            <div style={{flex:1,minWidth:0,fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
               {d.status==='locked'?'Not imaged':`${d.files?d.files.toLocaleString()+' files · ':''}${d.os}`}
             </div>
             <CardActions stacked viewLabel="View" onView={()=>openDevice&&openDevice(d.id)} onDetails={()=>setDetail(d)}/>
@@ -448,25 +594,25 @@ function DeviceGrid({filter, flash, openDevice, view='card', favs={}, toggleFav=
         })}
       </div>
     ) : (
-      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16,paddingBottom:8}}>
+      <div className="card-grid4" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:'var(--space-4)',paddingBottom:'var(--space-2)'}}>
         {list.map(d=>{ const ty=DEVICE_TYPE[d.type], stt=DEVICE_STATUS[d.status];
           return (
-          <div key={d.id} className="card card-hover card-pad" style={{display:'flex',flexDirection:'column',gap:12}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
-              <span style={{width:38,height:38,borderRadius:10,background:'var(--hover)',color:'var(--ink-2)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={ty.icon} size={19}/></span>
+          <div key={d.id} className="card card-hover card-pad" style={{display:'flex',flexDirection:'column',gap:'var(--space-3)'}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'var(--space-2)'}}>
+              <span style={{width:38,height:38,borderRadius:10,background:'var(--secondary)',color:'var(--secondary-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={ty.icon} size={19}/></span>
               <FavStar on={!!favs[d.id]} onToggle={()=>toggleFav(d.id)}/>
             </div>
             <div>
-              <div style={{fontSize:9.5,fontWeight:700,letterSpacing:'.08em',color:'var(--ink-4)',textTransform:'uppercase'}}>IMEI</div>
-              <div style={{fontSize:14,fontWeight:700,color:'var(--ink)',fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'-.01em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginTop:2}} title={'IMEI '+d.imei}>{d.imei}</div>
-              <div className="muted" style={{fontSize:11.5,marginTop:4,display:'flex',alignItems:'center',gap:6}}>
-                <span style={{fontWeight:600,color:'var(--ink-2)'}}>{d.name}</span>
+              <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--ink-4)'}}>IMEI</div>
+              <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'-.01em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginTop:'var(--space-0-5)'}} title={'IMEI '+d.imei}>{d.imei}</div>
+              <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)',display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}>
+                <span style={{fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)'}}>{d.name}</span>
                 <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>{ty.label}
                 {d.encrypted && <Icon name="lock" size={11} style={{color:'var(--ink-4)'}}/>}
               </div>
             </div>
-            <div style={{fontSize:11.5,color:'var(--ink-3)',fontWeight:500,display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
-              <span style={{fontFamily:'ui-monospace,Menlo,monospace',color:'var(--ink-3)'}}>{d.ev}</span><span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>
+            <div style={{fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)',display:'flex',alignItems:'center',gap:'var(--space-1-5)',flexWrap:'wrap'}}>
+              <span style={{fontFamily:'ui-monospace,Menlo,monospace',color:'var(--muted-foreground)'}}>{d.ev}</span><span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>
               <Icon name="files" size={13} style={{color:'var(--ink-4)'}}/>{d.files?`${d.files.toLocaleString()} files`:'Not imaged'}<span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>{d.os}
             </div>
             <CardActions viewLabel="View" onView={()=>openDevice&&openDevice(d.id)} onDetails={()=>setDetail(d)}/>
@@ -511,7 +657,7 @@ function PeopleGrid({filter, flash, openPerson, view='card', favs={}, toggleFav=
   if(!list.length) return <Empty label={favOnly?"No favorite people yet.":"No people match your filter."}/>;
   // content people (not app users) → flat disabled-gray avatar, no presence indicator
   const gAv=(p,size)=>(
-    <span className="av" style={{width:size,height:size,background:'#E2E8F0',color:'#64748B',fontSize:Math.round(size*0.38),boxShadow:'none',flex:'none'}}>{p.initials}</span>
+    <span className="av" style={{width:size,height:size,background:'var(--border)',color:'var(--muted-foreground)',fontSize:Math.round(size*0.38),boxShadow:'none',flex:'none'}}>{p.initials}</span>
   );
   return (
     <React.Fragment>
@@ -519,15 +665,15 @@ function PeopleGrid({filter, flash, openPerson, view='card', favs={}, toggleFav=
       <div className="card" style={{padding:0,overflow:'hidden'}}>
         {list.map((p,i)=>{ const rs=REL_STATUS[p.rel]||REL_STATUS.active;
           return (
-          <div key={p.id} style={{display:'flex',alignItems:'center',gap:14,padding:'12px 16px',borderTop:i?'1px solid var(--line)':0}}>
+          <div key={p.id} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3) var(--space-4)',borderTop:i?'1px solid var(--border)':0}}>
             <FavStar on={!!favs[p.id]} onToggle={()=>toggleFav(p.id)} size={16}/>
             {gAv(p,36)}
             <div style={{width:200,flex:'none',minWidth:0}}>
-              <div style={{fontSize:13.5,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.name}</div>
-              <div className="muted" style={{fontSize:11.5,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.relType} · {p.company}</div>
+              <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.name}</div>
+              <div className="muted" style={{fontSize:'var(--text-xs)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.relType} · {p.company}</div>
             </div>
-            <span className="badge" style={{background:rs.tint,color:rs.color,height:20,fontSize:10.5,fontWeight:600,flex:'none'}}>{rs.label}</span>
-            <div style={{flex:1,minWidth:0,fontSize:12,color:'var(--ink-3)',fontWeight:500,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
+            <span className="badge" style={{background:rs.tint,color:rs.color,height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}>{rs.label}</span>
+            <div style={{flex:1,minWidth:0,fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
               {p.value||'—'} · {p.meetings} meetings · next {p.next}
             </div>
             <CardActions stacked viewLabel="View" onView={()=>openPerson&&openPerson(p.id)} onDetails={()=>setDetail(p)}/>
@@ -535,35 +681,35 @@ function PeopleGrid({filter, flash, openPerson, view='card', favs={}, toggleFav=
         })}
       </div>
     ) : (
-      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16,paddingBottom:8}}>
+      <div className="card-grid4" style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:'var(--space-4)',paddingBottom:'var(--space-2)'}}>
         {list.map(p=>{
           const rs=REL_STATUS[p.rel]||REL_STATUS.active;
           const days=daysUntil(p.contractEnd);
           return (
-          <div key={p.id} className="card card-hover card-pad" style={{display:'flex',flexDirection:'column',gap:13}}>
-            <div style={{display:'flex',alignItems:'flex-start',gap:12}}>
+          <div key={p.id} className="card card-hover card-pad" style={{display:'flex',flexDirection:'column',gap:'var(--space-3-5)'}}>
+            <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3)'}}>
               {gAv(p,44)}
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:14,fontWeight:600,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.name}</div>
-                <div className="muted" style={{fontSize:11.5,marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.relType} · {p.company}</div>
+                <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.name}</div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.relType} · {p.company}</div>
               </div>
-              <span className="badge" style={{background:rs.tint,color:rs.color,height:20,fontSize:10.5,fontWeight:600,flex:'none'}}><span style={{width:5,height:5,borderRadius:'50%',background:rs.color}}></span>{rs.label}</span>
+              <span className="badge" style={{background:rs.tint,color:rs.color,height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}><span style={{width:5,height:5,borderRadius:'50%',background:rs.color}}></span>{rs.label}</span>
               <FavStar on={!!favs[p.id]} onToggle={()=>toggleFav(p.id)}/>
             </div>
-            <div style={{display:'flex',gap:0,paddingTop:11,borderTop:'1px solid var(--line)'}}>
+            <div style={{display:'flex',gap:0,paddingTop:'var(--space-3)',borderTop:'1px solid var(--border)'}}>
               <div style={{flex:1,textAlign:'center',minWidth:0}}>
-                <div style={{fontSize:14,fontWeight:700,color:'var(--ink)',letterSpacing:'-.01em',whiteSpace:'nowrap'}}>{p.value||'—'}</div>
-                <div style={{fontSize:10.5,color:'var(--ink-4)',fontWeight:500,marginTop:1}}>Contract</div>
+                <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em',whiteSpace:'nowrap'}}>{p.value||'—'}</div>
+                <div style={{fontSize:'var(--text-xs)',color:'var(--ink-4)',fontWeight:'var(--weight-medium)',marginTop:1}}>Contract</div>
               </div>
-              <div style={{width:1,background:'var(--line)'}}></div>
+              <div style={{width:1,background:'var(--border)'}}></div>
               <div style={{flex:1,textAlign:'center',minWidth:0}}>
-                <div style={{fontSize:14,fontWeight:700,letterSpacing:'-.01em',whiteSpace:'nowrap',color:days==null?'var(--ink-4)':(p.rel==='renewal'?'var(--orange)':'var(--ink)')}}>{days==null?'—':days+'d'}</div>
-                <div style={{fontSize:10.5,color:'var(--ink-4)',fontWeight:500,marginTop:1}}>To renewal</div>
+                <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',whiteSpace:'nowrap',color:days==null?'var(--ink-4)':(p.rel==='renewal'?'var(--brand-gold)':'var(--foreground)')}}>{days==null?'—':days+'d'}</div>
+                <div style={{fontSize:'var(--text-xs)',color:'var(--ink-4)',fontWeight:'var(--weight-medium)',marginTop:1}}>To renewal</div>
               </div>
-              <div style={{width:1,background:'var(--line)'}}></div>
+              <div style={{width:1,background:'var(--border)'}}></div>
               <div style={{flex:1,textAlign:'center',minWidth:0}}>
-                <div style={{fontSize:14,fontWeight:700,color:'var(--ink)',letterSpacing:'-.01em'}}>{p.meetings}</div>
-                <div style={{fontSize:10.5,color:'var(--ink-4)',fontWeight:500,marginTop:1}}>Meetings</div>
+                <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em'}}>{p.meetings}</div>
+                <div style={{fontSize:'var(--text-xs)',color:'var(--ink-4)',fontWeight:'var(--weight-medium)',marginTop:1}}>Meetings</div>
               </div>
             </div>
             <CardActions viewLabel="View" onView={()=>openPerson&&openPerson(p.id)} onDetails={()=>setDetail(p)}/>
@@ -582,9 +728,9 @@ function PersonQuickDetails({p, onClose, onView}){
   return (
     <InfoModal title={p.name} sub={p.role+' · '+p.company} icon="user" onClose={onClose} onView={onView} viewLabel="Open profile" viewIcon="user">
       <InfoSection title="Relationship">
-        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        <div style={{display:'flex',gap:'var(--space-2)',flexWrap:'wrap'}}>
           <span className="badge" style={{background:rs.tint,color:rs.color,height:24}}><span style={{width:6,height:6,borderRadius:'50%',background:rs.color}}></span>{rs.label}</span>
-          <span className="badge" style={{background:'var(--hover)',color:'var(--ink-2)',height:24}}>{p.relType}</span>
+          <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:24}}>{p.relType}</span>
         </div>
       </InfoSection>
       <InfoSection title="Details">
@@ -607,9 +753,9 @@ function PersonQuickDetails({p, onClose, onView}){
 
 function Empty({label}){
   return (
-    <div className="card" style={{padding:'48px 20px',textAlign:'center',border:'1.5px dashed var(--line-2)',background:'var(--surface-2)'}}>
+    <div className="card" style={{padding:'var(--space-12) var(--space-5)',textAlign:'center',border:'1.5px dashed var(--border-strong)',background:'var(--background)'}}>
       <Icon name="search" size={26} style={{color:'var(--ink-4)'}}/>
-      <div style={{fontSize:13.5,color:'var(--ink-3)',marginTop:8,fontWeight:500}}>{label}</div>
+      <div style={{fontSize:'var(--text-base)',color:'var(--muted-foreground)',marginTop:'var(--space-2)',fontWeight:'var(--weight-medium)'}}>{label}</div>
     </div>
   );
 }
@@ -621,12 +767,12 @@ function RequestsTableFull(){
       <tbody>
         {REQUESTS.map(r=>{const s=REQ_STATUS[r.status];return(
           <tr key={r.id}>
-            <td style={{color:'var(--ink)',fontWeight:550}}>{r.name}<span className="muted" style={{fontSize:11,fontWeight:400,marginLeft:6}}>{r.id}</span></td>
-            <td><span className="badge" style={{background:'transparent',border:'1px solid var(--line-2)',color:REQ_TYPE[r.type]}}><span className="dot" style={{background:REQ_TYPE[r.type]}}></span>{r.type}</span></td>
+            <td style={{color:'var(--foreground)',fontWeight:'var(--weight-medium)'}}>{r.name}<span className="muted" style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-regular)',marginLeft:'var(--space-1-5)'}}>{r.id}</span></td>
+            <td><span className="badge" style={{background:'transparent',border:'1px solid var(--border-strong)',color:REQ_TYPE[r.type]}}><span className="dot" style={{background:REQ_TYPE[r.type]}}></span>{r.type}</span></td>
             <td>{r.submitted}</td>
             <td><span className="st" style={{background:s.tint,color:s.color}}><span className="dot" style={{background:s.color}}></span>{r.status}</span></td>
-            <td><div style={{display:'flex',alignItems:'center',gap:7}}><Avatar id={r.reviewer} size={22}/><span style={{fontSize:12.5}}>{PEOPLE[r.reviewer].name.split(' ')[0]}</span></div></td>
-            <td style={{fontWeight:550}}>{r.due}</td>
+            <td><div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}><Avatar id={r.reviewer} size={22}/><span style={{fontSize:'var(--text-sm)'}}>{PEOPLE[r.reviewer].name.split(' ')[0]}</span></div></td>
+            <td style={{fontWeight:'var(--weight-medium)'}}>{r.due}</td>
           </tr>);})}
       </tbody>
     </table>
@@ -639,62 +785,59 @@ function CreateModal({onClose, onCreate}){
   const [pri,setPri]=React.useState('med');
   const [tags,setTags]=React.useState(['campaign']);
   const [assignees,setAssignees]=React.useState(['tyler']);
-  React.useEffect(()=>{const esc=e=>e.key==='Escape'&&onClose();window.addEventListener('keydown',esc);return()=>window.removeEventListener('keydown',esc);},[]);
   function toggle(arr,set,v){set(arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]);}
   function submit(){
     onCreate({id:'T-'+Math.floor(Math.random()*900+100),file:file||'Untitled task',col,due:'Jun 12',tags:tags.length?tags:['campaign'],assignees:assignees.length?assignees:['tyler'],priority:pri,comments:0,attachments:0,workspace:'Content',desc:''});
     onClose();
   }
   return (
-    <div style={{position:'fixed',inset:0,zIndex:300,display:'flex',alignItems:'flex-start',justifyContent:'center',paddingTop:'9vh'}}>
-      <div onClick={onClose} style={{position:'absolute',inset:0,background:'rgba(36,39,45,.32)',backdropFilter:'blur(2px)',animation:'fade .2s'}}></div>
-      <div className="pop card" style={{position:'relative',width:'min(560px,94vw)',boxShadow:'var(--shadow-lg)',borderRadius:16,overflow:'hidden'}}>
-        <div style={{padding:'18px 22px',borderBottom:'1px solid var(--line)',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-          <div style={{display:'flex',alignItems:'center',gap:10}}>
+    <Dialog onClose={onClose} size="md" label="Create task">
+        <div style={{padding:'var(--space-5) var(--space-6)',borderBottom:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+          <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}>
             <span style={{width:32,height:32,borderRadius:9,background:'var(--primary-tint)',color:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="check_square" size={17}/></span>
-            <span style={{fontSize:16,fontWeight:700,letterSpacing:'-.02em'}}>Create task</span>
+            <span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em'}}>Create task</span>
           </div>
-          <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
-        <div style={{padding:'20px 22px',display:'flex',flexDirection:'column',gap:18}}>
+        <div style={{padding:'var(--space-5) var(--space-6)',display:'flex',flexDirection:'column',gap:'var(--space-5)'}}>
           <div>
-            <label style={{fontSize:12,fontWeight:600,color:'var(--ink-3)',display:'block',marginBottom:7}}>File / task name</label>
+            <label className="field-label">File / task name</label>
             <input autoFocus value={file} onChange={e=>setFile(e.target.value)} placeholder="e.g. Q4 Launch — Hero Video.mp4"
-              style={{width:'100%',height:40,border:'1px solid var(--line-2)',borderRadius:9,padding:'0 13px',fontSize:14,fontFamily:'inherit',outline:'none'}}
-              onFocus={e=>e.target.style.borderColor='var(--blue)'} onBlur={e=>e.target.style.borderColor='var(--line-2)'}/>
+              style={{width:'100%',height:40,border:'1px solid var(--border-strong)',borderRadius:9,padding:'0 var(--space-3-5)',fontSize:'var(--text-base)',fontFamily:'inherit',outline:'none'}}
+              onFocus={e=>e.target.style.borderColor='var(--accent)'} onBlur={e=>e.target.style.borderColor='var(--border-strong)'}/>
           </div>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-4)'}}>
             <div>
-              <label style={{fontSize:12,fontWeight:600,color:'var(--ink-3)',display:'block',marginBottom:7}}>Stage</label>
-              <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>{COLUMNS.map(c=><button key={c.id} className={'chip'+(col===c.id?' on':'')} onClick={()=>setCol(c.id)} style={{height:30}}>{c.label}</button>)}</div>
+              <label className="field-label">Stage</label>
+              <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>{COLUMNS.map(c=><button key={c.id} className={'chip'+(col===c.id?' on':'')} onClick={()=>setCol(c.id)} style={{height:30}}>{c.label}</button>)}</div>
             </div>
             <div>
-              <label style={{fontSize:12,fontWeight:600,color:'var(--ink-3)',display:'block',marginBottom:7}}>Priority</label>
-              <div style={{display:'flex',gap:5}}>{Object.entries(PRIORITY).map(([k,p])=><button key={k} className={'chip'+(pri===k?' on':'')} onClick={()=>setPri(k)} style={{height:30}}>{p.label}</button>)}</div>
+              <label className="field-label">Priority</label>
+              <div style={{display:'flex',gap:'var(--space-1-5)'}}>{Object.entries(PRIORITY).map(([k,p])=><button key={k} className={'chip'+(pri===k?' on':'')} onClick={()=>setPri(k)} style={{height:30}}>{p.label}</button>)}</div>
             </div>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:600,color:'var(--ink-3)',display:'block',marginBottom:7}}>Tags</label>
-            <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{Object.keys(TAGS).map(k=>(
-              <button key={k} onClick={()=>toggle(tags,setTags,k)} className="badge" style={{cursor:'pointer',border:'1px solid',borderColor:tags.includes(k)?TAGS[k].color:'var(--line-2)',background:tags.includes(k)?TAGS[k].tint:'#fff',color:tags.includes(k)?TAGS[k].color:'var(--ink-3)',height:28}}>{TAGS[k].label}</button>
+            <label className="field-label">Tags</label>
+            <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>{Object.keys(TAGS).map(k=>(
+              <button key={k} onClick={()=>toggle(tags,setTags,k)} className="badge" style={{cursor:'pointer',border:'1px solid',borderColor:tags.includes(k)?TAGS[k].color:'var(--border-strong)',background:tags.includes(k)?TAGS[k].tint:'#fff',color:tags.includes(k)?TAGS[k].color:'var(--muted-foreground)',height:28}}>{TAGS[k].label}</button>
             ))}</div>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:600,color:'var(--ink-3)',display:'block',marginBottom:7}}>Assignees</label>
-            <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{PL.map(p=>(
+            <label className="field-label">Assignees</label>
+            <div style={{display:'flex',gap:'var(--space-2)',flexWrap:'wrap'}}>{PL.map(p=>(
               <button key={p.id} onClick={()=>toggle(assignees,setAssignees,p.id)} title={p.name}
                 style={{border:0,background:'transparent',padding:0,cursor:'pointer',borderRadius:'50%',opacity:assignees.includes(p.id)?1:0.4,
                   outline:assignees.includes(p.id)?'2px solid '+p.color:'none',outlineOffset:2,transition:'.12s'}}><Avatar id={p.id} size={30} ring={false}/></button>
             ))}</div>
           </div>
         </div>
-        <div style={{padding:'14px 22px',borderTop:'1px solid var(--line)',display:'flex',justifyContent:'flex-end',gap:9,background:'var(--surface-2)'}}>
+        <div style={{padding:'var(--space-3-5) var(--space-6)',borderTop:'1px solid var(--border)',display:'flex',justifyContent:'flex-end',gap:'var(--space-2-5)',background:'var(--background)'}}>
           <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" onClick={submit}><Icon name="plus" size={16} sw={2.2}/>Create task</button>
         </div>
-      </div>
-    </div>
+      </Dialog>
   );
 }
 
+Object.assign(window, { BucketBadge });
 Object.assign(window, { WorkspaceDetail, CreateModal, ContentWorkspace, WsHeader });

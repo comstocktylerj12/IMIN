@@ -3,9 +3,9 @@
 // comes from Labs, wherever it surfaces in the product — so users always know.
 
 // ---- experimental accent (distinct from blue=accent, gold=warning) ----
-const LAB_PURPLE   = '#6D5CC6';
+const LAB_PURPLE   = 'var(--cat-violet)';
 const LAB_PURPLE_D = '#57499E';
-const LAB_TINT     = '#EFECFB';
+const LAB_TINT     = 'var(--cat-violet-subtle)';
 const LAB_BORDER   = '#D8CFF3';
 
 (function injectLabStyles(){
@@ -17,11 +17,11 @@ const LAB_BORDER   = '#D8CFF3';
       linear-gradient(180deg, rgba(239,236,251,.5), rgba(239,236,251,0) 120px);}
     .exp-tag{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 6px;border-radius:999px;
       background:${LAB_TINT};color:${LAB_PURPLE_D};border:1px solid ${LAB_BORDER};
-      font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;flex:none;}
+      font-size:var(--text-2xs);font-weight:var(--weight-semibold);letter-spacing:.02em;white-space:nowrap;flex:none;}
     .exp-marker{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;
       background:${LAB_TINT};color:${LAB_PURPLE};border:1px solid ${LAB_BORDER};cursor:help;flex:none;transition:.14s;}
     .exp-marker:hover{background:#E6E1F8;color:${LAB_PURPLE_D};}
-    .exp-pop{position:absolute;z-index:600;width:250px;background:#fff;border:1px solid var(--line);border-radius:12px;
+    .exp-pop{position:absolute;z-index:600;width:250px;background:#fff;border:1px solid var(--border);border-radius:12px;
       box-shadow:var(--shadow-lg);padding:13px 14px;}
     .cmdk-item.on{background:${LAB_TINT};}
   `;
@@ -29,12 +29,29 @@ const LAB_BORDER   = '#D8CFF3';
 })();
 
 // ---- state hook: a feature is "active" only when enrolled AND toggled on ----
+// Features marked default:true (released workspaces) are on unless an enrolled user turns them off.
 function labActive(id){
+  const def = !!(((window.LAB_FEATURE_BY_ID||{})[id]||{}).default);
   try{
-    if(localStorage.getItem('imin_labs_enrolled')!=='1') return false;
+    if(localStorage.getItem('imin_labs_enrolled')!=='1') return def;
     const f=JSON.parse(localStorage.getItem('imin_labs_features')||'{}');
-    return !!f[id];
-  }catch(e){ return false; }
+    return (id in f) ? !!f[id] : def;
+  }catch(e){ return def; }
+}
+// workspaces are gated by Labs toggles "ws_<id>"; anything without a toggle is always on
+function wsEnabled(id){
+  if(!(window.LAB_FEATURE_BY_ID||{})['ws_'+id]) return true;
+  return labActive('ws_'+id);
+}
+function isWorkspaceId(id){ return typeof WORKSPACES!=='undefined' && WORKSPACES.some(w=>w.id===id); }
+// re-render when any Labs switch changes
+function useLabsTick(){
+  const [, setN]=React.useState(0);
+  React.useEffect(()=>{
+    const h=()=>setN(n=>n+1);
+    window.addEventListener('labs:change',h); window.addEventListener('storage',h);
+    return ()=>{ window.removeEventListener('labs:change',h); window.removeEventListener('storage',h); };
+  },[]);
 }
 function useLab(id){
   const [on,setOn]=React.useState(()=>labActive(id));
@@ -93,17 +110,17 @@ function ExpMarker({id, place='bottom'}){
 function ExpExplainer({id, compact}){
   return (
     <React.Fragment>
-      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:7}}>
+      <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginBottom:'var(--space-2)'}}>
         <span style={{width:26,height:26,borderRadius:8,background:LAB_TINT,color:LAB_PURPLE,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="beaker" size={15}/></span>
         <div style={{minWidth:0}}>
-          <div style={{fontSize:12.5,fontWeight:700,color:'var(--ink)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{labName(id)}</div>
-          <div style={{fontSize:10,fontWeight:700,letterSpacing:'.05em',textTransform:'uppercase',color:LAB_PURPLE_D}}>Labs · {labStage(id)}</div>
+          <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{labName(id)}</div>
+          <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:LAB_PURPLE_D}}>Labs · {labStage(id)}</div>
         </div>
       </div>
-      <p style={{margin:'0 0 10px',fontSize:11.75,lineHeight:1.5,color:'var(--ink-2)',textWrap:'pretty'}}>
+      <p style={{margin:'0 0 var(--space-2-5)',fontSize:'var(--text-xs)',lineHeight:1.5,color:'var(--secondary-foreground)',textWrap:'pretty'}}>
         An experimental feature from Labs. It may change, misbehave, or be removed, and might never ship.
       </p>
-      <div style={{display:'flex',gap:8}}>
+      <div style={{display:'flex',gap:'var(--space-2)'}}>
         <button className="btn btn-secondary btn-sm" style={{flex:1}} onClick={openLabs}><Icon name="sliders" size={13}/>Manage in Labs</button>
         <button className="btn btn-ghost btn-sm" onClick={()=>turnOffLab(id)}>Turn off</button>
       </div>
@@ -114,15 +131,15 @@ function ExpExplainer({id, compact}){
 // ---- full banner: sits at the top of an experimental panel/feature ----
 function ExpBanner({id}){
   return (
-    <div style={{display:'flex',alignItems:'center',gap:12,padding:'10px 14px',borderBottom:`1px dashed ${LAB_BORDER}`,
+    <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-3-5)',borderBottom:`1px dashed ${LAB_BORDER}`,
       background:LAB_TINT}}>
       <span style={{width:30,height:30,borderRadius:9,background:'#fff',color:LAB_PURPLE,border:`1px solid ${LAB_BORDER}`,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="beaker" size={17}/></span>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{display:'flex',alignItems:'center',gap:8}}>
-          <span style={{fontSize:12.5,fontWeight:700,color:'var(--ink)'}}>Experimental</span>
+        <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}>
+          <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>Experimental</span>
           <ExpTag id={id}/>
         </div>
-        <div style={{fontSize:11.5,color:'var(--ink-2)',marginTop:1}}>Part of Labs — may change, break, or be removed at any time.</div>
+        <div style={{fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',marginTop:1}}>Part of Labs — may change, break, or be removed at any time.</div>
       </div>
       <button className="btn btn-secondary btn-sm" onClick={openLabs}><Icon name="sliders" size={13}/>Manage in Labs</button>
       <button className="btn btn-ghost btn-icon btn-sm" title="Turn off" onClick={()=>turnOffLab(id)}><Icon name="x" size={15}/></button>
@@ -139,22 +156,22 @@ function ExpSemanticSearch(){
   if(!on) return null;
   const chips=['Who financed the Rotterdam shipments?','Devices co-located with SBJ-4471-K','Payments over €50k since March'];
   return (
-    <div className="exp-wrap" style={{overflow:'hidden',marginBottom:20}}>
+    <div className="exp-wrap" style={{overflow:'hidden',marginBottom:'var(--space-5)'}}>
       <ExpBanner id="semantic_search"/>
-      <div style={{padding:'16px 18px'}}>
-        <div style={{display:'flex',alignItems:'center',gap:11,border:'1px solid var(--line-2)',borderRadius:11,padding:'11px 14px',background:'#fff',boxShadow:'var(--shadow-sm)'}}>
+      <div style={{padding:'var(--space-4) var(--space-5)'}}>
+        <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',border:'1px solid var(--border-strong)',borderRadius:11,padding:'var(--space-3) var(--space-3-5)',background:'#fff',boxShadow:'var(--shadow-sm)'}}>
           <Icon name="sparkle" size={18} style={{color:LAB_PURPLE,flex:'none'}}/>
           <input value={q} onChange={e=>setQ(e.target.value)}
             placeholder="Ask across all evidence in plain language…"
-            style={{flex:1,border:0,outline:0,fontSize:14,fontFamily:'inherit',background:'transparent',color:'var(--ink)'}}
+            style={{flex:1,border:0,outline:0,fontSize:'var(--text-base)',fontFamily:'inherit',background:'transparent',color:'var(--foreground)'}}
             onKeyDown={e=>{ if(e.key==='Enter'){ window.__runAISearch && window.__runAISearch(q||chips[0]); } }}/>
           <button className="btn btn-sm" style={{background:LAB_PURPLE,color:'#fff'}} onClick={()=>window.__runAISearch&&window.__runAISearch(q||chips[0])}>Search<Icon name="arrow_right" size={13}/></button>
         </div>
-        <div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}>
+        <div style={{display:'flex',gap:'var(--space-2)',marginTop:'var(--space-3)',flexWrap:'wrap'}}>
           {chips.map(c=>(
             <button key={c} onClick={()=>{setQ(c);window.__runAISearch&&window.__runAISearch(c);}}
-              style={{border:`1px solid ${LAB_BORDER}`,background:'#fff',color:'var(--ink-2)',fontSize:12,fontWeight:500,
-                padding:'6px 11px',borderRadius:999,cursor:'pointer',fontFamily:'inherit'}}>{c}</button>
+              style={{border:`1px solid ${LAB_BORDER}`,background:'#fff',color:'var(--secondary-foreground)',fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)',
+                padding:'var(--space-1-5) var(--space-3)',borderRadius:999,cursor:'pointer',fontFamily:'inherit'}}>{c}</button>
           ))}
         </div>
       </div>
@@ -174,13 +191,13 @@ const CMDK_ITEMS = [
   {label:'Tasks', icon:'check_square', hint:'Go', run:()=>window.__setPage&&window.__setPage('tasks')},
   {label:'Metrics', icon:'chart', hint:'Go', run:()=>window.__setPage&&window.__setPage('metrics')},
   {label:'Tools', icon:'tools', hint:'Go', run:()=>window.__setPage&&window.__setPage('tools')},
-  {label:'Term base', icon:'book', hint:'Go', run:()=>window.__setPage&&window.__setPage('termbase')},
-  {label:'Clearance', icon:'megaphone', hint:'Workspace', run:()=>window.__setPage&&window.__setPage('clearance')},
-  {label:'Memos', icon:'route', hint:'Workspace', run:()=>window.__setPage&&window.__setPage('memos')},
-  {label:'Review queue', icon:'shield', hint:'Workspace', run:()=>window.__setPage&&window.__setPage('review')},
+  {label:'Term base', icon:'termbase', hint:'Go', run:()=>window.__setPage&&window.__setPage('termbase')},
+  {label:'Clearance', icon:'ws_clearance', hint:'Workspace', ws:'clearance', run:()=>window.__setPage&&window.__setPage('clearance')},
+  {label:'Memos', icon:'ws_memos', hint:'Workspace', ws:'memos', run:()=>window.__setPage&&window.__setPage('memos')},
+  {label:'Triage', icon:'ws_triage', hint:'Workspace', ws:'review', run:()=>window.__setPage&&window.__setPage('review')},
   {label:'Labs', icon:'beaker', hint:'Beta', run:()=>window.__setPage&&window.__setPage('labs')},
   {label:'Ask Donovan', icon:'message', hint:'AI', run:()=>window.__openAskAI&&window.__openAskAI()},
-  {label:'Delegate to agent', icon:'sparkle', hint:'AI', run:()=>window.__openKickoff&&window.__openKickoff()},
+  {label:'Delegate to agent', icon:'sparkle', hint:'AI', lab:'agent_delegate', run:()=>window.__openKickoff&&window.__openKickoff()},
 ];
 function CommandPalette(){
   const enabled = useLab('command_palette');
@@ -206,7 +223,8 @@ function CommandPalette(){
 
   if(!open) return null;
   const ql=q.trim().toLowerCase();
-  const list = ql? CMDK_ITEMS.filter(i=>i.label.toLowerCase().includes(ql)) : CMDK_ITEMS;
+  const avail = CMDK_ITEMS.filter(i=>(!i.lab || labActive(i.lab)) && (!i.ws || wsEnabled(i.ws)));
+  const list = ql? avail.filter(i=>i.label.toLowerCase().includes(ql)) : avail;
   const run=(it)=>{ setOpen(false); it && it.run && it.run(); };
 
   return (
@@ -215,8 +233,8 @@ function CommandPalette(){
       <div style={{position:'fixed',inset:0,background:'rgba(36,39,45,.34)',backdropFilter:'blur(2px)',animation:'fade .16s'}}></div>
       <div className="pop card" style={{position:'relative',width:'min(600px,94vw)',borderRadius:14,overflow:'hidden',boxShadow:'var(--shadow-lg)'}}
         onMouseDown={e=>e.stopPropagation()}>
-        <div style={{display:'flex',alignItems:'center',gap:11,padding:'14px 16px',borderBottom:'1px solid var(--line)'}}>
-          <Icon name="search" size={18} style={{color:'var(--ink-3)',flex:'none'}}/>
+        <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3-5) var(--space-4)',borderBottom:'1px solid var(--border)'}}>
+          <Icon name="search" size={18} style={{color:'var(--muted-foreground)',flex:'none'}}/>
           <input ref={inputRef} value={q}
             onChange={e=>{setQ(e.target.value);setSel(0);}}
             onKeyDown={e=>{
@@ -225,25 +243,25 @@ function CommandPalette(){
               else if(e.key==='Enter'){e.preventDefault();run(list[sel]);}
             }}
             placeholder="Jump to a page or run an action…"
-            style={{flex:1,border:0,outline:0,fontSize:15,fontFamily:'inherit',background:'transparent',color:'var(--ink)'}}/>
+            style={{flex:1,border:0,outline:0,fontSize:'var(--text-md)',fontFamily:'inherit',background:'transparent',color:'var(--foreground)'}}/>
           <ExpTag id="command_palette"/>
         </div>
-        <div style={{maxHeight:340,overflowY:'auto',padding:6}}>
-          {list.length===0 && <div className="muted" style={{padding:'22px',textAlign:'center',fontSize:13}}>No matches</div>}
+        <div style={{maxHeight:340,overflowY:'auto',padding:'var(--space-1-5)'}}>
+          {list.length===0 && <div className="muted" style={{padding:'var(--space-6)',textAlign:'center',fontSize:'var(--text-sm)'}}>No matches</div>}
           {list.map((it,i)=>(
             <button key={it.label} className={'cmdk-item'+(i===sel?' on':'')} onMouseEnter={()=>setSel(i)} onClick={()=>run(it)}
-              style={{display:'flex',alignItems:'center',gap:12,width:'100%',padding:'10px 11px',border:0,background:i===sel?LAB_TINT:'transparent',borderRadius:9,textAlign:'left',cursor:'pointer'}}>
-              <span style={{width:30,height:30,borderRadius:8,background:'var(--hover)',color:'var(--ink-2)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={it.icon} size={16}/></span>
-              <span style={{flex:1,fontSize:13.5,fontWeight:550,color:'var(--ink)'}}>{it.label}</span>
-              <span className="muted" style={{fontSize:11}}>{it.hint}</span>
+              style={{display:'flex',alignItems:'center',gap:'var(--space-3)',width:'100%',padding:'var(--space-2-5) var(--space-3)',border:0,background:i===sel?LAB_TINT:'transparent',borderRadius:9,textAlign:'left',cursor:'pointer'}}>
+              <span style={{width:30,height:30,borderRadius:8,background:'var(--secondary)',color:'var(--secondary-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={it.icon} size={16}/></span>
+              <span style={{flex:1,fontSize:'var(--text-base)',fontWeight:'var(--weight-medium)',color:'var(--foreground)'}}>{it.label}</span>
+              <span className="muted" style={{fontSize:'var(--text-xs)'}}>{it.hint}</span>
             </button>
           ))}
         </div>
-        <div style={{display:'flex',alignItems:'center',gap:8,padding:'9px 14px',borderTop:'1px solid var(--line)',background:LAB_TINT}}>
+        <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:'var(--space-2-5) var(--space-3-5)',borderTop:'1px solid var(--border)',background:LAB_TINT}}>
           <Icon name="beaker" size={14} style={{color:LAB_PURPLE}}/>
-          <span style={{fontSize:11.5,color:LAB_PURPLE_D,fontWeight:550}}>Experimental Labs feature · may change or break</span>
+          <span style={{fontSize:'var(--text-xs)',color:LAB_PURPLE_D,fontWeight:'var(--weight-medium)'}}>Experimental Labs feature · may change or break</span>
           <div style={{flex:1}}></div>
-          <span className="linkish" style={{fontSize:11.5}} onClick={()=>run({run:openLabs})}>Manage</span>
+          <span className="linkish" style={{fontSize:'var(--text-xs)'}} onClick={()=>run({run:openLabs})}>Manage</span>
         </div>
       </div>
     </div>
@@ -258,7 +276,7 @@ function CommandPaletteEntry(){
   return (
     <button className="navlink" title="Command palette (experimental)"
       onClick={()=>window.dispatchEvent(new CustomEvent('cmdk:open'))}
-      style={{height:34,gap:8,padding:'0 10px',border:`1px solid ${LAB_BORDER}`,background:LAB_TINT}}>
+      style={{height:34,gap:'var(--space-2)',padding:'0 var(--space-2-5)',border:`1px solid ${LAB_BORDER}`,background:LAB_TINT}}>
       <Icon name="beaker" size={15} style={{color:LAB_PURPLE}}/>
       <span className="kbd" style={{borderColor:LAB_BORDER,color:LAB_PURPLE_D}}>{mac?'\u2318':'Ctrl'} K</span>
     </button>
@@ -275,7 +293,7 @@ function ExpTagIf({id, label}){ return useLab(id) ? <ExpTag id={id} label={label
 function ExpMarkerIf({id, place}){ return useLab(id) ? <ExpMarker id={id} place={place}/> : null; }
 
 Object.assign(window, {
-  useLab, labActive, ExpTag, ExpMarker, ExpTagIf, ExpMarkerIf, ExpBanner, ExpExplainer, ExpSemanticSearch,
+  useLab, labActive, wsEnabled, isWorkspaceId, useLabsTick, ExpTag, ExpMarker, ExpTagIf, ExpMarkerIf, ExpBanner, ExpExplainer, ExpSemanticSearch,
   InAppExperiments, CommandPalette, CommandPaletteEntry, ExperimentalGlobal,
   LAB_PURPLE, LAB_TINT, LAB_BORDER,
 });
