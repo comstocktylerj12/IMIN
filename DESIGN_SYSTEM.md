@@ -1,6 +1,32 @@
-# Design System v2.1
-**Stack:** React · shadcn/ui · Tailwind CSS · OKLCH design tokens
-**Status:** v2.1 | June 2026 | Light + Dark mode | shadcn/ui token convention
+# Design System v2.2
+**Prototype stack (what runs):** React 18 (UMD) · plain CSS (`tokens.css` → `styles.css`) · shared components in `shared.jsx` · Inter
+**Future build (planned):** React · shadcn/ui · Tailwind CSS · OKLCH tokens · light + dark (sections marked *Future build*)
+**Status:** v2.2 | Dec 2026
+
+> **How to read this document.** Blocks headed **IMIN prototype standard** are approved and win over any older text near them. Sections marked **Future build** describe the planned production stack and are not used by the prototype.
+> - **Live reference:** `style-guide.html` (avatar menu → Design system). It renders the app's own styles and components, so it can't drift.
+> - **Decisions and remediation log:** `ds-audit/DECISIONS.md`.
+> - **Retired:** `components.css` (the `ds-` classes) and the previous static guide. See `ds-audit/ARCHIVE.md`.
+>
+> **Changelog, v2.2 (Dec 2026):**
+> - Inter-only typography and the type scale
+> - Spacing tokens with half-steps
+> - Colour tokens (hue aliases removed)
+> - One shared Dialog
+> - One meaning per icon, with workspace icons
+> - Global tooltip and toast tones
+> - Responsive navigation
+> - Query builder
+> - Categorical palette tokens (`--cat-*`)
+> - Drawer variant of Dialog (`side="right"`)
+> - Two-stage responsive header (1280 / 1024)
+> - Popovers kept on screen
+> - One shared Menu (§4.21)
+> - Shared StatusPill, StatCard and DropZone (§4.22), and `.field-label`
+> - Loading states: 300ms skeleton rule and shared skeletons (§4.12)
+> - Prototype spec blocks for buttons, badges, forms, cards and tables (§4.1–4.5)
+> - Sass generated from tokens.css
+> - Live style guide
 
 ---
 
@@ -11,6 +37,8 @@
 A single source of truth for all UI decisions. Every token, component, and pattern in this document is the final answer — not a suggestion. Claude and engineers reference this before generating or writing any interface code.
 
 ### Framework
+
+> **Future build: not in the prototype (D-011).** This section describes the planned production stack (shadcn/ui, Tailwind, OKLCH, dark mode). The IMIN prototype doesn't use it. For what runs today, follow the *IMIN prototype standard* blocks and `style-guide.html`.
 
 | Layer | Technology | Notes |
 |-------|-----------|-------|
@@ -64,6 +92,35 @@ Seven principles that govern decisions the system doesn't explicitly answer. Whe
 
 ### 2.1 Colors
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> - **Source of truth:** `tokens.css` owns every token (D-007). `_design-system.scss` variables are generated from it by `ds-audit/sync_scss.py`; never edit them by hand.
+> - **Colours in code:** always use `var(--token)`. The one exception is white, which may be written `#fff`.
+> - **Categorical palette (D-025).** For things told apart by colour rather than meaning: agents, request and task types, signal types, chart series. Eight hues, each a mark colour plus a `-subtle` tint:
+>
+>   | Token | Mark | `-subtle` |
+>   |---|---|---|
+>   | `--cat-red` | #E1574F | #FDEBEA |
+>   | `--cat-orange` | #C2410C | #FFF1EB |
+>   | `--cat-amber` | #E8920C | #FCF0DC |
+>   | `--cat-green` | #1F8A5B | #E4F3EC |
+>   | `--cat-teal` | #0E7C9E | #E0F1F5 |
+>   | `--cat-blue` | #1D6BD0 | #E3EFFD |
+>   | `--cat-violet` | #7A4FB5 | #F1EEFB |
+>   | `--cat-pink` | #B4537A | #FDE2E7 |
+>
+>   Marks are for dots, icons, bars and chip borders. For text, red, amber and green are too light, so use `--cat-red-fg` #BE3A32, `--cat-amber-fg` #92600A or `--cat-green-fg` #18764E (each at least 4.5:1 on white and on its tint). The others pass as text. Status meaning (success, warning, danger) still uses the status tokens, not the palette.
+> - **Slate literals** map to `--neutral-*` (for example #334155 is `--neutral-700`).
+> - **Hue-named aliases removed** (`--violet`, `--cyan`, `--blue`, `--pink`, `--teal`, `--lime`, `--coral`, `--indigo`, `--orange` and their `-t` tints). Use the semantic tokens: `--accent`, `--accent-subtle`, `--primary`, `--primary-tint`, `--secondary`, `--secondary-foreground`, `--success`, `--success-subtle`, `--info`, `--info-subtle`, `--destructive`, `--destructive-subtle`, `--warning-subtle`, `--brand-gold`.
+> - **Added:**
+>   - `--brand-gold` #B5851C
+>   - `--success-foreground` #15803D
+>   - `--destructive-hover` #B91C1C
+>   - `--purple` #7364C2 and `--purple-subtle` #EEEBFA (Triage and Labs)
+>   - `--seg-track` #EEF1F6 (segmented control track)
+>   - `--warning-tint` #F8EFD9
+> - **Translucent colours:** use `withAlpha(colour, 'hh')` (in `shared.jsx`), never `colour + '1a'`. With a token it returns `color-mix(in srgb, var(--x) N%, transparent)`.
+> - **SVG data URLs** can't read CSS variables. Pass colours through `resolveColor()` first.
+
 #### Base tokens
 
 #### SCSS Variables
@@ -92,7 +149,9 @@ $text-primary:   #24272D;
 $text-secondary: #475569;
 $text-tertiary:  #64748B;  // corrected v2.1 — was #94A3B8 (2.48:1, WCAG fail)
 $text-inverse:   #FFFFFF;
-$text-accent:    #0073E6;
+$text-accent:    #0073E6;  // ACTIVE / selected state only — never for links
+$text-link:      #3D55B8;  // links & clickable text — 6.6:1 on white, 6.3:1 on #F8FAFC
+$text-link-hover:#2E4294;
 $text-danger:    #DC2626;
 $text-success:   #16A34A;
 $text-warning:   #92600A;
@@ -296,13 +355,26 @@ A three-tier token architecture. Changing a base token propagates everywhere. Ch
 | `--action-primary-bg` | `--color-primary` | Primary buttons |
 | `--action-primary-text` | `#ffffff` | Primary button labels |
 | `--action-danger-bg` | `--color-danger` | Danger buttons |
-| `--interactive-default` | `--color-accent` | Link text, icon buttons |
+| `--interactive-default` | `--link` (#3D55B8) | Link text, clickable text, breadcrumb links |
+| `--interactive-hover` | `--link-hover` (#2E4294) | Link hover |
 | `--interactive-focus` | `--color-accent` | Focus rings (all components) |
 | `--interactive-selected-bg` | `--color-accent-subtle` | Selected rows, active pills |
 | `--interactive-selected-text` | `--color-accent` | Selected item labels |
 | `--nav-active-indicator` | `--color-accent` | Nav item left border / underline |
-| `--nav-active-bg` | `--color-accent-subtle` | Nav item active background |
+| `--nav-active-bg` | `#FFFFFF` + 1px `--border` | Nav item active: white fill, thin light-gray border |
 | `--nav-active-text` | `--color-accent` | Nav item active text |
+
+#### Accent vs. link — one blue means one thing
+
+Bright blue (`--accent`, #0073E6) is reserved for **active and selected state**: the current nav item, the selected tab or segment, the current page in a breadcrumb, selected rows, focus rings. It is **never** used for links or other clickable text, so users can always tell "where I am" from "where I can go".
+
+Clickable text — inline links, "View all", "Mark all read", breadcrumb links, text buttons like *Query Builder* and *Search History* — uses `--link` (#3D55B8), an indigo-leaning blue that reads as clearly different from the accent. Hover darkens to `--link-hover` (#2E4294) and adds an underline.
+
+| Use | Token | Hex | Contrast on white |
+|-----|-------|-----|-------------------|
+| Active / selected | `--accent` | #0073E6 | 4.6:1 (4.4:1 on #F8FAFC — use 13px+ semibold) |
+| Link / clickable text | `--link` | #3D55B8 | 6.6:1 |
+| Link hover | `--link-hover` | #2E4294 | 9.0:1 |
 | `--form-focus-ring` | `--color-accent` | Input/select focus outline |
 | `--form-error` | `--color-danger` | Error state color |
 | `--form-success` | `--color-success` | Success state color |
@@ -317,6 +389,28 @@ A three-tier token architecture. Changing a base token propagates everywhere. Ch
 ---
 
 ### 2.2 Typography
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+>
+> **Fonts.** **Inter everywhere** (`--font-sans`, with `cv11` + `ss03` for a warmer single-storey *a*). Hierarchy comes from size and weight, not a second typeface. Titles use **weight 600** with tracking `-0.02em` (`.t-display`). That covers page titles (`PageHeader` h1), section and card titles (`SectionHead`, `.card-title`), dialog titles and the dashboard welcome line. Body copy is 400; labels, buttons and table headers are 500. `--font-display` equals `--font-sans`; it exists only so the Tweaks panel can preview other title fonts (Bricolage Grotesque, Plus Jakarta Sans, Source Serif 4). Mono stays JetBrains Mono.
+>
+> **Type scale** (tokens in `tokens.css`; no half-pixel sizes, nothing below 12px):
+>
+> | Token | Size / leading | Role | Font · weight |
+> |---|---|---|---|
+> | `--text-xs` | 12 / 16 | Captions, meta, timestamps, labels, table headers | Inter 500–600 |
+> | `--text-sm` | 13 / 18 | Secondary text, table cells, subtitles | Inter 400–500 |
+> | `--text-base` | 14 / 20 | Body and UI default | Inter 400 |
+> | `--text-md` | 16 / 24 | Card and section titles | Inter 600 |
+> | `--text-lg` | 20 / 28 | Page titles, dialog titles | Inter 600 |
+> | `--text-xl` | 24 / 32 | Large page headings | Inter 600 |
+> | `--text-2xl` | 32 / 40 | Dashboard welcome, hero | Inter 700 (`--weight-bold`) |
+>
+> **Weights:** `--weight-regular` 400 (text), `--weight-medium` 500 (labels, buttons, table headers), `--weight-semibold` 600 (titles, emphasis), `--weight-bold` 700 (only the hero / dashboard welcome line).
+> **Labels and table headers** are sentence case at `--text-xs`, no uppercase, no extra letter-spacing.
+> **Numbers** in tables and stat cards use tabular figures (`.tnum`; `.tbl td` has it by default).
+> **Classes:** `.t-display` (title weight 600 + tracking), `.t-page` (20/28), `.t-hero` (32/40), `.card-title` (display 16/24), `.eyebrow` (12/16 label).
+> Screens still contain hand-set sizes from before this scale; the design system audit reports them and remediation moves them onto the scale.
 
 **Font:** Inter (Google Fonts) · Weights 100–900
 **Mono:** JetBrains Mono
@@ -368,6 +462,27 @@ Six roles covering every text context in the product. Engineers reference what t
 
 ### 2.3 Spacing
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> All padding, margins and gaps use `--space-*` tokens, in shared components and screens alike (D-010).
+>
+> | Token | px | Typical use |
+> |---|---|---|
+> | `--space-0-5` | 2 | Hairline gaps inside dense controls |
+> | `--space-1` | 4 | Icon-to-text in badges, tight stacks |
+> | `--space-1-5` | 6 | Button icon gap, chip padding |
+> | `--space-2` | 8 | Default gap between related items |
+> | `--space-2-5` | 10 | List-row padding, compact cards |
+> | `--space-3` | 12 | Form field gaps, card header spacing |
+> | `--space-3-5` | 14 | Dense card padding |
+> | `--space-4` | 16 | Section gaps inside cards |
+> | `--space-5` | 20 | Card padding, dialog padding |
+> | `--space-6` | 24 | Gaps between cards |
+> | `--space-8` | 32 | Page gutters, section spacing |
+> | `--space-10`, `-12`, `-16`, `-24` | 40, 48, 64, 96 | Page-level spacing |
+>
+> The half-steps (0-5, 1-5, 2-5, 3-5, 5) were added for dense UI (D-022). Other values snap to the nearest step, ties rounding up.
+> **Exceptions that stay literal:** `0`, `1px` hairlines, negative margins (border-overlap tricks) and non-px units (`%`, `vh`, `auto`, `calc()`).
+
 **System:** 8-point grid. All values are multiples of 4px.
 
 ```scss
@@ -398,9 +513,9 @@ Utility classes auto-generated: `.p-{n}`, `.px-{n}`, `.py-{n}`, `.pt-{n}`, `.pr-
 
 | SCSS Variable | Value | Class | Use |
 |---------------|-------|-------|-----|
-| `$shadow-sm`  | `0 1px 2px rgba(15,23,42,.06)` | `.shadow-sm` | Cards, inputs default |
-| `$shadow-md`  | `0 4px 12px rgba(15,23,42,.10)` | `.shadow-md` | Hover, dropdowns |
-| `$shadow-lg`  | `0 12px 24px rgba(15,23,42,.14)` | `.shadow-lg` | Modals, drawers |
+| `$shadow-sm`  | `0 1px 2px rgba(15,23,42,.04)` | `.shadow-sm` | Cards, inputs default |
+| `$shadow-md`  | `0 4px 12px rgba(15,23,42,.07)` | `.shadow-md` | Hover, dropdowns |
+| `$shadow-lg`  | `0 10px 24px rgba(15,23,42,.10)` | `.shadow-lg` | Modals, drawers |
 
 ---
 
@@ -486,6 +601,8 @@ $ease-out: cubic-bezier(0.0, 0.0, 0.2, 1);
 ---
 
 ## 3. Utility Class System
+
+> **Future build: not in the prototype (D-011).** This section describes the planned production stack (shadcn/ui, Tailwind, OKLCH, dark mode). The IMIN prototype doesn't use it. For what runs today, follow the *IMIN prototype standard* blocks and `style-guide.html`.
 
 > Generated from token maps in `_design-system.scss`. Use these to compose layouts.
 
@@ -617,6 +734,33 @@ Every interactive component must implement the states relevant to it. This table
 
 ### 4.1 Buttons
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> The BEM classes below (`.btn--primary`) are the future build. The prototype uses `.btn` plus one variant and an optional size and shape (DS-027).
+>
+> | Class | Look | Use |
+> |---|---|---|
+> | `.btn-primary` | Navy `--primary`, white text. Hover `--primary-700`, active `--primary-900` | The main action. At most one per card, dialog footer or page header |
+> | `.btn-secondary` | White, `--border`, `--shadow-sm` | Other actions next to a primary |
+> | `.btn-ghost` | No fill, `--secondary-foreground` text. Hover `--secondary` | Toolbars, icon buttons, low-emphasis actions |
+> | `.btn-danger` | `--destructive`, hover `--destructive-hover` | Destructive confirmation only, inside a dialog |
+> | `.btn-accent` | `--accent` | **Not used.** Accent blue is for active and selected states (D-001) |
+>
+> | Modifier | Size |
+> |---|---|
+> | (none) | 32px tall, 14px text, 12px side padding |
+> | `.btn-sm` | 26px tall, 13px text, 10px side padding. In cards, rows and toolbars |
+> | `.btn-icon` | Square (32 or 26 with `.btn-sm`). It **must** have `aria-label`. `title` gives the tooltip |
+>
+> - **Content:** an optional 15–16px leading icon (14 in `.btn-sm`), then a verb-first, sentence-case label.
+> - **States:**
+>   - Focus shows a 2px `--accent` ring offset by 2px.
+>   - `:disabled` drops to 45% opacity with a not-allowed cursor. Don't fake it with inline opacity.
+> - **Text links:**
+>   - `.linkish` styles a link in `--link` with an underline on hover.
+>   - `.inline-link` is a bold in-sentence link (e.g. "**2 folders** to review").
+> - **Split button:** a primary button joined to a `.btn-primary.btn-icon` chevron that opens a `Menu`. Not in use at the moment.
+
+
 **Class pattern:** `.btn .btn--[variant] .btn--[size]`
 
 #### Variants
@@ -627,14 +771,18 @@ Every interactive component must implement the states relevant to it. This table
 | `.btn--outline`   | transparent | `$color-primary` | Tertiary |
 | `.btn--ghost`     | transparent | `$text-secondary` | Toolbar, low-priority |
 | `.btn--danger`    | `$color-danger` | white | Destructive actions only |
-| `.btn--link`      | transparent | `$color-accent` | Inline navigation |
+| `.btn--link`      | transparent | `$text-link` (#3D55B8) | Inline navigation — never the accent blue |
 
 #### Sizes
-| Class | Height | Radius | Font |
-|-------|--------|--------|------|
-| `.btn--sm` | 28px | 4px | 12px |
-| `.btn`     | 36px | 6px | 14px |
-| `.btn--lg` | 42px | 6px | 14px |
+| Class | Height | Padding (left/right) | Radius | Font |
+|-------|--------|----------------------|--------|------|
+| `.btn--sm` | 26px | 10px | 6px | 12px |
+| `.btn`     | 32px | 12px | 6px | 14px |
+| `.btn--lg` | 42px | 18px | 6px | 14px |
+
+Icon-only buttons are square: 32×32 (default) and 26×26 (small). Tokens: `--btn-md-h`, `--btn-md-px`, `--btn-md-r`, `--btn-sm-h`, `--btn-sm-px`, `--btn-sm-r`.
+
+**Dropdowns (`select`)** use a single custom chevron, 14px, 10px from the right edge, with **32px right padding** so the value never runs into it.
 
 #### HTML Pattern
 ```jsx
@@ -669,6 +817,22 @@ Every interactive component must implement the states relevant to it. This table
 ---
 
 ### 4.2 Badges
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> The prototype has three small labels. Pick by meaning:
+>
+> | Class | Shape | Use |
+> |---|---|---|
+> | `.badge` | 22px tall, 4px radius, `--text-2xs` 11px (the only place 11px is allowed, D-020), weight 500 | Counts, IDs, short tags ("Beta", "Returned", "PKG-0412") |
+> | `.st` | 23px pill, 12px, with a leading 6px `.dot` | **Status** of a thing (Valuable, Blocked, In session) |
+> | `.chip` | 28px pill with a border; `.chip.on` = navy fill | **Filters** you can toggle |
+>
+> - **Colour:** a tint background with matching text.
+>   - Status meanings use the status tokens: `--success-subtle` with `--success-foreground`, `--warning-subtle` with `--warning-foreground`, `--destructive-subtle` with `--destructive`, and `--info-subtle`.
+>   - Types and categories use the categorical palette: `--cat-*-subtle` with `--cat-*`, or `--cat-*-fg` for red, amber and green (D-025).
+> - **Neutral:** `--secondary` background with `--secondary-foreground` text.
+> - **Unread:** an unread marker is a dot, not a number, unless the count matters (D-006).
+
 
 **Class pattern:** `.badge .badge--[variant] (.badge--pill)`
 
@@ -725,6 +889,28 @@ Every interactive component must implement the states relevant to it. This table
 ---
 
 ### 4.3 Forms
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> The prototype uses one input class, `.tb-in`, with no wrapper classes.
+>
+> - **Inputs:** `.tb-in` on `<input>`, `<textarea>` or `<select>`.
+>   - It is 38px tall (textarea at least 78px), with a `--border-strong` border, 8px radius and 14px text.
+>   - Focus shows an `--accent` border plus a 3px `--accent-subtle` ring.
+>   - Placeholder text is `--ink-4`. A select gets a chevron.
+> - **Compact inline inputs** (filters, popovers) may use 32px with the same border and radius rules.
+> - **Labels:**
+>   - Every field has a visible `<label htmlFor className="field-label">`: 12px, weight 600, `--secondary-foreground`, 8px above the field (D-030).
+>   - Optional fields say "(optional)" in muted weight-400 text. Don't mark required fields with an asterisk.
+>   - Search boxes may use a visually hidden label (`.sr-only`).
+> - **Help and errors:**
+>   - Help text sits below the field: 12px, `--muted-foreground`.
+>   - An error replaces the help text in `--destructive`, sets `aria-invalid`, and is linked with `aria-describedby`.
+> - **Choices:**
+>   - Two to five view or filter options use `SegControl` (D-002).
+>   - Native radio buttons and checkboxes are for forms (Feedback category, Preferences).
+>   - On/off settings use the switch in §4.19.
+> - **Pickers:** longer lists use a native `<select>` or a `Menu` with radio items.
+
 
 #### Field Pattern
 ```jsx
@@ -843,6 +1029,21 @@ These rules are mandatory. Two engineers implementing the same form must produce
 
 ### 4.4 Cards
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> - **Shell:** `.card` gives a white `--card` background, `--border`, a 12px radius and `--shadow-sm`. `.card-pad` adds 20px padding.
+> - **Clickable cards:** add `.card-hover` (lifts 2px, `--shadow-md`). The whole card is one `<button>` or link with an accessible name.
+> - **Header:** every dashboard and page card starts with `SectionHead`:
+>   - an `h2.card-title` (16px, weight 600, display tracking)
+>   - an optional 13px subtitle explaining the card
+>   - an optional right-side action (`.btn-sm` or a `SegControl`).
+> - **List rows inside cards:**
+>   - 8px vertical padding with a 10px gap and a 28px icon tile (`--secondary` background, 8px radius).
+>   - A 13px weight-500 title over a 12px `--muted-foreground` detail line. The action button goes on the right.
+>   - Rows are divided by `1px --border`.
+> - **CTA cards** (dashboard): an icon tile plus a title and two-line description, then one `.btn-secondary.btn-sm` action. The background pattern comes from `resolveColor()` (SVG data URL).
+> - **Don't:** nest cards inside cards, or use shadows larger than `--shadow-sm` at rest.
+
+
 ```jsx
 {/* Standard card */}
 <div className="card">
@@ -881,6 +1082,20 @@ gap: 16px;
 ---
 
 ### 4.5 Data Table 
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> The BEM `.data-table*` classes below are the future build. The prototype uses `.tbl` on a native `<table>`.
+>
+> - **Header cells:** 12px, weight 500, `--muted-foreground`, sentence case (no uppercase, D-021), with 14px side padding.
+> - **Body cells:**
+>   - 13px `--secondary-foreground`, with 12px × 14px padding and a 1px `--border` top rule.
+>   - Numbers use tabular figures and are right-aligned.
+>   - The first column carries the item name in `--foreground`, weight 500.
+> - **Rows:** hover shows `--background`. A clickable row must also have a focusable control (a link or button on the name), so it works from the keyboard.
+> - **Status and actions:** a status column uses `.st`. Row actions go in the last column as a `.btn-ghost.btn-icon.btn-sm` that opens a `Menu`.
+> - **Empty and loading:** use a single full-width row with the empty state (§4.11) or skeleton rows (§4.12).
+> - Wrap wide tables in a scroll container. Don't shrink text below 12px.
+
 
 The primary data display component. Used for all list/tabular data.
 
@@ -1236,14 +1451,23 @@ Appears above data tables. Combines search, filters, and actions.
 
 ### 4.8 Page Header
 
-Every internal page in IMIN opens with a page header. It sits directly below the top nav, inside `.page-container`. It contains: an optional breadcrumb, the page title (H1), an optional description, and right-aligned actions.
+Every internal page in IMIN (everything except the dashboard) opens with a page header. It sits directly below the top nav, inside `.page-container`. It contains: a breadcrumb, the page title (H1), and right-aligned actions.
+
+**Spec (v2.2)**
+- Height **62px**, white background, 1px `--border` bottom divider; full-bleed background, content constrained to the page width.
+- **Breadcrumb on top, title (H1) below.** Title: 17px / 700, single line, truncates. The title names the **area** you're in and stays put as you go deeper: the workspace name (e.g. *Clearance*), *Content Explorer*, or the page itself for single pages (*Tasks*, *Metrics*, *Labs*).
+- **Breadcrumb** — 11.5px / 400 (light) — shows **where you are inside that area**, starting at its first page: workspaces start at *Queue*, Content Explorer at *Search* (e.g. *Search › Results for “finance”*, *Search › Delacroix*). Never repeat the title as the first crumb.
+- Earlier crumbs are links in `--link`; the **last crumb is the current subpage, in `--accent` at 500 weight, with `aria-current="page"`** — shown even on an area's first page.
+- **Single pages with no subpages have no breadcrumb**, just the title.
+- Actions: right-aligned, `.btn-sm` or `.btn` size, vertically centred.
+- Don't repeat the page name as a large title in the page body below the header.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  Logo  │  Dashboard    Tasks    Workspaces ▾    Explore     │  ← top nav
 ├─────────────────────────────────────────────────────────────┤
-│  Workspaces › Clearance                                     │  ← breadcrumb
-│  Clearance                          [Screen with VESTA]  [+ New statement] │  ← title + actions
+│  Queue › MSJ press release                                  │  ← breadcrumb (where you are inside it)
+│  Clearance                                  [+ New statement] │  ← title (the area) + actions
 │                                                             │  ← page content starts here
 ```
 
@@ -1324,6 +1548,29 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 
 ### 4.10 Modals
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> Every modal uses the shared **`Dialog`** shell (`shared.jsx`). Never hand-build a fixed overlay.
+>
+> | Prop | Values |
+> |---|---|
+> | `size` | `sm` 440 (confirmations) · `md` 600 (forms, default) · `lg` 880 (wide content) · `full` (near-full-screen tools such as Transversion and the style guide) |
+> | `label` / `labelledBy` | Accessible name, required: a string, or the id of the visible title |
+> | `role` | `dialog` (default) or `alertdialog` for destructive confirmations |
+> | `align` | `top` (default, 8vh from the top) or `center` (short confirmations) |
+> | `dirty` | Optional. By default, clicking outside closes the dialog only while nothing has been typed in it. Once something is typed, an outside click gives a small shake and the dialog stays open. `dirty={true}` always blocks outside-click closing; `dirty={false}` always allows it |
+> | `panelStyle` | Max height or padding only. Sizes come from `size` |
+>
+> **Behaviour.**
+> - Rendered in a portal, over a `rgba(36,39,45,.40)` scrim, at `--z-modal`. Background scroll is locked.
+> - Focus moves to the first control, or the element marked `data-autofocus`. Tab is trapped inside, and focus returns to the opener on close.
+> - **Escape** closes only the top dialog, and only after any open menu inside it has closed.
+> - The header holds the title with an optional subtitle, plus a Close (×) button labelled "Close". The footer holds actions right-aligned: secondary, then primary.
+>
+> **Popovers stay on screen (D-028).** Dropdowns, menus, popovers and hover cards (`.pop`, `[role=menu]`, `[role=listbox]`, or `data-keep-in-view`) are kept 8px inside the viewport automatically. They shift sideways first, then cap their size and scroll. Give wide menus `width: min(Npx, calc(100vw - 16px))`.
+>
+> **Drawers (D-026).** Side panels use the same shell: `<Dialog side="right" size={540} label="…">`. `size` is the panel width (a number, or `sm`/`md`/`lg`), capped at 96vw. A drawer runs full height with square corners, slides in from its edge, and sits at `--z-drawer` over a lighter scrim (.28), so a dialog opened from it stacks on top. Focus, Tab trap, Escape and the outside-click rule are the same as a dialog. Used by Task details, Ask AI, Folder details, Collection details, Search preview, Tool details, the language request workspace and the LE drawers. The left-hand navigation menu keeps its own shell (it sits above dialogs at `--z-nav`).
+
+
 ```jsx
 <div className="modal-overlay" role="presentation" aria-hidden="false">
   <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -1377,6 +1624,34 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 ---
 
 ### 4.12 Loading / Skeleton
+
+> **IMIN prototype standard (approved Dec 2026, D-031) — this block wins over older text below.** The BEM `.skeleton__*` markup below is the future build. The prototype uses these from `shared.jsx`:
+>
+> - **When a skeleton shows:**
+>   - A content area that is loading keeps its space but shows nothing for the first **300ms** (`LOAD_SHOW_AFTER`). After that it shows a skeleton shaped like the content.
+>   - Fast loads never flash.
+>   - The prototype simulates load time with the Tweaks "Load time" setting: Off, 0.8s (the default) or 2.5s.
+> - **Pattern:**
+>   - `const phase = usePhase(key)`, where any change of `key` starts a new load. Then `<Loading phase={phase} label="Loading results" skeleton={…}>{content}</Loading>`.
+>   - `Loading` sets `aria-busy` and announces "Loading results…" to screen readers. The skeleton itself is `aria-hidden`.
+> - **Skeletons:**
+>   - `SkeletonRows` (list rows: 28px tile, two lines, optional button)
+>   - `SkeletonCards` (`list` or `grid`)
+>   - `SkeletonDoc` (a document page)
+>   - `SkeletonText` (paragraph lines)
+>   - `Skel` (one block)
+> - **Skeleton look:** blocks are `--secondary` with a soft sheen. With reduced motion there is no sheen.
+> - **Spinners:**
+>   - `<Spinner size label?>` is only for an *action* in progress: a button that's generating, a step in a sequence, "Donovan is thinking…". Never use a spinner for a whole content area.
+>   - Upload progress uses a progress bar with a percentage.
+> - **Where it's used:**
+>   - search results (any query or filter change), shaped like the current view
+>   - the file viewer (each new file)
+>   - the dashboard "My tasks" card (first load and role switch)
+>   - the AI Search answer
+>   - Donovan and Transversion chat replies
+>   - Transversion conversion steps
+>   - generating a translation version
 
 ```jsx
 {/* Skeleton lines */}
@@ -1443,9 +1718,11 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 
 ### 4.15 Segmented Control
 
-Mutually exclusive view or filter selector. A gray pill container with a floating white pill for the active item. Use when switching between 2–5 related views of the same content.
+Mutually exclusive view or filter selector. A grey box (`#EEF1F6`, 8px corners, 3px padding) with a white button for the active item (6px corners, `--shadow-sm`, accent text). Every view toggle in the app uses this look. Use when switching between 2–5 related views of the same content.
 
 **Not Tabs.** Tabs switch content panels with `role="tablist"`. Segmented controls switch view modes or filter scope with `role="radiogroup"`. Different semantic role, different context, different placement.
+
+**Exception: file viewer details panel.** The details panel (Metadata, Comments, History, plus workspace tabs like Term base) uses the segmented control look with tab semantics: `<SegControl tabs fill iconOnly="auto">`. It renders `role="tablist"`, stretches to the panel width, and shows icons only until each option has about 100px, then icon + label. Icon-only items carry `aria-label` and `title`; new activity (e.g. unread comments) shows as a 7px red dot (`opt.dot`, `--destructive`) with no number, and clears once that tab is opened. The panel width is `clamp(300px, 24vw, 420px)` (Triage: `clamp(340px, 27vw, 460px)`), so labels appear on larger screens.
 
 #### Variants
 
@@ -1506,42 +1783,26 @@ Mutually exclusive view or filter selector. A gray pill container with a floatin
 ```scss
 .seg-control {
   display: inline-flex;
-  background: var(--surface-subtle);
-  border-radius: $radius-pill;
+  background: #EEF1F6;
+  border-radius: 8px;
   padding: 3px;
   gap: 2px;
 
   &__item {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 6px 14px;
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--text-secondary);
-    background: transparent;
-    border: none;
-    border-radius: $radius-pill;
-    cursor: pointer;
-    white-space: nowrap;
-    @include transition(color, background, box-shadow);
-    @include focus-ring;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 28px; padding: 0 12px;
+    font-size: 13px; font-weight: 500;
+    color: var(--muted-foreground);
+    background: transparent; border: none; border-radius: 6px;
+    cursor: pointer; white-space: nowrap;
+    &:hover:not(&--active) { color: var(--foreground); }
 
-    &:hover:not(&--active) { color: var(--text-primary); }
-
-    &--active {
-      background: var(--surface-base);
-      color: var(--text-primary);
-      font-weight: 500;
-      box-shadow: 0 1px 3px rgba(15,23,42,.12), 0 0 0 1px rgba(15,23,42,.06);
-    }
-
-    // AI agent item — accent when active
-    &--agent { &.seg-control__item--active { color: $color-accent; } }
+    // active = the app's active state: white surface, accent text
+    &--active { background: #fff; color: var(--accent); font-weight: 600; box-shadow: var(--shadow-sm); }
   }
 
-  &--sm .seg-control__item { padding: 4px 10px; font-size: 12px; }
+  &--sm   .seg-control__item { height: 24px; padding: 0 10px; font-size: 12px; }
+  &--icon .seg-control__item { width: 32px; padding: 0; }   // icon-only: each item needs aria-label
 }
 ```
 
@@ -1575,6 +1836,8 @@ A sortable list where each row reads as an individual work item rather than a da
 | Semantics | `<table>` with flat rows | `<table>` with `border-spacing: 0 6px` |
 
 The `border-collapse: separate` + `border-spacing: 0 6px` creates row gaps. Border-radius on the first and last cell of each row creates the card shape. `box-shadow` on `<tr>` provides elevation.
+
+**Column header row: no background.** Queue column headers sit directly on the page or card surface, with no fill. Use 11px, weight 600, uppercase, letter-spacing `.05em`, `--muted-foreground`. Don't add a divider under the header when rows are separate cards. When rows share one card (a flat queue such as `WorkQueue`), a single 1px `--border` line under the header is enough. This is the default for every queue in the app: Language Exploitation, Triage, Clearance, Memos, Requests. Sticky table headers (4.5) are the exception: they keep a surface fill so rows don't show through while scrolling.
 
 #### HTML Pattern
 
@@ -1826,6 +2089,9 @@ Applied as modifier class on `.workspace-switcher__icon`. Each workspace has a d
 
 ### 4.18 Dropdown / Contextual Menu
 
+> **IMIN prototype standard:** use the shared `Menu` component, see §4.21 (D-029). The markup below is the future build.
+
+
 General-purpose action menu triggered by a button. Right-aligned by default. Use wherever a set of actions applies to a specific item — table rows, card menus, header actions.
 
 **Not the Workspace Switcher.** That is a specialized picker with a defined structure. The Dropdown is a general action list.
@@ -1941,9 +2207,103 @@ Binary on/off control. Use instead of a checkbox when the action takes effect **
 ---
 
 
+
+### 4.20 Query builder *(IMIN prototype, Dec 2026)*
+
+Opened from the Explore search panel ("Query builder") and from search results ("Query builder" button), which pre-fills it with the current search. It is a `Dialog` (`lg`) with three ways in, switched by a `SegControl`:
+- **Build:**
+  - A left rail lists fields grouped as Text, File facts, People & entities and Review. Each field shows a count once it's used.
+  - Below the fields sit the saved searches, which load into the builder.
+  - Conditions read as *field · operator · value*. The first row reads "Where", and following rows show AND or OR from their group's **Match All / Any** switch. There's one switch per group, so AND and OR are never mixed in one list.
+  - Groups can nest. Negative operators ("is none of", "does not contain") are shown in the destructive colour.
+- **Import:** paste a query that uses AND / OR / NOT, parentheses, "phrases" and field:value pairs. **Check query** previews the conditions before they're added. Unknown fields become keywords.
+- **Describe it (AI):** describe the search in words. AI drafts conditions, shown for review with **Add to builder** / **Discard**. AI never runs a search on its own.
+
+The footer shows the live field:value query (with Copy), an estimated match count, **Save as subscription** (name + Realtime / Daily / Weekly) and the primary **Search** button. Outside clicks don't close the dialog once conditions exist.
+
 ## 5. Layout Patterns
 
 Compositional patterns built from Section 4 components. Includes full-page layout shells, reusable structural patterns, and complex multi-component compositions.
+
+### 4.21 Menu *(IMIN prototype standard, D-029)*
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> Every dropdown of actions or choices uses the shared **`Menu`** (`shared.jsx`). Never hand-build one. Popovers with rich content (version pickers, notifications, the Workspaces mega-menu) and native `<select>` are separate patterns.
+>
+> ```jsx
+> <Menu label="Row options" width={220} align="end"
+>   trigger={({props, open}) => <button {...props} className="btn btn-ghost btn-icon btn-sm" aria-label="More options">…</button>}
+>   items={[ {icon:'eye', label:'View details', onSelect},
+>            {group:'Sort by'}, {type:'radio', label:'Newest', checked, onSelect},
+>            {type:'checkbox', label:'Bulk mode', checked, onSelect},
+>            'sep', {icon:'trash', label:'Delete', danger:true, onSelect} ]}/>
+> ```
+>
+> | Item field | Use |
+> |---|---|
+> | `icon`, `iconColor` | Optional 16px leading icon |
+> | `label` | Required. Sentence case, verb first for actions |
+> | `description` | Optional second line, used only where the choice needs explaining (Language tools, Viewing as) |
+> | `meta` | Optional right-side count or badge |
+> | `type` | `radio` (choose one, closes) or `checkbox` (toggle, stays open). A check shows on the right |
+> | `danger` | Red text and icon, red tint on hover. Always last, after a separator |
+> | `disabled`, `keepOpen` | Greyed and skipped by the keyboard; or run without closing (e.g. "Create flag") |
+> | `{group:'…'}` / `'sep'` | Section label (a labelled `role="group"`) / divider |
+>
+> Also: `header` (non-interactive block on top, e.g. the account identity) and `footer` (a small form, e.g. new flag).
+>
+> **Behaviour.**
+> - The menu is portaled to the body at `--z-popover` (above dialogs and drawers), 6px under its button, aligned to the button's `end` (default) or `start`.
+> - It flips above when there's no room below and stays on screen (D-028).
+> - The trigger gets `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`.
+> - Keyboard follows the ARIA menu pattern:
+>   - Enter, Space or ↓ opens on the first item (or the checked radio); ↑ opens on the last.
+>   - ↑ ↓ wrap around. Home and End jump to the ends. Typing a letter jumps to the next matching item.
+>   - Escape closes and returns focus to the button. Tab closes and moves on.
+> - Pointer: hovering moves focus. Clicking outside or scrolling the page closes the menu.
+> - Using today: account menu, LE row menu, Request actions, Language tools, Results options, Flags, Device actions, plus the ⋮ menus on Person profile, Topic, Subject dossier and the task drawer.
+
+### 4.23 Popover *(IMIN prototype standard, D-033)*
+
+> **IMIN prototype standard (approved Dec 2026).**
+> - **When to use it:** a few quick fields tied to one button (Share) inside a dialog or page. It avoids stacking a second modal on top of the first.
+> - **When not to use it:** a real form with its own submit, such as a language request. That stays a `Dialog`.
+> - **Usage:** `<Popover label width align trigger={({props})=><button {...props}>…</button>}>{close => …}</Popover>`.
+> - **Behaviour:**
+>   - It is portaled at `--z-popover`, opens under its button and flips above when there's no room.
+>   - It is `role="dialog"` without `aria-modal`.
+>   - Focus moves to `[data-autofocus]` or the first control, and Tab cycles inside the popover.
+>   - Escape closes it and returns focus to the button. An open popover takes Escape before the dialog behind it does.
+>   - Clicking outside closes it.
+> - **Layout:** a header (title and context), fields, then a footer on `--background` with a secondary action on the left (Copy link) and Cancel and the primary action on the right.
+
+### 4.22 StatusPill, StatCard, DropZone *(IMIN prototype standard, DS-016)*
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.** All three live in `shared.jsx`. Don't build local copies.
+>
+> **StatusPill** shows a state or label from a domain map.
+> - Usage: `<StatusPill k="valuable" map={RX_STATUS}/>`, or `m={{label, color, tint}}` directly. It reads `color`/`tint` (or `fg`/`bg`) from the map entry.
+> - Variants:
+>   - `variant="dot"` (default) is a `.st` pill with a dot, for the status of a thing.
+>   - `variant="label"` is a compact 20px `.badge`, for tags, types and short states.
+> - Options: `sm` makes it compact. `ring` (or `ring:true` in the map) adds a tinted outline.
+> - Domain wrappers stay as one-liners that pass their map: `RunStatusPill`, `RxStatus`, `TrPill`, `LabStatusPill`, `LePill`, `StatusChip`.
+>
+> **StatCard** shows one number and a label.
+> - Usage: `<StatCard value label icon color valueColor onClick size="md|sm"/>`.
+> - With an icon, a 38px tinted tile sits beside a 20px value and 12px label. Without one, it stacks with a 24px value.
+> - With `onClick` it renders as a real `<button>`, so it is keyboard-accessible, with a hover tint and focus ring.
+> - Used by Device, Briefings, Subject dossier, My profile and Person profile.
+>
+> **DropZone** takes files by drag, drop, paste or browse.
+> - Usage: `<DropZone onFiles accept multiple title between browse hint layout icon invalid onPaste label>{extra}</DropZone>`.
+> - Layouts:
+>   - `stack` (centred) is the default.
+>   - `row` is compact, with the icon on the left (Feedback screenshot).
+>   - `hero` is a large panel with a "Browse files" button (Transversion empty state).
+> - States: dragging over shows an `--accent` border on `--accent-subtle`, and `invalid` shows a `--destructive` border.
+> - In `stack` and `row`, the whole zone is one keyboard button (Enter or Space opens the picker). Children (thumbnails, errors) go in an area that doesn't open the picker.
+> - Used by New request, Feedback, Upload and Transversion.
 
 ### 5.1 App Shell *(Primary — use for every screen)*
 
@@ -2221,7 +2581,47 @@ A dynamic column-based task board. Column names, count, and order are **always**
 
 ---
 
+## 5a. Icons and feedback — IMIN prototype standard (Dec 2026)
+
+**Two icon styles (D-009).** Stroke icons (`ICON_PATHS`, 1.75px, round caps) are the default for everything. Filled Material Design icons (`MDI_PATHS`) are allowed only where a filled glyph reads better at small sizes: the kebab (`dots-vertical`) and the translate glyph. Any unknown name falls back to the MDI webfont class `mdi-<name>`. A name that exists in neither renders blank, so always add new icons to `icons.jsx`. New icon names use snake_case.
+
+**One meaning per icon.**
+
+| Meaning | Icon |
+|---|---|
+| More actions (kebab) | `dots-vertical`, never horizontal dots |
+| Term base | `termbase` |
+| Feedback: Issue | `issue` |
+| Flag for review | `flag` |
+| Information | `info` |
+| AI (search, drafting, agents) | `sparkle`: filled sparkles (one large and one small four-point star). Used only for AI. |
+| Resume / re-run | `sync` |
+| Delegate / route work | `route` |
+| Board view | `columns` |
+| All or grouped items | `layers` |
+| Past activity, timeline | `history` |
+| Dashboard / overview | `grid` |
+| Several files | `files` |
+| Idea / research | `bulb` |
+| Transversion | `transversion` |
+| Autonomous run | `autonomous` |
+| Split | `split` |
+| Copy / duplicates | `copy` |
+| Spreadsheet | `sheet` |
+| Page layout | `layout` |
+| Archive / zip | `archive` |
+| Send back / undo / reset | `undo` |
+| Linked / connected / chain | `link` |
+| Pending review | `clock` |
+| Workspaces (each used only for its workspace) | Clearance `ws_clearance` · Memos `ws_memos` · Briefing Books `ws_briefings` · Language Exploitation `ws_language` · Knowledge Share `ws_knowledge` · Data Upload `ws_upload` · Teams `ws_teams` · Requests `ws_requests` · Triage `ws_triage` · Content `ws_content` |
+
+**Icon-only buttons** must have an accessible name: `aria-label` plus `title` (the global tooltip shows the title). Dialog close buttons are labelled "Close".
+
+**Toasts.** One global toast: `window.__flash(message, tone)`. Tones are `success` (green check), `info` (accent `i`), `warning` and `error` (alert icon). If no tone is passed, it's inferred from the wording, and errors stay up for 4s. The toast sits in a persistent `role="status"` live region, so screen readers announce it. Errors are prefixed "Error:" for screen readers.
+
 ## 6. Navigation Patterns
+
+**IMIN top navigation — responsive (prototype, D-027).** The header collapses in two stages (D-027), least-used first. At 1280px and wider it shows the main pages inline (Explore, Tasks, Workspaces ▾, Metrics, Tools) plus Term base, Help and Feedback icons. Below 1280px the utility icons (Term base, Help, Feedback, Apps) fold into the hamburger menu, Ask Donovan becomes an icon-only button, and the hamburger appears. The main pages stay inline. Below 1024px the main pages fold away too. The hamburger button (`menu` icon, `aria-expanded`, `aria-controls="hdr-drawer"`) sits at the far left before the logo and opens a full-height slide-out panel from the left (`width: min(320px, 86vw)`, scrim behind). The panel lists Home, the main pages, Workspaces as an expandable group of enabled workspaces (+ a Labs link), then Term base, Help and tutorials, Submit feedback. Notifications and the avatar stay in the bar. The panel is `role="dialog" aria-modal="true"`, traps Tab, closes on Escape, scrim click, choosing an item, or widening past 1280px, and returns focus to the hamburger. The current page is marked with `aria-current="page"` and the accent left bar. Rows are at least 44px tall. The panel always lists every destination, so it reads the same at either stage.
 
 ### 6.1 Top Nav Item States
 
@@ -2323,6 +2723,8 @@ A dynamic column-based task board. Column names, count, and order are **always**
 ---
 
 ## 8. Theming
+
+> **Future build: not in the prototype (D-011).** This section describes the planned production stack (shadcn/ui, Tailwind, OKLCH, dark mode). The IMIN prototype doesn't use it. For what runs today, follow the *IMIN prototype standard* blocks and `style-guide.html`.
 
 ```scss
 // Toggle with JavaScript:
@@ -3283,6 +3685,8 @@ $grid-margin-sm:  16px;     // <768px
 
 ## 17. Tooltip
 
+**In the IMIN prototype:** tooltips are global. Give any element a `title` (or `data-tip`) and `shared.jsx` shows the IMIN tooltip instead of the browser's: `--foreground` (#24272D) background, white 12px/500 text, 6px radius, 8px arrow, max 260px. It shows after 300ms on hover and immediately on keyboard focus, hides on leave, blur, click, scroll or Escape, sits above the trigger and flips below when clipped. The `title` is moved to `data-tip`, and icon-only controls with no other label get it as their `aria-label`. Elements with `data-person` show the person card instead. Use `data-tip=""` to opt out.
+
 Non-interactive contextual label triggered on hover or keyboard focus. The most commonly misimplemented component. Read the Popover vs Tooltip distinction in Section 15 before building anything overlay-like.
 
 ### Anatomy
@@ -3328,8 +3732,8 @@ Non-interactive contextual label triggered on hover or keyboard focus. The most 
 .tooltip {
   position: absolute;
   z-index: $z-tooltip;   // 700 — always above everything
-  background: var(--neutral-900);
-  color: #F1F5F9;
+  background: var(--foreground);   /* #24272D — same black as body text */
+  color: #FFFFFF;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
@@ -3512,9 +3916,9 @@ $chart-axis-text: #64748B   $chart-tooltip-bg: #1E293B   $chart-grid-line: #F1F5
 sm:4px · md:6px · lg:9px · xl:12px · pill:9999px
 
 // Shadow
-sm: 0 1px 2px rgba(15,23,42,.06)
-md: 0 4px 12px rgba(15,23,42,.10)
-lg: 0 12px 24px rgba(15,23,42,.14)
+sm: 0 1px 2px rgba(15,23,42,.04)
+md: 0 4px 12px rgba(15,23,42,.07)
+lg: 0 10px 24px rgba(15,23,42,.10)
 
 // Motion
 fast:120ms · base:180ms · slow:240ms · ease-out:cubic-bezier(0,0,0.2,1)

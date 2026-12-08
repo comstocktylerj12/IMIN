@@ -1,11 +1,40 @@
 // icons.jsx — original stroke icon set
 const ICON_PATHS = {
+  // info + feedback
+  info: <><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.7v.1"/></>,
+  issue: <><path d="M4 5.5h16v10.5H10.5L6 19.5V16H4z"/><path d="M12 8.2v3.6"/><path d="M12 13.9v.1"/></>,
+  termbase: <><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 1.5h12V18"/><path d="M9.6 13.5l2.4-6 2.4 6M10.5 11.4h3"/></>,
+  // purpose-specific icons (batch 2: one meaning per icon)
+  transversion: <><path d="M13 3.5H5v17h6"/><path d="M13 3.5l4 4V11"/><path d="M13 3.5v4h4"/><path d="M8 9.5h3M8 13h3"/><path d="M14 16.5h7M18.5 14L21 16.5 18.5 19"/></>,
+  autonomous: <><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/><path d="M10.2 9v6l4.8-3z"/></>,
+  split: <><path d="M12 3v6.5"/><path d="M12 9.5L6.5 15v5.5M12 9.5l5.5 5.5v5.5"/><path d="M4.5 18.5l2 2 2-2M15.5 18.5l2 2 2-2"/></>,
+  tag: <><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.3"/></>,
+  ruler: <><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10 8v4M13.5 8v3M17 8v4"/></>,
+  copy: <><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></>,
+  sheet: <><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16M4 14.5h16M10 9v11.5"/></>,
+  layout: <><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M9.5 9v11"/></>,
+  // workspace identities — one per workspace, used for nothing else (D-012)
+  ws_clearance: <><path d="M4 5h16v11H10.5L6 19.5V16H4z"/><path d="M8.6 10.6l2.3 2.3 4.6-4.6"/></>,
+  ws_memos: <><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19"/><path d="M9 12h7M9 15.5h7M9 8.5h2.5"/></>,
+  ws_briefings: <><rect x="6" y="3.5" width="13.5" height="17" rx="2"/><path d="M6 8H4M6 12H4M6 16H4"/><path d="M10 8.5h6M10 12h6"/></>,
+  ws_language: <><path d="M3.5 4h10v7.5H9L6 14v-2.5H3.5z"/><path d="M13.5 9h7v7.5h-2V19l-3-2.5h-4V14"/><path d="M6.4 9.5l2.1-4.2 2.1 4.2M7.1 8.2h2.8"/></>,
+  ws_knowledge: <><path d="M12 6.5C10 5 7 4.6 4 5v13.5c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5z"/><path d="M12 6.5V20"/></>,
+  ws_upload: <><path d="M7.5 18.5a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 18.4 9.6 4 4 0 0 1 17.5 18.5"/><path d="M12 12.5V20M9.2 15.2L12 12.4l2.8 2.8"/></>,
+  ws_teams: <><circle cx="12" cy="8" r="3"/><circle cx="5.5" cy="10.2" r="2.1"/><circle cx="18.5" cy="10.2" r="2.1"/><path d="M6.6 19.5a5.4 5.4 0 0 1 10.8 0"/><path d="M2.5 18.2a3.4 3.4 0 0 1 4-3.3M21.5 18.2a3.4 3.4 0 0 0-4-3.3"/></>,
+  ws_requests: <><path d="M3.5 13.5L6 6h12l2.5 7.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z"/><path d="M3.5 13.5h5l1 2h5l1-2h5"/><path d="M12 6v5.5M9.6 9.2L12 11.6l2.4-2.4"/></>,
+  ws_triage: <><path d="M3.5 4.5h17L14 12.3v5.4l-4 2.3v-7.7z"/></>,
+  ws_content: <><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h5l2 2.5h7A1.5 1.5 0 0 1 20.5 9.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><path d="M3.5 11h17"/></>,
+  archive: <><rect x="3" y="4" width="18" height="4.5" rx="1.2"/><path d="M5 8.5v9.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5"/><path d="M10 12.5h4"/></>,
+  user_plus: <><circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5a6.5 6.5 0 0 1 11.6-4"/><path d="M18 14v6M15 17h6"/></>,
+  check_circle: <><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.5 2.5 5-5"/></>,
   grid: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></>,
   check_square: <><path d="M9 11.5l2 2 4.5-4.5"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></>,
   layers: <><path d="M12 3l8.5 4.5L12 12 3.5 7.5 12 3z"/><path d="M4 12l8 4.2L20 12"/><path d="M4 16.5l8 4.2 8-4.2"/></>,
   tools: <><path d="M14.5 6.5a3.5 3.5 0 0 0-4.6 4.6l-6 6 2.5 2.5 6-6a3.5 3.5 0 0 0 4.6-4.6l-2.2 2.2-2-2 2.2-2.2z"/></>,
   chart: <><path d="M4 20h16"/><rect x="5" y="11" width="3.2" height="6" rx="1"/><rect x="10.4" y="7" width="3.2" height="10" rx="1"/><rect x="15.8" y="13" width="3.2" height="4" rx="1"/></>,
   search: <><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></>,
+  menu: <><path d="M4 6.5h16M4 12h16M4 17.5h16"/></>,
+  home: <><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10.5h4.5v-5.5h3v5.5H18V9"/></>,
   bell: <><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5z"/><path d="M10 19a2 2 0 0 0 4 0"/></>,
   message: <><path d="M4 5.5h16v10H9l-4 3.5v-3.5H4z" /></>,
   apps: <><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></>,
@@ -18,7 +47,7 @@ const ICON_PATHS = {
   filter: <><path d="M4 5.5h16l-6 7v5l-4 2v-7l-6-7z"/></>,
   clock: <><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></>,
   alert: <><path d="M12 3.5L21 19H3L12 3.5z"/><path d="M12 9.5v4M12 16.5v.5"/></>,
-  more: <><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></>,
+  minus: <><path d="M5 12h14"/></>,
   paperclip: <><path d="M19 11l-7.5 7.5a4 4 0 0 1-5.7-5.7L13 5.6a2.6 2.6 0 0 1 3.7 3.7l-7.2 7.2a1.2 1.2 0 0 1-1.7-1.7l6.6-6.6"/></>,
   comment: <><path d="M20 12a7 7 0 0 1-9.6 6.5L4 20l1.5-4.4A7 7 0 1 1 20 12z"/></>,
   arrow_up: <><path d="M12 19V5M6 11l6-6 6 6"/></>,
@@ -31,7 +60,8 @@ const ICON_PATHS = {
   file: <><path d="M6 3.5h7l5 5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M13 3.5V9h5"/></>,
   check: <><path d="M5 12.5l4.5 4.5L19 7.5"/></>,
   x: <><path d="M6 6l12 12M18 6L6 18"/></>,
-  sparkle: <><path d="M12 3c.5 4 1.5 5 5.5 5.5-4 .5-5 1.5-5.5 5.5-.5-4-1.5-5-5.5-5.5C10 8 11 7 12 3z" fill="currentColor" stroke="none"/></>,
+  // AI: "sparkles" — one large and one small four-point star (industry-standard AI mark), filled so it holds up at 12–16px
+  sparkle: <g fill="currentColor" stroke="none"><path d="M10 4.5C10.7 10.4 12.9 12.6 19 13.75C12.9 14.9 10.7 17.1 10 23C9.3 17.1 7.1 14.9 1 13.75C7.1 12.6 9.3 10.4 10 4.5Z"/><path d="M18.5 1.5C18.8 4 19.9 5.1 22.5 5.4C19.9 5.7 18.8 6.8 18.5 9.3C18.2 6.8 17.1 5.7 14.5 5.4C17.1 5.1 18.2 4 18.5 1.5Z"/></g>,
   star: <><path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.75L12 16.9l-5.2 2.7 1-5.75-4.2-4.1 5.8-.85z"/></>,
   star_fill: <><path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.75L12 16.9l-5.2 2.7 1-5.75-4.2-4.1 5.8-.85z" fill="currentColor"/></>,
   collections: <><rect x="3.5" y="6.5" width="17" height="13" rx="2.5"/><path d="M6.5 6.5V4.5h11v2M5 10h14"/></>,
@@ -51,7 +81,6 @@ const ICON_PATHS = {
   link: <><path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1.5 1.5"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1.5-1.5"/></>,
   eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></>,
   send: <><path d="M20 4L3.5 11l6.5 2.2L13 20l7-16z"/><path d="M10 13.2L20 4"/></>,
-  dots_grid: <><circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/></>,
   flag: <><path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/></>,
   history: <><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8"/><path d="M12 8v4.2l2.8 1.6"/></>,
   pin: <><path d="M9 3.5h6l-1 5 3 3-5 1v6l-1.5 1.5L10 19v-6l-5-1 3-3-1-5z"/></>,
@@ -102,9 +131,30 @@ const ICON_PATHS = {
   moon: <><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></>,
 };
 
+// Material Design Icons (pictogrammers.com/library/mdi, Apache 2.0) — filled 24x24 paths, stored locally
+// so they always render. Add an icon here by its MDI name to use it: <Icon name="dots-grid"/>.
+const MDI_PATHS = {
+  'dots-vertical': 'M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z',
+  'translate': 'M12.87,15.07L10.33,12.56L10.36,12.53C12.1,10.59 13.34,8.36 14.07,6H17V4H10V2H8V4H1V6H12.17C11.5,7.92 10.44,9.75 9,11.35C8.07,10.32 7.3,9.19 6.69,8H4.69C5.42,9.63 6.42,11.17 7.67,12.56L2.58,17.58L4,19L9,14L12.11,17.11L12.87,15.07M18.5,10H16.5L12,22H14L15.12,19H19.87L21,22H23L18.5,10M15.88,17L17.5,12.67L19.12,17H15.88Z',
+  'share-variant': 'M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z',
+  'undo': 'M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z',
+  'thumb-up-outline': 'M5,9V21H1V9H5M9,21A2,2 0 0,1 7,19V9C7,8.45 7.22,7.95 7.59,7.59L14.17,1L15.23,2.06C15.5,2.33 15.67,2.7 15.67,3.11L15.64,3.43L14.69,8H21C22.11,8 23,8.9 23,10V12C23,12.26 22.95,12.5 22.86,12.73L19.84,19.78C19.54,20.5 18.83,21 18,21H9M9,19H18.03L21,12V10H12.21L13.34,4.68L9,9.03V19Z',
+  'thumb-down-outline': 'M19,15V3H23V15H19M15,3A2,2 0 0,1 17,5V15C17,15.55 16.78,16.05 16.41,16.41L9.83,23L8.77,21.94C8.5,21.67 8.33,21.3 8.33,20.88L8.36,20.57L9.31,16H3C1.89,16 1,15.1 1,14V12C1,11.74 1.05,11.5 1.14,11.27L4.16,4.22C4.46,3.5 5.17,3 6,3H15M15,5H5.97L3,12V14H11.78L10.65,19.32L15,14.97V5Z',
+  'dots-grid': 'M6,4a2,2 0 1,1 0,4a2,2 0 1,1 0,-4ZM12,4a2,2 0 1,1 0,4a2,2 0 1,1 0,-4ZM18,4a2,2 0 1,1 0,4a2,2 0 1,1 0,-4ZM6,10a2,2 0 1,1 0,4a2,2 0 1,1 0,-4ZM12,10a2,2 0 1,1 0,4a2,2 0 1,1 0,-4ZM18,10a2,2 0 1,1 0,4a2,2 0 1,1 0,-4ZM6,16a2,2 0 1,1 0,4a2,2 0 1,1 0,-4ZM12,16a2,2 0 1,1 0,4a2,2 0 1,1 0,-4ZM18,16a2,2 0 1,1 0,4a2,2 0 1,1 0,-4Z',
+};
+
 function Icon({name, size=18, sw=1.75, style, className, fill}){
+  const mdi = MDI_PATHS[name];
+  if(mdi) return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={style} className={className} aria-hidden="true"><path d={mdi}/></svg>
+  );
   const p = ICON_PATHS[name];
-  if(!p) return null;
+  // Fallback: any name not in the custom set renders from Material Design Icons
+  // (https://pictogrammers.com/library/mdi/), e.g. <Icon name="dots-grid"/>.
+  if(!p) return (
+    <span className={'mdi mdi-'+name+(className?' '+className:'')} aria-hidden="true"
+      style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:size,height:size,fontSize:size,lineHeight:1,flex:'none',...style}}></span>
+  );
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill={fill||"none"}
       stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round"
@@ -112,4 +162,4 @@ function Icon({name, size=18, sw=1.75, style, className, fill}){
   );
 }
 
-Object.assign(window, { Icon, ICON_PATHS });
+Object.assign(window, { Icon, ICON_PATHS, MDI_PATHS });

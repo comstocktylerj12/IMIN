@@ -17,8 +17,8 @@ function AgentToken({id, size=40, glyph='diamond', live=false, flat=false}){
         {ring}
         <span style={{width:size,height:size,borderRadius:Math.round(size*0.3),background:flat?a.color:a.tint,
           color:flat?'#fff':a.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none',
-          fontSize:Math.round(size*0.36),fontWeight:700,letterSpacing:'-.02em',
-          border:flat?'none':`1.5px solid ${a.color}33`,boxShadow:'0 1px 2px rgba(29,53,87,.12)'}}>
+          fontSize:Math.round(size*0.36),fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',
+          border:flat?'none':`1.5px solid ${withAlpha(a.color,'33')}`,boxShadow:'0 1px 2px rgba(29,53,87,.12)'}}>
           {a.code.slice(0,2)}
         </span>
       </span>
@@ -30,7 +30,7 @@ function AgentToken({id, size=40, glyph='diamond', live=false, flat=false}){
         {ring}
         <span style={{width:size,height:size,borderRadius:Math.round(size*0.28),background:flat?a.color:a.tint,
           display:'flex',alignItems:'center',justifyContent:'center',flex:'none',
-          border:flat?'none':`1.5px solid ${a.color}33`,boxShadow:'0 1px 2px rgba(29,53,87,.12)'}}>
+          border:flat?'none':`1.5px solid ${withAlpha(a.color,'33')}`,boxShadow:'0 1px 2px rgba(29,53,87,.12)'}}>
           <Icon name={a.icon} size={inner} sw={1.9} style={{color:flat?'#fff':a.color}}/>
         </span>
       </span>
@@ -56,8 +56,8 @@ function FleetToken({size=40}){
       <svg width={size} height={size} viewBox="0 0 64 64" style={{display:'block',filter:'drop-shadow(0 2px 4px rgba(29,53,87,.18))'}}>
         <defs>
           <linearGradient id="fleetG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#0073E6"/><stop offset=".3" stopColor="#0073E6"/>
-            <stop offset=".55" stopColor="#7364C2"/><stop offset=".78" stopColor="#E0648F"/><stop offset="1" stopColor="#B5851C"/>
+            <stop offset="0" stopColor="var(--accent)"/><stop offset=".3" stopColor="var(--accent)"/>
+            <stop offset=".55" stopColor="var(--purple)"/><stop offset=".78" stopColor="#E0648F"/><stop offset="1" stopColor="var(--brand-gold)"/>
           </linearGradient>
         </defs>
         <path d={DIAMOND_D} fill="url(#fleetG)"/>
@@ -69,15 +69,7 @@ function FleetToken({size=40}){
   );
 }
 
-function RunStatusPill({k, sm}){
-  const s = RUN_STATUS[k]; if(!s) return null;
-  return (
-    <span className="st" style={{background:s.tint, color:s.color, height:sm?21:23, fontSize:sm?11:11.5, whiteSpace:'nowrap'}}>
-      <span className="dot" style={{background:s.color}}></span>
-      {s.label}
-    </span>
-  );
-}
+function RunStatusPill({k, sm}){ return <StatusPill k={k} map={RUN_STATUS} sm={sm}/>; }
 
 // thin progress bar with the agent's color
 function RunProgress({value, color, h=5, animated=false}){
@@ -95,7 +87,7 @@ function RunProgress({value, color, h=5, animated=false}){
 function AutonomyChip({mode, sm}){
   const m = AUTONOMY[mode]; if(!m) return null;
   return (
-    <span className="badge" style={{background:m.color+'14', color:m.color, height:sm?20:22, fontSize:sm?10.5:11.5, gap:5}}>
+    <span className="badge" style={{background:withAlpha(m.color,'14'), color:m.color, height:sm?20:22, fontSize:sm?10.5:11.5, gap:'var(--space-1-5)'}}>
       <Icon name={m.icon} size={sm?11:12} sw={2}/>{m.label}
     </span>
   );

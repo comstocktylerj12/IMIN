@@ -15,6 +15,10 @@
     catch (e) { return { seenWelcome: false, neverShow: false, completed: {} }; }
   }
 
+  // workspaces switched off in Labs drop out of tours (labs helpers are on window once the app loads)
+  function wsOn(id) { try { return !window.wsEnabled || !window.isWorkspaceId || !window.isWorkspaceId(id) || window.wsEnabled(id); } catch (e) { return true; } }
+  function toursAvail() { return (window.MCAAP_TOURS || []).filter(function (t) { return !t.ws || wsOn(t.ws); }); }
+
   // map a step's page hint onto the React app's imperative navigation hooks
   function navigate(page) {
     if (!page) return;
@@ -40,7 +44,20 @@
     arrow_left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     replay: '<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v3.5H7.5"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 13.6a6.5 6.5 0 0 1 4 5.9"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    columns: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15M14.5 4.5v15"/>',
+    translate: '<path d="M4 6h9M8.5 4v2M6 6c.6 3.2 2.9 5.8 6 7"/><path d="M11 6c-.7 3.6-3.4 6.6-7 8"/><path d="M13 20l4-9 4 9M14.4 17h5.2"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 7.8v.2"/>',
+    video: '<rect x="3.5" y="6" width="12" height="12" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>',
+    chev_right: '<path d="M9.5 6l6 6-6 6"/>',
+    chev_left: '<path d="M14.5 6l-6 6 6 6"/>',
+    chev_down: '<path d="M6 9.5l6 6 6-6"/>',
+    folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+    star: '<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>',
+    sparkle: '<path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/>',
+    flask: '<path d="M9.5 3.5h5M10.5 3.5v5.2L5 18.2a1.5 1.5 0 0 0 1.3 2.3h11.4a1.5 1.5 0 0 0 1.3-2.3L13.5 8.7V3.5"/><path d="M7.5 14h9"/>',
     grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>'
   };
   function svg(name, size) {
@@ -110,6 +127,73 @@
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#64748B;cursor:pointer;user-select:none}\
 .chk input{width:15px;height:15px;accent-color:#1D3557;cursor:pointer}\
 .kbd{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;background:#F1F5F9;border:1px solid #E2E8F0;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#64748B}\
+/* ---- IMIN welcome (4-step) ---- */\
+.wz{width:540px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);background:#fff;border-radius:12px;box-shadow:0 30px 70px rgba(13,25,42,.36);overflow:hidden;display:flex;flex-direction:column;animation:pop .34s cubic-bezier(.2,.8,.3,1) both}\
+.wz-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #E2E8F0;flex:none}\
+.wz-brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;letter-spacing:-.02em;color:#24272D}\
+.wz-brand img{width:26px;height:26px;display:block}\
+.wz-dots{display:flex;gap:5px}\
+.wz-dot{width:16px;height:4px;border-radius:2px;background:#E2E8F0;transition:all .25s}\
+.wz-dot.done{background:#B9D6F5}\
+.wz-dot.on{width:28px;background:#0073E6}\
+.wz-body{padding:32px 32px 28px;min-height:356px;overflow-y:auto;flex:1;animation:fade .25s ease both}\
+.wz-center{text-align:center;display:flex;flex-direction:column;align-items:center}\
+.wz-title{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.25;color:#24272D;margin:0}\
+.wz-sub{font-size:14px;line-height:1.6;color:#64748B;margin:8px 0 0;max-width:430px}\
+.wz-hero{position:relative;width:72px;height:72px;margin:12px 0 26px}\
+.wz-hero .tile{position:absolute;inset:0;border-radius:18px;background:#EBF4FF;color:#0073E6;display:flex;align-items:center;justify-content:center;overflow:hidden}\
+.wz-hero .halo{position:absolute;inset:0;border-radius:18px;border:2px solid #0073E6;animation:wzhalo 2.4s ease-out infinite}\
+.wz-hero .doc{position:absolute;left:18px;width:24px;height:3px;border-radius:2px;background:#B9D6F5}\
+.wz-hero .lens{position:relative;animation:wzlens 3.2s ease-in-out infinite}\
+@keyframes wzhalo{0%{opacity:.45;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.35)}}\
+@keyframes wzlens{0%,100%{transform:translate(-6px,-4px)}25%{transform:translate(6px,-4px)}50%{transform:translate(6px,5px)}75%{transform:translate(-6px,5px)}}\
+.wz-tile{width:52px;height:52px;border-radius:14px;background:#EAF0F7;color:#1D3557;display:flex;align-items:center;justify-content:center;margin:0 0 18px}\
+.wz-card{margin-top:24px;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;text-align:left;width:100%}\
+.wz-me{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#F8FAFC;border-bottom:1px solid #E2E8F0}\
+.wz-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#0073E6,#1D3557);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}\
+.wz-name{font-size:15px;font-weight:700;color:#24272D}\
+.wz-mail{font-size:12.5px;color:#64748B;margin-top:1px}\
+.wz-grid{display:grid;grid-template-columns:1fr 1fr}\
+.wz-cell{padding:14px 18px;border-bottom:1px solid #E2E8F0}\
+.wz-cell+.wz-cell{border-left:1px solid #E2E8F0}\
+.wz-lbl{font-size:12px;color:#64748B;margin-bottom:5px}\
+.wz-val{font-size:14px;font-weight:600;color:#24272D}\
+.wz-pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;background:#EAF0F7;color:#1D3557;font-size:12px;font-weight:600}\
+.wz-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}\
+.wz-list li{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#24272D}\
+.wz-swatch{width:8px;height:8px;border-radius:50%;flex:none}\
+.wz-row{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;font-size:13px;color:#64748B}\
+.wz-row b{font-size:14px;color:#24272D}\
+.wz-checks{margin-top:24px;width:100%;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;text-align:left}\
+.wz-checks div{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;font-size:13.5px;line-height:1.45;color:#24272D}\
+.wz-checks div+div{border-top:1px solid #E2E8F0}\
+.wz-ck{width:20px;height:20px;border-radius:5px;background:#F0FDF4;color:#16A34A;display:flex;align-items:center;justify-content:center;flex:none;margin-top:-1px}\
+.wz-opts{margin-top:24px;width:100%;display:flex;flex-direction:column;gap:10px;text-align:left}\
+.wz-opt{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;font-family:inherit;text-align:left;cursor:pointer;transition:.14s}\
+.wz-opt:hover{border-color:#CBD5E1;background:#F8FAFC}\
+.wz-opt:focus-visible{outline:2px solid #0073E6;outline-offset:2px}\
+.wz-opt.primary{border-color:#1D3557;box-shadow:0 0 0 1px #1D3557 inset;background:#F8FAFC}\
+.wz-oi{width:38px;height:38px;border-radius:9px;background:#F1F5F9;color:#475569;display:flex;align-items:center;justify-content:center;flex:none}\
+.wz-opt.primary .wz-oi{background:#1D3557;color:#fff}\
+.wz-ot{font-size:14.5px;font-weight:600;color:#24272D}\
+.wz-od{font-size:12.5px;color:#64748B;margin-top:2px}\
+.wz-chev{margin-left:auto;color:#94A3B8;transition:transform .2s;flex:none}\
+.wz-chev.open{transform:rotate(180deg)}\
+.wz-learn{border:1px solid #E2E8F0;border-radius:12px;overflow:hidden}\
+.wz-learn .wz-opt{border:0;border-radius:0}\
+.wz-tips{list-style:none;margin:0;padding:4px 16px 14px 68px;display:flex;flex-direction:column;gap:9px}\
+.wz-tips li{font-size:13px;line-height:1.5;color:#475569;display:flex;gap:9px}\
+.wz-tips li svg{flex:none;color:#0073E6;margin-top:2px}\
+.wz-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid #E2E8F0;flex:none}\
+.wz-left,.wz-right{display:flex;align-items:center;gap:14px}\
+.wz-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent;white-space:nowrap;transition:.14s}\
+.wz-btn:focus-visible{outline:2px solid #0073E6;outline-offset:2px}\
+.wz-btn.primary{background:#1D3557;color:#fff;padding:0 12px 0 14px}.wz-btn.primary:hover{background:#162840}\
+.wz-btn.ghost{background:transparent;color:#475569;padding:0 10px 0 6px}.wz-btn.ghost:hover{background:#F1F5F9;color:#24272D}\
+.wz-btn.text{background:transparent;color:#64748B;padding:0 6px}.wz-btn.text:hover{color:#24272D}\
+.wz-sep{width:1px;height:18px;background:#E2E8F0}\
+@media (max-width:560px){.wz-body{padding:24px 20px;min-height:0}.wz-grid{grid-template-columns:1fr}.wz-cell+.wz-cell{border-left:0}.wz-foot{flex-wrap:wrap}.wz-tips{padding-left:16px}}\
+@media (prefers-reduced-motion: reduce){.wz-hero .halo,.wz-hero .lens{animation:none!important}}\
 /* ---- role view ---- */\
 .menu-tabs{padding:14px 22px 2px}\
 .seg{display:inline-flex;background:#EEF1F6;padding:3px;border-radius:10px;gap:3px}\
@@ -195,6 +279,8 @@
       this.step = 0;
       this.menuTab = 'role';         // role | all
       this.selectedRole = null;
+      this.wStep = 0;                // welcome slide 0..3
+      this.learnOpen = false;
       this._onKey = this._onKey.bind(this);
       this._onScroll = this._onScroll.bind(this);
       this.attachShadow({ mode: 'open' });
@@ -222,7 +308,7 @@
     save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(this.st)); } catch (e) {} }
 
     // ---------- state transitions ----------
-    openWelcome() { this.mode = 'welcome'; this.render(); this.bindKeys(true); }
+    openWelcome() { this.mode = 'welcome'; this.wStep = 0; this.learnOpen = false; this.render(); this.bindKeys(true); }
     openMenu() { this.mode = 'menu'; this.render(); this.bindKeys(true); }
     close() {
       this.mode = 'closed'; this.tour = null;
@@ -230,8 +316,11 @@
       this.bindKeys(false);
     }
     startTour(id) {
-      var t = (window.MCAAP_TOURS || []).find((x) => x.id === id);
+      var t = toursAvail().find((x) => x.id === id);
       if (!t) return;
+      // drop steps for Labs features that are switched off (their UI isn't on screen)
+      var on = function (id) { try { return localStorage.getItem('imin_labs_enrolled') === '1' && !!JSON.parse(localStorage.getItem('imin_labs_features') || '{}')[id]; } catch (e) { return false; } };
+      t = Object.assign({}, t, { steps: t.steps.filter(function (s) { return (!s.lab || on(s.lab)) && (!s.page || wsOn(s.page)); }) });
       this.tour = t; this.step = 0; this.mode = 'tour';
       this.st.seenWelcome = true; this.save();
       this.enterStep();
@@ -271,6 +360,13 @@
     _onKey(e) {
       if (this.mode === 'closed') return;
       if (e.key === 'Escape') { e.preventDefault(); this.close(); return; }
+      if (this.mode === 'welcome') {
+        var tag = ((e.composedPath && e.composedPath()[0]) || e.target || {}).tagName;
+        if (tag === 'BUTTON' || tag === 'INPUT') return;
+        if (e.key === 'ArrowRight' && this.wStep < 3) { e.preventDefault(); this.wStep++; this.render(); }
+        else if (e.key === 'ArrowLeft' && this.wStep > 0) { e.preventDefault(); this.wStep--; this.render(); }
+        return;
+      }
       if (this.mode !== 'tour') return;
       if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); this.next(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); this.prev(); }
@@ -284,20 +380,108 @@
       else if (this.mode === 'tour') this.root.innerHTML = this.viewTour();
       else if (this.mode === 'done') this.root.innerHTML = this.viewDone();
       this.bind();
+      if (this.mode === 'welcome') {
+        var f = this.root.querySelector(this._focusAct ? '[data-act="' + this._focusAct + '"]' : '[data-act="wz-next"],[data-act="wz-go"]');
+        this._focusAct = null;
+        if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }
+
+    // IMIN first-run welcome: 4 slides (welcome · your setup · your role · next step)
+    welcomeData() {
+      var me = { name: 'Tyler C.', initials: 'TC', email: 'tyler.chen@imin.team' };
+      try { if (typeof PEOPLE !== 'undefined' && PEOPLE.tyler) me = PEOPLE.tyler; } catch (e) {}
+      var roleId = 'investigator';
+      try { roleId = localStorage.getItem('imin_dash_role') || 'investigator'; } catch (e) {}
+      var ROLES = {
+        investigator: { label: 'Investigator', icon: 'target', team: 'Investigations',
+          blurb: 'You’ll search and review files across your cases, flag what matters, and hand off anything in another language.',
+          can: ['Search and explore files across your folders, devices and people',
+                'Mark files as valuable or no value, and add your own flags',
+                'Send foreign-language files to a translator without leaving the file',
+                'Ask Donovan about whatever page you’re looking at'] },
+        ops: { label: 'Operations Lead', icon: 'columns', team: 'Operations',
+          blurb: 'You’ll do everything an Investigator does, plus keep requests and review work moving across your team.',
+          can: ['Everything in the Investigator role',
+                'Assign tasks and requests to team members',
+                'Track review progress across folders and buckets',
+                'Approve, reassign or escalate incoming requests'] },
+        tmanager: { label: 'Translation Manager', icon: 'users', team: 'Language Services',
+          blurb: 'You’ll route incoming translation requests to the linguists who know the language, and keep work moving through QC and formatting.',
+          can: ['See every request that needs a linguist, newest and most urgent first',
+                'Assign requests to team members, matched by language and capacity',
+                'Check your team’s workload, availability and language levels',
+                'Put requests on hold, cancel them, or reopen them from the archive'] },
+        translator: { label: 'Translator', icon: 'translate', team: 'Language Services',
+          blurb: 'You’ll pick up translation requests from investigators and return reviewed translations straight to their files.',
+          can: ['See every translation request in your queue on the dashboard',
+                'Compare the original, machine and human translations side by side',
+                'Return finished translations to the investigator’s file',
+                'Keep terms consistent with the shared term base'] }
+      };
+      return { me: me, role: ROLES[roleId] || ROLES.investigator,
+        cases: [
+          { name: 'Vantage v. Meridian — Production 2', color: '#1D3557' },
+          { name: 'Helios Holdings — Export inquiry', color: '#B5851C' },
+          { name: 'Q3 Brand Campaign', color: '#0073E6' }
+        ], folders: 12 };
     }
 
     viewWelcome() {
-      return '<div class="catch"></div><div class="centerwrap"><div class="modal">' +
-        '<button class="btn btn-icon close" data-act="close" aria-label="Close">' + svg('x', 17) + '</button>' +
-        '<div class="mhead"><div class="mhero">' + (window.MCAAP_ILLUS.welcome || '') + '</div>' +
-        '<div class="eyebrow"><span class="dot"></span>Guided tour</div>' +
-        '<h1 class="mtitle">Welcome to MCAAP</h1>' +
-        '<p class="mtext">Your agency operations command center. Take a quick tour of the whole platform, or jump straight into the workflow you work in most.</p></div>' +
-        '<div class="mbody"><div class="mactions">' +
-        '<button class="btn btn-primary btn-lg" data-act="start" data-id="getting-started">' + svg('map', 17) + 'Take the tour</button>' +
-        '<button class="btn btn-ghost btn-lg" data-act="menu">Browse all tours ' + svg('arrow_right', 16) + '</button>' +
-        '</div><div class="skiprow" style="padding:18px 0 0"><label class="chk"><input type="checkbox" data-act="never"> Don’t show this again</label>' +
-        '<button class="btn btn-text" data-act="close">Skip for now</button></div></div></div></div>';
+      var d = this.welcomeData(), i = this.wStep, first = (d.me.name || '').split(' ')[0];
+      var logo = (window.__resources && window.__resources.logo) || 'assets/logo-256.png';
+      var dots = [0, 1, 2, 3].map(function (n) { return '<span class="wz-dot' + (n === i ? ' on' : n < i ? ' done' : '') + '"></span>'; }).join('');
+      var body;
+      if (i === 0) {
+        body = '<div class="wz-center">' +
+          '<div class="wz-hero" aria-hidden="true"><span class="halo"></span><span class="tile">' +
+            '<span class="doc" style="top:22px"></span><span class="doc" style="top:30px;width:18px"></span><span class="doc" style="top:38px;width:22px"></span><span class="doc" style="top:46px;width:14px"></span>' +
+            '<span class="lens">' + svg('search', 34) + '</span></span></div>' +
+          '<h1 class="wz-title" id="wz-title">Welcome to IMIN</h1>' +
+          '<p class="wz-sub">IMIN brings your files, searches and cases into one place. Find what matters fast, mark what’s valuable, and get work to the right people.</p>' +
+          '<p class="wz-sub" style="margin-top:6px">Your account is already set up. Let’s take a quick look at your profile and what you can do — this’ll only take a minute.</p></div>';
+      } else if (i === 1) {
+        body = '<div class="wz-center"><h1 class="wz-title" id="wz-title">Here’s what’s been set up for you</h1>' +
+          '<p class="wz-sub">Your profile, role and access were configured by your organization.</p>' +
+          '<div class="wz-card">' +
+            '<div class="wz-me"><span class="wz-av">' + (d.me.initials || 'TC') + '</span><div><div class="wz-name">' + d.me.name + '</div><div class="wz-mail">' + (d.me.email || '') + '</div></div></div>' +
+            '<div class="wz-grid"><div class="wz-cell"><div class="wz-lbl">Team</div><div class="wz-val">' + d.role.team + '</div></div>' +
+              '<div class="wz-cell"><div class="wz-lbl">Role</div><span class="wz-pill">' + svg(d.role.icon, 13) + d.role.label + '</span></div></div>' +
+            '<div class="wz-cell" style="border-left:0"><div class="wz-lbl">Cases (' + d.cases.length + ')</div><ul class="wz-list">' +
+              d.cases.map(function (c) { return '<li><span class="wz-swatch" style="background:' + c.color + '"></span>' + c.name + '</li>'; }).join('') + '</ul></div>' +
+            '<div class="wz-row"><span>Folders you can access</span><b>' + d.folders + '</b></div>' +
+          '</div></div>';
+      } else if (i === 2) {
+        body = '<div class="wz-center"><span class="wz-tile">' + svg(d.role.icon, 24) + '</span>' +
+          '<h1 class="wz-title" id="wz-title">As ' + (/^[AEIOU]/.test(d.role.label) ? 'an ' : 'a ') + d.role.label + ', here’s what you can do</h1>' +
+          '<p class="wz-sub">' + d.role.blurb + '</p>' +
+          '<div class="wz-checks">' + d.role.can.map(function (c) { return '<div><span class="wz-ck">' + svg('check', 13) + '</span><span>' + c + '</span></div>'; }).join('') + '</div></div>';
+      } else {
+        var lo = this.learnOpen;
+        body = '<div class="wz-center"><h1 class="wz-title" id="wz-title">You’re all set, ' + first + '</h1>' +
+          '<p class="wz-sub">Jump right in, or take a moment to explore first.</p>' +
+          '<div class="wz-opts">' +
+            '<button class="wz-opt primary" data-act="wz-go"><span class="wz-oi">' + svg('chev_right', 20) + '</span><span><span class="wz-ot" style="display:block">Get started</span><span class="wz-od" style="display:block">Go straight to your dashboard</span></span></button>' +
+            '<div class="wz-learn"><button class="wz-opt" data-act="wz-learn" aria-expanded="' + lo + '" aria-controls="wz-tips"><span class="wz-oi">' + svg('info', 20) + '</span><span><span class="wz-ot" style="display:block">Learn more</span><span class="wz-od" style="display:block">A few quick tips before you dive in</span></span><span class="wz-chev' + (lo ? ' open' : '') + '">' + svg('chev_down', 18) + '</span></button>' +
+              (lo ? '<ul class="wz-tips" id="wz-tips">' +
+                '<li>' + svg('sparkle', 14) + '<span><b>Ask Donovan</b>, next to your avatar, knows which page you’re on and can answer questions about it.</span></li>' +
+                '<li>' + svg('star', 14) + '<span>Star a folder to pin it to <b>Favorited collections</b> on your dashboard.</span></li>' +
+                '<li>' + svg('flask', 14) + '<span>Try early features in <b>Labs</b>, from your avatar menu.</span></li>' +
+                '<li>' + svg('replay', 14) + '<span>Replay any tour from the <b>Help &amp; tutorials</b> button in the top bar.</span></li></ul>' : '') +
+            '</div>' +
+            '<button class="wz-opt" data-act="start" data-id="getting-started"><span class="wz-oi">' + svg('video', 20) + '</span><span><span class="wz-ot" style="display:block">Take a guided tour</span><span class="wz-od" style="display:block">Walk through a live workspace step by step</span></span></button>' +
+          '</div></div>';
+      }
+      var left = (i > 0 ? '<button class="wz-btn ghost" data-act="wz-back">' + svg('chev_left', 16) + 'Back</button><span class="wz-sep"></span>' : '') +
+        '<label class="chk"><input type="checkbox" data-act="never"' + (this.st.neverShow ? ' checked' : '') + '> Don’t show this again</label>';
+      var right = '<button class="wz-btn text" data-act="close">Skip for now</button>' +
+        (i < 3 ? '<button class="wz-btn primary" data-act="wz-next">Continue' + svg('chev_right', 16) + '</button>' : '');
+      return '<div class="catch"></div><div class="centerwrap"><div class="wz" role="dialog" aria-modal="true" aria-labelledby="wz-title">' +
+        '<div class="wz-head"><span class="wz-brand"><img src="' + logo + '" alt="">IMIN</span>' +
+        '<span class="wz-dots" role="img" aria-label="Step ' + (i + 1) + ' of 4">' + dots + '</span></div>' +
+        '<div class="wz-body">' + body + '</div>' +
+        '<div class="wz-foot"><div class="wz-left">' + left + '</div><div class="wz-right">' + right + '</div></div>' +
+        '</div></div>';
     }
 
     tourCard(t) {
@@ -313,7 +497,7 @@
 
     // ordered tours for a role: Getting Started pinned first, then the role's list
     rolePath(role) {
-      var tours = window.MCAAP_TOURS || [];
+      var tours = toursAvail();
       var ids = role.tours.slice();
       if (ids.indexOf('getting-started') < 0) ids.unshift('getting-started');
       var seen = {};
@@ -321,7 +505,7 @@
     }
 
     viewMenu() {
-      var tours = window.MCAAP_TOURS || [];
+      var tours = toursAvail();
       var roles = window.MCAAP_ROLES || [];
       var completedCount = tours.filter((t) => this.st.completed[t.id]).length;
       var tab = this.menuTab || 'role';
@@ -393,7 +577,7 @@
 
     viewDone() {
       var t = this.tour || {};
-      var tours = window.MCAAP_TOURS || [];
+      var tours = toursAvail();
       var remaining = tours.filter((x) => !this.st.completed[x.id] && !x.primary);
       var nextT = remaining[0];
       return '<div class="catch"></div><div class="centerwrap"><div class="modal">' +
@@ -480,6 +664,10 @@
           else if (act === 'tab') { self.menuTab = btn.getAttribute('data-tab'); self.selectedRole = null; self.render(); }
           else if (act === 'pickrole') { self.selectedRole = btn.getAttribute('data-id'); self.render(); }
           else if (act === 'backroles') { self.selectedRole = null; self.render(); }
+          else if (act === 'wz-next') { self.wStep = Math.min(3, self.wStep + 1); self.render(); }
+          else if (act === 'wz-back') { self.wStep = Math.max(0, self.wStep - 1); self.render(); }
+          else if (act === 'wz-learn') { self.learnOpen = !self.learnOpen; self._focusAct = 'wz-learn'; self.render(); }
+          else if (act === 'wz-go') { self.st.seenWelcome = true; self.save(); self.close(); navigate('dashboard'); }
           else if (act === 'never') { self.st.neverShow = btn.checked; self.st.seenWelcome = true; self.save(); }
         });
       });

@@ -11,31 +11,31 @@ function AgentRunCard({ run, glyph='diamond', flat=false, framing='codename' }){
   const cur = run.steps[run.steps.length-1];
   return (
     <div onClick={()=>window.__openRun && window.__openRun(run.id)}
-      style={{position:'relative',background:'#fff',border:'1px solid var(--line)',
-        borderLeft:'3px solid var(--line-2)',borderRadius:10,padding:'11px 12px 12px',cursor:'pointer',boxShadow:'var(--shadow-sm)',
+      style={{position:'relative',background:'#fff',border:'1px solid var(--border)',
+        borderLeft:'3px solid var(--border-strong)',borderRadius:10,padding:'var(--space-3) var(--space-3) var(--space-3)',cursor:'pointer',boxShadow:'var(--shadow-sm)',
         transition:'box-shadow .15s,transform .12s'}}
       onMouseEnter={e=>{e.currentTarget.style.boxShadow='var(--shadow)';e.currentTarget.style.transform='translateY(-1px)';}}
       onMouseLeave={e=>{e.currentTarget.style.boxShadow='var(--shadow-sm)';e.currentTarget.style.transform='none';}}>
       {/* header: agent identity + status */}
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,rowGap:7,marginBottom:9,flexWrap:'wrap'}}>
-        <span style={{display:'inline-flex',alignItems:'center',gap:6,minWidth:0}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'var(--space-2)',rowGap:'var(--space-2)',marginBottom:'var(--space-2-5)',flexWrap:'wrap'}}>
+        <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',minWidth:0}}>
           <AgentToken id={run.agent} size={22} glyph={glyph} flat={flat} live={live}/>
-          <span style={{fontSize:10.5,fontWeight:800,letterSpacing:'.05em',color:a.color,whiteSpace:'nowrap'}}>{framing==='role'?a.role.toUpperCase():a.code}</span>
-          <span style={{fontSize:8,fontWeight:700,letterSpacing:'.07em',color:a.color,background:a.tint,padding:'1px 4px',borderRadius:3,flex:'none'}}>AGENT</span>
+          <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.05em',color:a.color,whiteSpace:'nowrap'}}>{framing==='role'?a.role.toUpperCase():a.code}</span>
+          <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.07em',color:a.color,background:a.tint,padding:'1px var(--space-1)',borderRadius:3,flex:'none'}}>AGENT</span>
         </span>
         <RunStatusPill k={run.status} sm/>
       </div>
       {/* title */}
-      <div style={{fontSize:13,fontWeight:600,color:'var(--ink)',lineHeight:1.32,marginBottom:6}}>{run.title}</div>
+      <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',lineHeight:1.32,marginBottom:'var(--space-1-5)'}}>{run.title}</div>
       {/* current step */}
-      <div style={{display:'flex',alignItems:'center',gap:6,fontSize:11,color:'var(--ink-2)',marginBottom:10,minWidth:0}}>
-        {live && <Icon name={STEP_KIND[cur.kind].icon} size={12} sw={2} style={{flex:'none',color:'var(--ink-3)'}}/>}
+      <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',marginBottom:'var(--space-2-5)',minWidth:0}}>
+        {live && <Icon name={STEP_KIND[cur.kind].icon} size={12} sw={2} style={{flex:'none',color:'var(--muted-foreground)'}}/>}
         <span style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',minWidth:0,flex:1}}>{cur.txt}</span>
       </div>
       {/* progress */}
-      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:run.status==='needs_you'||run.status==='ready'?10:0}}>
+      <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginBottom:run.status==='needs_you'||run.status==='ready'?10:0}}>
         <div style={{flex:1,minWidth:0}}><RunProgress value={run.progress} color={s.color} h={4} animated={false}/></div>
-        <span style={{fontFamily:CMONO,fontSize:10,fontWeight:600,color:s.color,flex:'none',whiteSpace:'nowrap'}}>{run.metric}</span>
+        <span style={{fontFamily:CMONO,fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:s.color,flex:'none',whiteSpace:'nowrap'}}>{run.metric}</span>
       </div>
       {/* inline CTA when waiting */}
       {(run.status==='needs_you'||run.status==='ready') &&
@@ -51,25 +51,25 @@ function AgentRunCard({ run, glyph='diamond', flat=false, framing='codename' }){
 function TaskFeedRow({ t, P, WF, openTask, flash }){
   const w = WF[t.wf], who = P[t.who];
   const due = t.done ? t.doneDate : (t.due?('Due '+t.due):'');
-  const dueColor = t.tone==='today'||t.tone==='tomorrow' ? '#DC2626' : 'var(--ink-3)';
+  const dueColor = t.tone==='today'||t.tone==='tomorrow' ? 'var(--destructive)' : 'var(--muted-foreground)';
   return (
     <div className="card agent-row" onClick={()=>flash && flash('Opening '+t.id)}
-      style={{display:'flex',alignItems:'stretch',padding:0,cursor:'pointer',overflow:'hidden',borderColor:'var(--line)'}}>
-      <div style={{width:4,background:'var(--line-2)',flex:'none'}}></div>
-      <div style={{flex:1,display:'flex',alignItems:'center',gap:16,padding:'13px 18px',minWidth:0}}>
-        <span title={who.name} className="av" style={{width:38,height:38,background:who.color,fontSize:13,flex:'none'}}>{who.initials}</span>
+      style={{display:'flex',alignItems:'stretch',padding:0,cursor:'pointer',overflow:'hidden',borderColor:'var(--border)'}}>
+      <div style={{width:4,background:'var(--border-strong)',flex:'none'}}></div>
+      <div style={{flex:1,display:'flex',alignItems:'center',gap:'var(--space-4)',padding:'var(--space-3-5) var(--space-5)',minWidth:0}}>
+        <span className="av" data-person={t.who} style={{width:38,height:38,fontSize:13,flex:'none'}}>{who.initials}</span>
         <div style={{flex:1,minWidth:0}}>
-          <div style={{display:'flex',alignItems:'center',gap:9,marginBottom:3,whiteSpace:'nowrap',overflow:'hidden'}}>
-            <span style={{fontSize:11,fontWeight:700,letterSpacing:'.03em',color:'var(--ink-2)',textTransform:'uppercase',flex:'none'}}>{who.name}</span>
+          <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',marginBottom:'var(--space-1)',whiteSpace:'nowrap',overflow:'hidden'}}>
+            <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)',flex:'none'}}>{who.name}</span>
             <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)',flex:'none'}}></span>
-            <span className="muted" style={{fontSize:11.5,display:'inline-flex',alignItems:'center',gap:5,minWidth:0,overflow:'hidden',textOverflow:'ellipsis'}}><Icon name={w.icon} size={12} style={{color:'var(--ink-3)',flex:'none'}}/>{w.label}</span>
+            <span className="muted" style={{fontSize:'var(--text-xs)',display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',minWidth:0,overflow:'hidden',textOverflow:'ellipsis'}}><Icon name={w.icon} size={12} style={{color:'var(--muted-foreground)',flex:'none'}}/>{w.label}</span>
           </div>
-          <div style={{fontSize:14,fontWeight:600,color:'var(--ink)',letterSpacing:'-.01em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginBottom:4}}>{t.title}</div>
-          <div style={{fontSize:12,color:'var(--ink-3)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t.desc}</div>
+          <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginBottom:'var(--space-1)'}}>{t.title}</div>
+          <div style={{fontSize:'var(--text-xs)',color:'var(--muted-foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t.desc}</div>
         </div>
-        <div style={{width:120,flex:'none',display:'flex',flexDirection:'column',alignItems:'flex-end',gap:8}}>
-          <span className="badge" style={{background:'#F1F5F9',color:'var(--ink-2)'}}><Icon name="user" size={11}/>Person</span>
-          <span style={{fontFamily:CMONO,fontSize:11,fontWeight:600,color:dueColor}}>{due}</span>
+        <div style={{width:120,flex:'none',display:'flex',flexDirection:'column',alignItems:'flex-end',gap:'var(--space-2)'}}>
+          <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}><Icon name="user" size={11}/>Person</span>
+          <span style={{fontFamily:CMONO,fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:dueColor}}>{due}</span>
         </div>
       </div>
     </div>
@@ -87,34 +87,34 @@ function UnifiedFeed({ wf, scoped, asg, openRun, glyph='diamond', flat=false, fr
   if(asg==='agents') humans=[];
 
   const groups = [
-    {id:'wait',  label:'Waiting on you', color:'#E8920C',
+    {id:'wait',  label:'Waiting on you', color:'var(--cat-amber)',
       runs: runs.filter(r=>['needs_you','ready','blocked'].includes(r.status)),
       tasks: humans.filter(t=>!t.done && t.g==='blocked')},
-    {id:'active',label:'In progress', color:'#0073E6',
+    {id:'active',label:'In progress', color:'var(--accent)',
       runs: runs.filter(r=>r.status==='running'),
       tasks: humans.filter(t=>!t.done && t.g==='in_progress')},
-    {id:'sched', label:'Scheduled & to do', color:'#1D3557',
+    {id:'sched', label:'Scheduled & to do', color:'var(--primary)',
       runs: runs.filter(r=>['queued','paused'].includes(r.status)),
       tasks: humans.filter(t=>!t.done && t.g==='todo')},
-    {id:'done',  label:'Completed', color:'#16A34A',
+    {id:'done',  label:'Completed', color:'var(--success)',
       runs: runs.filter(r=>r.status==='done'),
       tasks: humans.filter(t=>t.done)},
   ];
 
   return (
-    <div style={{display:'flex',flexDirection:'column',gap:24}}>
+    <div style={{display:'flex',flexDirection:'column',gap:'var(--space-6)'}}>
       {groups.map(g=>{
         const total=g.runs.length+g.tasks.length;
         if(total===0) return null;
         return (
           <div key={g.id}>
-            <div style={{display:'flex',alignItems:'center',gap:9,margin:'0 2px 11px'}}>
-              <span style={{width:7,height:7,borderRadius:'50%',background:g.color,boxShadow:'0 0 0 3px '+g.color+'22'}}></span>
-              <span style={{fontSize:13.5,fontWeight:700,color:'var(--ink)',letterSpacing:'-.01em'}}>{g.label}</span>
-              <span className="badge" style={{background:g.color+'18',color:g.color}}>{total}</span>
-              <span className="muted" style={{fontSize:12}}>· {g.runs.length} agent{g.runs.length===1?'':'s'} · {g.tasks.length} {g.tasks.length===1?'person':'people'}</span>
+            <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',margin:'0 var(--space-0-5) var(--space-3)'}}>
+              <span style={{width:7,height:7,borderRadius:'50%',background:g.color,boxShadow:'0 0 0 3px '+withAlpha(g.color,'22')}}></span>
+              <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em'}}>{g.label}</span>
+              <span className="badge" style={{background:withAlpha(g.color,'18'),color:g.color}}>{total}</span>
+              <span className="muted" style={{fontSize:'var(--text-xs)'}}>· {g.runs.length} agent{g.runs.length===1?'':'s'} · {g.tasks.length} {g.tasks.length===1?'person':'people'}</span>
             </div>
-            <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            <div style={{display:'flex',flexDirection:'column',gap:'var(--space-3)'}}>
               {g.runs.map(r=><RunRow key={r.id} run={r} openRun={openRun} glyph={glyph} flat={flat} framing={framing}/>)}
               {g.tasks.map(t=><TaskFeedRow key={t.id} t={t} P={P} WF={WF} flash={flash}/>)}
             </div>

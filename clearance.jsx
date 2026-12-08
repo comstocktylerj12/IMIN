@@ -3,20 +3,21 @@
 const SERIF = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 const CL_MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace";
 const PAPER = '#F4F7FC';
-const CL_LINE = 'var(--line)';
+const CL_LINE = 'var(--border)';
 const INK_BTN = 'var(--primary)';
 
 // severity palette
 const SEV = {
-  high: { label: 'High', color: '#D24B43', tint: '#FBEAE8', mark: '#F4D7D3' },
-  med: { label: 'Medium', color: '#B5851C', tint: '#F8EFD9', mark: '#F2E2BD' },
-  low: { label: 'Low', color: '#0073E6', tint: '#EBF4FF', mark: '#D4E4F8' } };
+  high: { label: 'High', color: 'var(--cat-red)', tint: 'var(--cat-red-subtle)', mark: '#F4D7D3' },
+  med: { label: 'Medium', color: 'var(--brand-gold)', tint: 'var(--warning-tint)', mark: '#F2E2BD' },
+  low: { label: 'Low', color: 'var(--accent)', tint: 'var(--accent-subtle)', mark: '#D4E4F8' } };
 
 
 // people for clearance
 const CLP = {
-  jordan: { name: 'Jordan Cole', initials: 'JC', color: '#1D3557' },
-  mensah: { name: 'R. Mensah', initials: 'RM', color: '#1D3557' } };
+  jordan: { name: 'Jordan Cole', initials: 'JC', color: 'var(--primary)' },
+  mensah: { name: 'Rita Mensah', initials: 'RM', color: 'var(--primary)' } };
+Object.values(CLP).forEach((p) => { p.full = p.name; p.name = shortName(p.name); });
 
 
 // ---- finding factory ----
@@ -37,7 +38,7 @@ const CL_STATEMENTS = [
   { k: 'p', runs: ['Internal records confirm the danger. ', { f: 'f2' }] },
   { k: 'p', runs: [{ f: 'f3' }] },
   { k: 'p', runs: ['\u201CWe are confident ', { f: 'f4' }, ', and ', { f: 'f5' }, ',\u201D said lead counsel.'] },
-  { k: 'p', runs: ['Media inquiries: Jordan Cole, Director of Communications, Mensah & Associates.'] }],
+  { k: 'p', runs: ['Media inquiries: Jordan C., Director of Communications, Mensah & Associates.'] }],
 
   findings: [
   fnd('f1', 'alert', 'Factual Assertion', 'high', 'Rule 8.4 / Defamation',
@@ -67,7 +68,7 @@ const CL_STATEMENTS = [
   'ABA Model Rule 3.6 (Trial Publicity)')],
 
   history: [
-  { ic: 'send', t: 'Submitted by Jordan Cole', s: 'Jul 2, 2024 \u00B7 9:15 AM' },
+  { ic: 'send', t: 'Submitted by Jordan C.', s: 'Jul 2, 2024 \u00B7 9:15 AM' },
   { ic: 'sparkle', t: 'AI screen complete \u2014 5 findings', s: 'Jul 2, 2024 \u00B7 9:16 AM' }] },
 
 
@@ -80,11 +81,11 @@ const CL_STATEMENTS = [
   { k: 'p', runs: ['Marcus Henderson, the former Vice President of Operations at Vantage Logistics, Inc., today filed a lawsuit in the U.S. District Court for the Northern District of California alleging wrongful termination and whistleblower retaliation.'] },
   { k: 'p', runs: ['According to the complaint, Mr. Henderson was dismissed in April 2024 after raising repeated concerns about workplace-safety conditions on the company\u2019s distribution lines.'] },
   { k: 'p', runs: ['\u201CMr. Henderson looks forward to presenting his case to the Court,\u201D said lead counsel. The complaint seeks reinstatement, back pay, and other relief the Court deems appropriate.'] },
-  { k: 'p', runs: ['Media inquiries: Jordan Cole, Director of Communications, Mensah & Associates.'] }],
+  { k: 'p', runs: ['Media inquiries: Jordan C., Director of Communications, Mensah & Associates.'] }],
 
   findings: [],
   history: [
-  { ic: 'send', t: 'Submitted by Jordan Cole', s: 'Apr 11, 2024 \u00B7 8:40 AM' },
+  { ic: 'send', t: 'Submitted by Jordan C.', s: 'Apr 11, 2024 \u00B7 8:40 AM' },
   { ic: 'sparkle', t: 'AI screen complete \u2014 0 findings', s: 'Apr 11, 2024 \u00B7 8:41 AM' },
   { ic: 'check', t: 'Cleared for release by R. Mensah', s: 'Apr 11, 2024 \u00B7 10:02 AM' }] },
 
@@ -98,7 +99,7 @@ const CL_STATEMENTS = [
   { k: 'p', runs: ['The parties in Henderson v. Vantage Logistics are scheduled to begin depositions later this month as the case proceeds through discovery.'] },
   { k: 'p', runs: ['\u201CDepositions are a routine part of the litigation process, ', { f: 'g1' }, ',\u201D said a spokesperson for the legal team.'] },
   { k: 'p', runs: ['The team declined to comment further on pending matters.'] },
-  { k: 'p', runs: ['Media inquiries: Jordan Cole, Director of Communications, Mensah & Associates.'] }],
+  { k: 'p', runs: ['Media inquiries: Jordan C., Director of Communications, Mensah & Associates.'] }],
 
   findings: [
   fnd('g1', 'gavel', 'Trial Publicity', 'med', 'Rule 3.6',
@@ -108,7 +109,7 @@ const CL_STATEMENTS = [
   'ABA Model Rule 3.6 (Trial Publicity)')],
 
   history: [
-  { ic: 'send', t: 'Submitted by Jordan Cole', s: 'Jun 24, 2024 \u00B7 11:20 AM' },
+  { ic: 'send', t: 'Submitted by Jordan C.', s: 'Jun 24, 2024 \u00B7 11:20 AM' },
   { ic: 'sparkle', t: 'AI screen complete \u2014 1 finding', s: 'Jun 24, 2024 \u00B7 11:21 AM' },
   { ic: 'gavel', t: 'Routed to R. Mensah for clearance', s: 'Jun 24, 2024 \u00B7 2:05 PM' }] },
 
@@ -131,7 +132,7 @@ const CL_STATEMENTS = [
   'PO \u00A7 4 (Confidential designation)', 'pending')],
 
   history: [
-  { ic: 'send', t: 'Drafted by Jordan Cole', s: 'Jun 28, 2024 \u00B7 4:30 PM' }] }];
+  { ic: 'send', t: 'Drafted by Jordan C.', s: 'Jun 28, 2024 \u00B7 4:30 PM' }] }];
 
 
 
@@ -149,29 +150,29 @@ const CL_STEPS = [
 { id: 'attorney', label: 'Attorney Review', ic: 'gavel' },
 { id: 'cleared', label: 'Cleared', ic: 'check' }];
 
-const GREEN = '#16A34A', GRAY = '#CBD2DC', BLUE = '#0073E6', RED = '#D24B43';
+const GREEN = 'var(--success)', GRAY = '#CBD2DC', BLUE = 'var(--accent)', RED = 'var(--cat-red)';
 // returns {done, act, actC, badge, bC, bT}
 function stageMeta(stage) {
   switch (stage) {
-    case 'awaiting':return { done: 0, act: 0, actC: BLUE, badge: 'Awaiting screen', bC: '#64748B', bT: '#F2F5F9' };
-    case 'flagged':return { done: 1, act: 1, actC: RED, badge: 'Issues flagged', bC: RED, bT: '#FBEAE8' };
-    case 'ready':return { done: 2, act: -1, actC: GREEN, badge: 'Ready to route', bC: GREEN, bT: '#F0FDF4' };
-    case 'attorney':return { done: 2, act: 2, actC: BLUE, badge: 'Attorney review', bC: '#B5851C', bT: '#F8EFD9' };
-    case 'cleared':return { done: 3, act: 3, actC: BLUE, badge: 'Cleared for release', bC: GREEN, bT: '#F0FDF4' };
-    default:return { done: 0, act: 0, actC: BLUE, badge: '', bC: '#64748B', bT: '#F2F5F9' };}
+    case 'awaiting':return { done: 0, act: 0, actC: BLUE, badge: 'Awaiting screen', bC: 'var(--muted-foreground)', bT: '#F2F5F9' };
+    case 'flagged':return { done: 1, act: 1, actC: RED, badge: 'Issues flagged', bC: RED, bT: 'var(--cat-red-subtle)' };
+    case 'ready':return { done: 2, act: -1, actC: GREEN, badge: 'Ready to route', bC: GREEN, bT: 'var(--success-subtle)' };
+    case 'attorney':return { done: 2, act: 2, actC: BLUE, badge: 'Attorney review', bC: 'var(--brand-gold)', bT: 'var(--warning-tint)' };
+    case 'cleared':return { done: 3, act: 3, actC: BLUE, badge: 'Cleared for release', bC: GREEN, bT: 'var(--success-subtle)' };
+    default:return { done: 0, act: 0, actC: BLUE, badge: '', bC: 'var(--muted-foreground)', bT: '#F2F5F9' };}
 
 }
 function nodeColor(i, m) {return i < m.done ? GREEN : i === m.act ? m.actC : GRAY;}
 
 function ClAvatar({ id, size = 26 }) {
-  const p = CLP[id] || { initials: '?', color: '#64748B' };
-  return <span className="av" style={{ width: size, height: size, background: p.color, fontSize: Math.round(size * 0.38) }}>{p.initials}</span>;
+  const p = CLP[id] || { initials: '?', color: 'var(--muted-foreground)' };
+  return <span className="av" data-person={id} style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}>{p.initials}</span>;
 }
 
 // =================== Workspace shell ===================
 function ClearanceWorkspace({ setPage, flash }) {
   const [stmts, setStmts] = React.useState(CL_STATEMENTS);
-  const [openId, setOpenId] = React.useState(null);
+  const [openId, setOpenId] = React.useState(() => wsTake('clearance'));
 
   function update(id, fn) {setStmts((arr) => arr.map((s) => s.id === id ? fn(s) : s));}
   function applyF(id, fid) {update(id, (s) => ({ ...s, findings: s.findings.map((f) => f.id === fid ? { ...f, status: 'applied' } : f) }));}
@@ -206,26 +207,27 @@ function clScope(s) {
 function ClList({ stmts, setPage, onOpen, flash }) {
   const columns = [
     { label: 'Statement', render: (s) =>
-        <QTitle icon="megaphone" color="#16A34A" tint="#F0FDF4" title={s.title} sub={s.kind + (s.location ? ' · ' + s.location : '')} /> },
+        <QTitle icon="megaphone" color="var(--success)" tint="var(--success-subtle)" title={s.title} sub={s.kind + (s.location ? ' · ' + s.location : '')} /> },
     { label: 'Stage', width: 168, render: (s) => {
         const m = stageMeta(stageOf(s));
-        return <span style={{ fontSize: 12.5, fontWeight: 600, color: m.bC, background: m.bT, padding: '5px 11px', borderRadius: 999, whiteSpace: 'nowrap' }}>{m.badge}</span>; } },
+        return <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: m.bC, background: m.bT, padding: 'var(--space-1-5) var(--space-3)', borderRadius: 999, whiteSpace: 'nowrap' }}>{m.badge}</span>; } },
     { label: 'Owner', width: 150, render: (s) => <QPerson av={<ClAvatar id={s.author} size={24} />} name={CLP[s.author].name} /> },
     { label: 'Findings', width: 118, render: (s) => {
         const o = openCount(s), stage = stageOf(s);
-        if (!s.screened) return <span style={{ fontSize: 12.5, color: 'var(--ink-4)' }}>Not screened</span>;
-        if (o) return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: RED }}><Icon name="pen" size={13} sw={2} />{o} open</span>;
-        return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: GREEN }}><Icon name="check" size={14} sw={2.4} />Clear</span>; } },
-    { label: 'Date', width: 92, align: 'right', render: (s) => <span style={{ fontFamily: CL_MONO, fontSize: 12, color: 'var(--ink-4)' }}>{s.short}</span> },
+        if (!s.screened) return <span style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-4)' }}>Not screened</span>;
+        if (o) return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: RED }}><Icon name="pen" size={13} sw={2} />{o} open</span>;
+        return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: GREEN }}><Icon name="check" size={14} sw={2.4} />Clear</span>; } },
+    { label: 'Date', width: 92, align: 'right', render: (s) => <span style={{ fontFamily: CL_MONO, fontSize: 'var(--text-xs)', color: 'var(--ink-4)' }}>{s.short}</span> },
   ];
   return (
     <React.Fragment>
       <WsHeader name="Clearance" setPage={setPage}
         action={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)' }}>
+            {labActive('agent_delegate') &&
             <button className="btn btn-secondary" onClick={() => window.__openKickoff && window.__openKickoff('vesta', { label: 'Clearance screen' })}>
-              <Icon name="sparkle" size={16} style={{ color: '#16A34A' }} />Screen with VESTA
-            </button>
+              <Icon name="sparkle" size={16} style={{ color: 'var(--success)' }} />Screen with VESTA
+            </button>}
             <button className="btn btn-primary" onClick={() => flash && flash('Upload a statement to begin screening')}>
               <Icon name="plus" size={16} sw={2.2} />New statement
             </button>
@@ -240,16 +242,16 @@ function ClList({ stmts, setPage, onOpen, flash }) {
 
 function ClStepper() {
   return (
-    <div style={{ marginTop: 26, background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 16, padding: 6, boxShadow: '0 1px 2px rgba(29,53,87,.04)' }}>
+    <div style={{ marginTop: 'var(--space-6)', background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 16, padding: 'var(--space-1-5)', boxShadow: '0 1px 2px rgba(29,53,87,.04)' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', alignItems: 'stretch' }}>
         {CL_STEPS.map((st, i) =>
-        <div key={st.id} style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '16px 18px', borderRight: i < 3 ? `1px solid ${CL_LINE}` : '0', position: 'relative' }}>
-            <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--hover)', color: 'var(--ink-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+        <div key={st.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3-5)', padding: 'var(--space-4) var(--space-5)', borderRight: i < 3 ? `1px solid ${CL_LINE}` : '0', position: 'relative' }}>
+            <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--secondary)', color: 'var(--secondary-foreground)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
               <Icon name={st.ic} size={18} />
             </span>
             <div>
-              <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.08em', color: 'var(--ink-4)', textTransform: 'uppercase' }}>Step {i + 1}</div>
-              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)', marginTop: 2 }}>{st.label}</div>
+              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--ink-4)' }}>Step {i + 1}</div>
+              <div style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', marginTop: 'var(--space-0-5)' }}>{st.label}</div>
             </div>
             {i < 3 &&
           <span style={{ position: 'absolute', right: -9, top: '50%', transform: 'translateY(-50%)', zIndex: 1, background: '#fff', color: 'var(--ink-4)', display: 'flex' }}>
@@ -269,7 +271,7 @@ function ClTrack({ stage, h = 4 }) {
       {CL_STEPS.map((st, i) =>
       <React.Fragment key={st.id}>
           <span style={{ width: 11, height: 11, borderRadius: '50%', background: nodeColor(i, m), flex: 'none',
-          boxShadow: i === m.act ? `0 0 0 4px ${m.actC}22` : 'none' }}></span>
+          boxShadow: i === m.act ? `0 0 0 4px ${withAlpha(m.actC,'22')}` : 'none' }}></span>
           {i < 3 &&
         <span style={{ flex: 1, height: h, borderRadius: 2, background: i < m.done ? GREEN : '#E7E5DC' }}></span>}
         </React.Fragment>
@@ -286,35 +288,35 @@ function ClStatementCard({ s, onOpen }) {
   let foot = null;
   const footBase = { display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', flex: 'none' };
   if (stage === 'flagged') foot = <span style={{ ...footBase, color: RED }}><Icon name="pen" size={14} sw={2} />{open} open finding{open === 1 ? '' : 's'}</span>;else
-  if (stage === 'attorney') foot = <span style={{ ...footBase, color: '#B5851C' }}><Icon name="pen" size={14} sw={2} />{open} open finding{open === 1 ? '' : 's'}</span>;else
+  if (stage === 'attorney') foot = <span style={{ ...footBase, color: 'var(--brand-gold)' }}><Icon name="pen" size={14} sw={2} />{open} open finding{open === 1 ? '' : 's'}</span>;else
   if (stage === 'ready') foot = <span style={{ ...footBase, color: GREEN }}><Icon name="check" size={14} sw={2.4} />All findings resolved</span>;else
   if (stage === 'cleared') foot = <span style={{ ...footBase, color: GREEN }}><Icon name="check" size={15} sw={2.4} />Cleared</span>;
 
   return (
-    <div onClick={onOpen} style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 16, padding: '22px 26px', cursor: 'pointer',
+    <div onClick={onOpen} style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 16, padding: 'var(--space-6) var(--space-6)', cursor: 'pointer',
       boxShadow: '0 1px 2px rgba(29,53,87,.04)', transition: 'transform .15s, box-shadow .2s' }}
     onMouseEnter={(e) => {e.currentTarget.style.transform = 'translateY(-2px)';e.currentTarget.style.boxShadow = '0 10px 30px rgba(29,53,87,.10)';}}
     onMouseLeave={(e) => {e.currentTarget.style.transform = 'none';e.currentTarget.style.boxShadow = '0 1px 2px rgba(29,53,87,.04)';}}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
-        <span style={{ width: 44, height: 44, borderRadius: 12, background: '#F0FDF4', color: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', marginTop: 2 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-4)' }}>
+        <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--success-subtle)', color: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', marginTop: 'var(--space-0-5)' }}>
           <Icon name="megaphone" size={21} />
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
-            <h3 style={{ fontFamily: SERIF, fontSize: 21, fontWeight: 600, letterSpacing: '-.01em', margin: 0, color: 'var(--ink)', lineHeight: 1.25 }}>{s.title}</h3>
-            <span style={{ flex: 'none', fontSize: 12.5, fontWeight: 600, color: m.bC, background: m.bT, padding: '6px 12px', borderRadius: 999, whiteSpace: 'nowrap' }}>{m.badge}</span>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--space-4)' }}>
+            <h3 style={{ fontFamily: SERIF, fontSize: 'var(--text-lg)', fontWeight: 'var(--weight-semibold)', letterSpacing: '-.01em', margin: 0, color: 'var(--foreground)', lineHeight: 1.25 }}>{s.title}</h3>
+            <span style={{ flex: 'none', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: m.bC, background: m.bT, padding: 'var(--space-1-5) var(--space-3)', borderRadius: 999, whiteSpace: 'nowrap' }}>{m.badge}</span>
           </div>
-          <div style={{ fontSize: 13.5, color: 'var(--ink-3)', marginTop: 6 }}>
+          <div style={{ fontSize: 'var(--text-base)', color: 'var(--muted-foreground)', marginTop: 'var(--space-1-5)' }}>
             {s.kind}{s.location ? ' \u00B7 ' + s.location + ' \u2014 ' + s.date : ' \u00B7 ' + s.date}
           </div>
-          <div style={{ margin: '18px 0 16px' }}><ClTrack stage={stage} /></div>
-          <div style={{ borderTop: `1px solid ${CL_LINE}`, paddingTop: 14, display: 'flex', alignItems: 'center', gap: 16 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9, flex: 'none' }}>
-              <ClAvatar id={s.author} size={26} /><span style={{ fontSize: 13.5, color: 'var(--ink-2)', fontWeight: 500, whiteSpace: 'nowrap' }}>{author.name}</span>
+          <div style={{ margin: 'var(--space-5) 0 var(--space-4)' }}><ClTrack stage={stage} /></div>
+          <div style={{ borderTop: `1px solid ${CL_LINE}`, paddingTop: 'var(--space-3-5)', display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2-5)', flex: 'none' }}>
+              <ClAvatar id={s.author} size={26} /><span style={{ fontSize: 'var(--text-base)', color: 'var(--secondary-foreground)', fontWeight: 'var(--weight-medium)', whiteSpace: 'nowrap' }}>{author.name}</span>
             </span>
             {foot}
             <div style={{ flex: 1 }}></div>
-            <span style={{ fontFamily: CL_MONO, fontSize: 12.5, color: 'var(--ink-4)' }}>{s.short}</span>
+            <span style={{ fontFamily: CL_MONO, fontSize: 'var(--text-sm)', color: 'var(--ink-4)' }}>{s.short}</span>
           </div>
         </div>
       </div>
@@ -335,41 +337,41 @@ function ClReview({ s, onBack, onApply, onDismiss, onReopen, onRoute, onRunScree
       {/* sub header */}
       <div style={{ position: 'sticky', top: 'var(--header-h)', zIndex: 40, background: 'rgba(255,255,255,.85)', backdropFilter: 'blur(10px)',
         borderBottom: `1px solid ${CL_LINE}` }}>
-        <div style={{ maxWidth: 1320, margin: '0 auto', padding: '11px 28px', display: 'flex', alignItems: 'center', gap: 16 }}>
-          <button onClick={onBack} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: `1px solid ${CL_LINE}`, background: '#fff',
-            color: 'var(--ink-2)', fontSize: 13, fontWeight: 600, padding: '7px 13px', borderRadius: 9, cursor: 'pointer' }}>
+        <div style={{ maxWidth: 1320, margin: '0 auto', padding: 'var(--space-3) var(--space-8)', display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+          <button onClick={onBack} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', border: `1px solid ${CL_LINE}`, background: '#fff',
+            color: 'var(--secondary-foreground)', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', padding: 'var(--space-2) var(--space-3-5)', borderRadius: 9, cursor: 'pointer' }}>
             <Icon name="chevron_left" size={15} sw={2.2} />Press
           </button>
           <span style={{ width: 1, height: 26, background: CL_LINE }}></span>
-          <span style={{ width: 30, height: 30, borderRadius: 8, background: '#F0FDF4', color: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+          <span style={{ width: 30, height: 30, borderRadius: 8, background: 'var(--success-subtle)', color: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
             <Icon name="megaphone" size={16} />
           </span>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.title}</div>
-            <div style={{ fontSize: 11.5, color: 'var(--ink-4)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.kind}{s.location ? ' \u00B7 ' + s.location + ' \u2014 ' + s.date : ' \u00B7 ' + s.date}</div>
+            <div style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.title}</div>
+            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-4)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.kind}{s.location ? ' \u00B7 ' + s.location + ' \u2014 ' + s.date : ' \u00B7 ' + s.date}</div>
           </div>
           <ClStepPills stage={stage} />
         </div>
       </div>
 
-      <div style={{ maxWidth: 1320, margin: '0 auto', padding: '30px 28px 70px', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 392px', gap: 30, alignItems: 'start' }}>
+      <div style={{ maxWidth: 1320, margin: '0 auto', padding: 'var(--space-8) var(--space-8) var(--space-16)', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 392px', gap: 'var(--space-8)', alignItems: 'start' }}>
         {/* document */}
         <ClDoc s={s} active={active} setActive={setActive} />
 
         {/* findings panel */}
-        <div style={{ position: 'sticky', top: 'calc(var(--header-h) + 70px)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ position: 'sticky', top: 'calc(var(--header-h) + 70px)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3-5)' }}>
           {!s.screened ?
           <ClUnscreened s={s} onRunScreen={onRunScreen} /> :
           <React.Fragment>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-.01em' }}>AI screen findings</span>
-                <span style={{ fontSize: 12, fontWeight: 600, color: open ? RED : GREEN }}>{open ? open + ' open' : 'All resolved'}</span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-2-5)' }}>
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', letterSpacing: '-.01em' }}>AI screen findings</span>
+                <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: open ? RED : GREEN }}>{open ? open + ' open' : 'All resolved'}</span>
               </div>
               {s.findings.length === 0 &&
-            <div style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 14, padding: '26px 18px', textAlign: 'center' }}>
-                  <span style={{ width: 40, height: 40, borderRadius: 11, background: '#F0FDF4', color: GREEN, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={20} sw={2.4} /></span>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginTop: 10 }}>No issues found</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginTop: 3 }}>This statement screened clean against the case&rsquo;s privileged &amp; confidential materials.</div>
+            <div style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 14, padding: 'var(--space-6) var(--space-5)', textAlign: 'center' }}>
+                  <span style={{ width: 40, height: 40, borderRadius: 11, background: 'var(--success-subtle)', color: GREEN, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={20} sw={2.4} /></span>
+                  <div style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', marginTop: 'var(--space-2-5)' }}>No issues found</div>
+                  <div style={{ fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)', marginTop: 'var(--space-1)' }}>This statement screened clean against the case&rsquo;s privileged &amp; confidential materials.</div>
                 </div>}
               {s.findings.map((f) =>
             <ClFinding key={f.id} f={f} active={active === f.id}
@@ -377,22 +379,22 @@ function ClReview({ s, onBack, onApply, onDismiss, onReopen, onRoute, onRunScree
             onApply={() => onApply(s.id, f.id)} onDismiss={() => onDismiss(s.id, f.id)} onReopen={() => onReopen(s.id, f.id)} />
             )}
 
-              <div style={{ fontSize: 12, color: 'var(--ink-3)', lineHeight: 1.5, padding: '4px 2px' }}>
+              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', lineHeight: 1.5, padding: 'var(--space-1) var(--space-0-5)' }}>
                 Resolve or dismiss findings above, then route to counsel for final clearance. Counsel sees any findings you leave open.
               </div>
 
               {s.status === 'cleared' ?
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, background: '#F0FDF4', color: GREEN, fontSize: 14, fontWeight: 600, padding: '14px', borderRadius: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2-5)', background: 'var(--success-subtle)', color: GREEN, fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', padding: 'var(--space-3-5)', borderRadius: 12 }}>
                   <Icon name="check" size={17} sw={2.4} />Cleared for release
                 </div> :
             routed ?
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, background: '#F8EFD9', color: '#B5851C', fontSize: 14, fontWeight: 600, padding: '14px', borderRadius: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2-5)', background: 'var(--warning-tint)', color: 'var(--brand-gold)', fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', padding: 'var(--space-3-5)', borderRadius: 12 }}>
                   <Icon name="gavel" size={16} />With {CLP[s.counsel].name} for clearance
                 </div> :
 
             <button onClick={() => onRoute(s.id)}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, border: 0, background: INK_BTN, color: '#fff', fontSize: 14, fontWeight: 600,
-              padding: '15px', borderRadius: 12, cursor: 'pointer', width: '100%', boxShadow: '0 2px 8px rgba(29,53,87,.22)' }}>
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2-5)', border: 0, background: INK_BTN, color: '#fff', fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)',
+              padding: 'var(--space-4)', borderRadius: 12, cursor: 'pointer', width: '100%', boxShadow: '0 2px 8px rgba(29,53,87,.22)' }}>
                   <Icon name="send" size={16} />Route to {CLP[s.counsel].name} for clearance
                 </button>}
 
@@ -414,14 +416,14 @@ function ClStepPills({ stage }) {
         const c = done ? 'var(--primary)' : isActive ? 'var(--accent)' : GRAY;
         return (
           <React.Fragment key={st.id}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 4px' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', padding: 'var(--space-1-5) var(--space-1)' }}>
               <span style={{ width: 18, height: 18, borderRadius: '50%', background: done || isActive ? c : 'transparent',
                 border: done || isActive ? 'none' : `1.6px solid ${GRAY}`, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
                 {done ? <Icon name="check" size={11} sw={3} /> : isActive ? <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff' }}></span> : null}
               </span>
-              <span style={{ fontSize: 12, fontWeight: isActive ? 700 : 500, color: done || isActive ? 'var(--ink)' : 'var(--ink-4)', whiteSpace: 'nowrap' }}>{st.label}</span>
+              <span style={{ fontSize: 'var(--text-xs)', fontWeight: isActive ? 700 : 500, color: done || isActive ? 'var(--foreground)' : 'var(--ink-4)', whiteSpace: 'nowrap' }}>{st.label}</span>
             </span>
-            {i < 3 && <span style={{ width: 16, height: 2, borderRadius: 2, background: i < m.done ? 'var(--primary)' : 'var(--line)', margin: '0 2px' }}></span>}
+            {i < 3 && <span style={{ width: 16, height: 2, borderRadius: 2, background: i < m.done ? 'var(--primary)' : 'var(--border)', margin: '0 var(--space-0-5)' }}></span>}
           </React.Fragment>);
 
       })}
@@ -432,17 +434,17 @@ function ClStepPills({ stage }) {
 function ClDoc({ s, active, setActive }) {
   const byId = Object.fromEntries(s.findings.map((f) => [f.id, f]));
   return (
-    <div style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 18, padding: '54px 64px 60px', boxShadow: '0 1px 3px rgba(29,53,87,.05)', minHeight: 200 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.14em', color: '#16A34A', textTransform: 'uppercase', marginBottom: 22 }}>
+    <div style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 18, padding: 'var(--space-12) var(--space-16) var(--space-16)', boxShadow: '0 1px 3px rgba(29,53,87,.05)', minHeight: 200 }}>
+      <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--success)', marginBottom: 'var(--space-6)' }}>
         {s.forRelease ? 'For Immediate Release' : 'Internal \u2014 Not For Release'}
       </div>
-      <h1 style={{ fontFamily: SERIF, fontSize: 30, fontWeight: 700, letterSpacing: '-.015em', color: 'var(--ink)', lineHeight: 1.18, margin: 0 }}>{s.title}</h1>
+      <h1 style={{ fontFamily: SERIF, fontSize: 'var(--text-2xl)', fontWeight: 'var(--weight-semibold)', letterSpacing: '-.015em', color: 'var(--foreground)', lineHeight: 1.18, margin: 0 }}>{s.title}</h1>
       {s.location ?
-      <div style={{ fontFamily: CL_MONO, fontSize: 13, color: 'var(--ink-3)', margin: '20px 0 4px', letterSpacing: '.01em' }}>{s.location} &mdash; {s.date}</div> :
-      <div style={{ fontFamily: CL_MONO, fontSize: 13, color: 'var(--ink-3)', margin: '20px 0 4px' }}>{s.date}</div>}
-      <div style={{ height: 1, background: CL_LINE, margin: '18px 0 26px' }}></div>
+      <div style={{ fontFamily: CL_MONO, fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)', margin: 'var(--space-5) 0 var(--space-1)', letterSpacing: '.01em' }}>{s.location} &mdash; {s.date}</div> :
+      <div style={{ fontFamily: CL_MONO, fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)', margin: 'var(--space-5) 0 var(--space-1)' }}>{s.date}</div>}
+      <div style={{ height: 1, background: CL_LINE, margin: 'var(--space-5) 0 var(--space-6)' }}></div>
 
-      <div style={{ fontFamily: SERIF, fontSize: 17.5, lineHeight: 1.72, color: '#2A2C30' }}>
+      <div style={{ fontFamily: SERIF, fontSize: 'var(--text-lg)', lineHeight: 1.72, color: '#2A2C30' }}>
         {s.body.map((p, pi) =>
         <p key={pi} style={{ margin: pi ? '0 0 18px' : '0 0 18px', textWrap: 'pretty' }}>
             {p.runs.map((r, ri) => {
@@ -455,14 +457,14 @@ function ClDoc({ s, active, setActive }) {
             const on = active === f.id;
             return (
               <mark key={ri} onMouseEnter={() => setActive(f.id)} onMouseLeave={() => setActive(null)}
-              style={{ background: on ? sv.mark : sv.tint, color: 'inherit', borderRadius: 3, padding: '1px 2px',
+              style={{ background: on ? sv.mark : sv.tint, color: 'inherit', borderRadius: 3, padding: '1px var(--space-0-5)',
                 boxShadow: `inset 0 -2px 0 ${sv.color}`, cursor: 'pointer', transition: 'background .12s',
                 outline: on ? `2px solid ${sv.color}` : 'none', outlineOffset: 1 }}>{f.quote}</mark>);
 
           })}
           </p>
         )}
-        <div style={{ textAlign: 'center', color: 'var(--ink-4)', letterSpacing: '.3em', marginTop: 30, fontSize: 14 }}>{s.forRelease ? '# # #' : '\u2014 end \u2014'}</div>
+        <div style={{ textAlign: 'center', color: 'var(--ink-4)', letterSpacing: '.3em', marginTop: 'var(--space-8)', fontSize: 'var(--text-base)' }}>{s.forRelease ? '# # #' : '\u2014 end \u2014'}</div>
       </div>
     </div>);
 
@@ -470,17 +472,17 @@ function ClDoc({ s, active, setActive }) {
 
 function ClUnscreened({ s, onRunScreen }) {
   return (
-    <div style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 16, padding: '30px 22px', textAlign: 'center' }}>
-      <span style={{ width: 50, height: 50, borderRadius: 14, background: 'var(--violet-t)', color: 'var(--violet)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="sparkle" size={24} /></span>
-      <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)', marginTop: 14 }}>Not yet screened</div>
-      <div style={{ fontSize: 13, color: 'var(--ink-3)', marginTop: 6, lineHeight: 1.5 }}>
+    <div style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 16, padding: 'var(--space-8) var(--space-6)', textAlign: 'center' }}>
+      <span style={{ width: 50, height: 50, borderRadius: 14, background: 'var(--secondary)', color: 'var(--secondary-foreground)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="sparkle" size={24} /></span>
+      <div style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', marginTop: 'var(--space-3-5)' }}>Not yet screened</div>
+      <div style={{ fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)', marginTop: 'var(--space-1-5)', lineHeight: 1.5 }}>
         Run the AI screen to check this draft against the case&rsquo;s privileged &amp; confidential materials and the applicable conduct rules.
       </div>
-      <button onClick={() => onRunScreen(s.id)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, marginTop: 18, border: 0,
-        background: INK_BTN, color: '#fff', fontSize: 14, fontWeight: 600, padding: '13px 20px', borderRadius: 11, cursor: 'pointer', width: '100%', boxShadow: '0 2px 8px rgba(29,53,87,.22)' }}>
+      <button onClick={() => onRunScreen(s.id)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2-5)', marginTop: 'var(--space-5)', border: 0,
+        background: INK_BTN, color: '#fff', fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', padding: 'var(--space-3-5) var(--space-5)', borderRadius: 11, cursor: 'pointer', width: '100%', boxShadow: '0 2px 8px rgba(29,53,87,.22)' }}>
         <Icon name="sparkle" size={16} />Run AI screen
       </button>
-      <div style={{ marginTop: 22, textAlign: 'left' }}><ClHistory s={s} /></div>
+      <div style={{ marginTop: 'var(--space-6)', textAlign: 'left' }}><ClHistory s={s} /></div>
     </div>);
 
 }
@@ -490,52 +492,52 @@ function ClFinding({ f, active, onEnter, onLeave, onApply, onDismiss, onReopen }
   if (f.status === 'applied' || f.status === 'dismissed') {
     const applied = f.status === 'applied';
     return (
-      <div style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 13, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 11, opacity: .92 }}>
+      <div style={{ background: '#fff', border: `1px solid ${CL_LINE}`, borderRadius: 13, padding: 'var(--space-3) var(--space-3-5)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', opacity: .92 }}>
         <span style={{ width: 26, height: 26, borderRadius: 8, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: applied ? '#F0FDF4' : 'var(--hover)', color: applied ? GREEN : 'var(--ink-3)' }}>
+          background: applied ? 'var(--success-subtle)' : 'var(--secondary)', color: applied ? GREEN : 'var(--muted-foreground)' }}>
           <Icon name={applied ? 'check' : 'x'} size={15} sw={2.4} />
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-2)' }}>{f.cat}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>{applied ? 'Revision applied' : 'Dismissed \u2014 left for counsel'}</div>
+          <div style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--secondary-foreground)' }}>{f.cat}</div>
+          <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-4)' }}>{applied ? 'Revision applied' : 'Dismissed \u2014 left for counsel'}</div>
         </div>
-        <button onClick={onReopen} style={{ border: 0, background: 'transparent', color: 'var(--ink-3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}>Undo</button>
+        <button onClick={onReopen} style={{ border: 0, background: 'transparent', color: 'var(--muted-foreground)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', cursor: 'pointer', textDecoration: 'underline' }}>Undo</button>
       </div>);
 
   }
   return (
     <div onMouseEnter={onEnter} onMouseLeave={onLeave}
-    style={{ background: '#fff', border: `1.5px solid ${active ? sv.color : CL_LINE}`, borderRadius: 14, padding: '15px 16px',
-      boxShadow: active ? `0 6px 20px ${sv.color}22` : '0 1px 2px rgba(29,53,87,.04)', transition: '.15s' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 11 }}>
+    style={{ background: '#fff', border: `1.5px solid ${active ? sv.color : CL_LINE}`, borderRadius: 14, padding: 'var(--space-4) var(--space-4)',
+      boxShadow: active ? `0 6px 20px ${withAlpha(sv.color,'22')}` : '0 1px 2px rgba(29,53,87,.04)', transition: '.15s' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)', marginBottom: 'var(--space-3)' }}>
         <span style={{ width: 24, height: 24, borderRadius: 7, background: sv.tint, color: sv.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name={f.ic} size={14} /></span>
-        <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ink)' }}>{f.cat}</span>
-        <span style={{ fontSize: 10.5, fontWeight: 700, color: sv.color, background: sv.tint, padding: '2px 7px', borderRadius: 5 }}>{sv.label}</span>
+        <span style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>{f.cat}</span>
+        <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: sv.color, background: sv.tint, padding: 'var(--space-0-5) var(--space-2)', borderRadius: 5 }}>{sv.label}</span>
         <div style={{ flex: 1 }}></div>
-        <span style={{ fontFamily: CL_MONO, fontSize: 11, color: 'var(--ink-2)' }}>{f.rule}</span>
+        <span style={{ fontFamily: CL_MONO, fontSize: 'var(--text-xs)', color: 'var(--secondary-foreground)' }}>{f.rule}</span>
       </div>
-      <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 14, color: 'var(--ink-2)', lineHeight: 1.5, borderLeft: `3px solid ${sv.color}`, paddingLeft: 12, marginBottom: 11 }}>
+      <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'var(--text-base)', color: 'var(--secondary-foreground)', lineHeight: 1.5, borderLeft: `3px solid ${sv.color}`, paddingLeft: 'var(--space-3)', marginBottom: 'var(--space-3)' }}>
         &ldquo;{f.quote}&rdquo;
       </div>
-      <div style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.5, marginBottom: 12 }}>{f.why}</div>
+      <div style={{ fontSize: 'var(--text-sm)', color: 'var(--secondary-foreground)', lineHeight: 1.5, marginBottom: 'var(--space-3)' }}>{f.why}</div>
 
-      <div style={{ background: 'var(--accent-subtle)', border: '1px solid #CBDDF5', borderRadius: 10, padding: '11px 12px', marginBottom: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10.5, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: 6 }}>
+      <div style={{ background: 'var(--accent-subtle)', border: '1px solid #CBDDF5', borderRadius: 10, padding: 'var(--space-3) var(--space-3)', marginBottom: 'var(--space-3)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--accent)', marginBottom: 'var(--space-1-5)' }}>
           <Icon name="pen" size={12} sw={2} />Suggested revision
         </div>
-        <div style={{ fontSize: 13, color: '#1A3A5C', lineHeight: 1.5 }}>{f.rev}</div>
+        <div style={{ fontSize: 'var(--text-sm)', color: '#1A3A5C', lineHeight: 1.5 }}>{f.rev}</div>
       </div>
 
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button onClick={onApply} style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, border: 0, background: 'var(--primary)', color: '#fff',
-          fontSize: 13, fontWeight: 600, padding: '10px', borderRadius: 9, cursor: 'pointer' }}>
+      <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+        <button onClick={onApply} style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)', border: 0, background: 'var(--primary)', color: '#fff',
+          fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', padding: 'var(--space-2-5)', borderRadius: 9, cursor: 'pointer' }}>
           <Icon name="check" size={15} sw={2.4} />Apply revision
         </button>
-        <button onClick={onDismiss} style={{ border: `1px solid ${CL_LINE}`, background: '#fff', color: 'var(--ink-2)', fontSize: 13, fontWeight: 600, padding: '10px 16px', borderRadius: 9, cursor: 'pointer' }}>
+        <button onClick={onDismiss} style={{ border: `1px solid ${CL_LINE}`, background: '#fff', color: 'var(--secondary-foreground)', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', padding: 'var(--space-2-5) var(--space-4)', borderRadius: 9, cursor: 'pointer' }}>
           Dismiss
         </button>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 11, fontFamily: CL_MONO, fontSize: 11, color: 'var(--ink-4)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', marginTop: 'var(--space-3)', fontFamily: CL_MONO, fontSize: 'var(--text-xs)', color: 'var(--ink-4)' }}>
         <Icon name="paperclip" size={12} />{f.ref}
       </div>
     </div>);
@@ -545,17 +547,17 @@ function ClFinding({ f, active, onEnter, onLeave, onApply, onDismiss, onReopen }
 function ClHistory({ s }) {
   return (
     <div>
-      <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--ink-4)', margin: '8px 0 12px' }}>Routing history</div>
+      <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--ink-4)', margin: 'var(--space-2) 0 var(--space-3)' }}>Routing history</div>
       <div style={{ position: 'relative' }}>
         <div style={{ position: 'absolute', left: 12, top: 10, bottom: 10, width: 1.5, background: CL_LINE }}></div>
         {s.history.map((h, i) =>
-        <div key={i} style={{ display: 'flex', gap: 12, padding: '5px 0', position: 'relative' }}>
-            <span style={{ width: 25, height: 25, borderRadius: 7, background: 'var(--hover)', color: 'var(--ink-3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', zIndex: 1, boxShadow: `0 0 0 3px ${PAPER}` }}>
+        <div key={i} style={{ display: 'flex', gap: 'var(--space-3)', padding: 'var(--space-1-5) 0', position: 'relative' }}>
+            <span style={{ width: 25, height: 25, borderRadius: 7, background: 'var(--secondary)', color: 'var(--muted-foreground)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', zIndex: 1, boxShadow: `0 0 0 3px ${PAPER}` }}>
               <Icon name={h.ic} size={13} />
             </span>
-            <div style={{ paddingTop: 3 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 550, color: 'var(--ink-2)', lineHeight: 1.35 }}>{h.t}</div>
-              <div style={{ fontFamily: CL_MONO, fontSize: 11, color: 'var(--ink-4)', marginTop: 1 }}>{h.s}</div>
+            <div style={{ paddingTop: 'var(--space-1)' }}>
+              <div style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-medium)', color: 'var(--secondary-foreground)', lineHeight: 1.35 }}>{h.t}</div>
+              <div style={{ fontFamily: CL_MONO, fontSize: 'var(--text-xs)', color: 'var(--ink-4)', marginTop: 1 }}>{h.s}</div>
             </div>
           </div>
         )}

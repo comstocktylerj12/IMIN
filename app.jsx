@@ -1,6 +1,6 @@
 // app.jsx — root, routing, shared task state + AI agent integration
 function App(){
-  const [page, setPage] = React.useState('dashboard');
+  const [page, setPage] = React.useState(() => ((window.IMIN_PREFS||{}).startPage) || 'dashboard');
   const [tasks, setTasks] = React.useState(TASKS);
   const [selectedTask, setSelectedTask] = React.useState(null);
   const [creating, setCreating] = React.useState(false);
@@ -10,7 +10,7 @@ function App(){
   const [deviceId, setDeviceId] = React.useState(null);
   const [topicId, setTopicId] = React.useState(null);
   const [entityId, setEntityId] = React.useState(null);
-  const [dashRole, setDashRole] = React.useState(() => { try { return localStorage.getItem('imin_dash_role') || 'investigator'; } catch(e) { return 'investigator'; } });
+  const [dashRole, setDashRole] = React.useState(() => { try { return localStorage.getItem('imin_dash_role') || (window.IMIN_PREFS||{}).dashRole || 'investigator'; } catch(e) { return 'investigator'; } });
   const [aiQuery, setAiQuery] = React.useState('');
   function changeDashRole(r){ setDashRole(r); try { localStorage.setItem('imin_dash_role', r); } catch(e) {} }
 
@@ -19,14 +19,20 @@ function App(){
   const [runId, setRunId] = React.useState(null);            // open run detail
   const [newReq, setNewReq] = React.useState(false);         // "New request" chooser
   const [kickoff, setKickoff] = React.useState(null);        // {agentId, prefill}
-  const [askAI, setAskAI] = React.useState(false);           // Ask AI drawer
+  // Ask Donovan: docked right panel, stays open across pages, resizable (width remembered)
+  const [donovan, setDonovan] = React.useState(()=>{ try{ return localStorage.getItem('imin_donovan_open')==='1'; }catch(e){ return false; } });
+  const [donovanW, setDonovanW] = React.useState(()=>{ try{ return Math.max(320,Math.min(640,+localStorage.getItem('imin_donovan_w')||400)); }catch(e){ return 400; } });
+  const [vw, setVw] = React.useState(window.innerWidth);
+  React.useEffect(()=>{ const r=()=>setVw(window.innerWidth); window.addEventListener('resize',r); return ()=>window.removeEventListener('resize',r); },[]);
+  React.useEffect(()=>{ try{ localStorage.setItem('imin_donovan_open', donovan?'1':'0'); localStorage.setItem('imin_donovan_w', String(donovanW)); }catch(e){} },[donovan, donovanW]);
+  function toggleDonovan(v){ setDonovan(o=> typeof v==='boolean' ? v : !o); }
   const agentProps = { glyph:t.glyph, framing:t.framing, flat:t.flat, convergence:t.convergence };
 
-  function openRun(id){ setRunId(id); setPage('agentrun'); }
+  function openRun(id){ if(!labActive('agent_fleet')) return; setRunId(id); setPage('agentrun'); }
   function openNewRequest(){ setNewReq(true); }
   function goAgents(){ window.__tasksView='fleet'; setPage('tasks'); }
   window.__goAgents = goAgents;
-  function openKickoff(agentId, prefill){ setNewReq(false); setKickoff({agentId:agentId||null, prefill:prefill||null}); }
+  function openKickoff(agentId, prefill){ if(!labActive('agent_delegate')) return; setNewReq(false); setKickoff({agentId:agentId||null, prefill:prefill||null}); }
   function launchAgent(agentId, mode){
     setKickoff(null);
     const code = AGENTS[agentId].code;
@@ -49,20 +55,67 @@ function App(){
   window.__openRun = openRun;
   window.__agentTweaks = agentProps;
   window.__setPage = setPage;
-  window.__openAskAI = ()=>setAskAI(true);
+  window.__flash = (m, tone)=>flash(m, tone);
+  window.__openAskAI = ()=>setDonovan(true);
+  window.__toggleDonovan = toggleDonovan;
+  const [focus, setFocus] = React.useState(null); // e.g. the file open in the results viewer
+  window.__setFocus = setFocus;
   window.__openTasks = (o={})=>{ window.__tasksView=o.view||'board'; window.__tasksAsg=o.asg||null; window.__tasksWf=o.wf||null; setPage('tasks'); };
 
-  React.useEffect(()=>{ window.scrollTo({top:0}); }, [page, runId]);
+  // the app handles scroll itself: every page opens at the top (the browser must not restore an old position)
+  React.useEffect(()=>{ try{ history.scrollRestoration='manual'; }catch(e){} },[]);
+  React.useEffect(()=>{ window.scrollTo(0,0); const r=requestAnimationFrame(()=>window.scrollTo(0,0)); return ()=>cancelAnimationFrame(r); }, [page, runId]);
 
   function moveTask(id, col){ setTasks(ts=>ts.map(t=>t.id===id?{...t,col}:t)); }
   function openTask(id){ setSelectedTask(id); }
   function addTask(t){ setTasks(ts=>[t,...ts]); flash('Task created'); }
-  function flash(msg){ setToast(msg); clearTimeout(window.__t); window.__t=setTimeout(()=>setToast(null),2400); }
+  // toast tone: pass one, or it's inferred from the wording (errors and limits aren't shown as success)
+  function flash(msg, tone){
+    const t = tone || (/\b(must|can.?t|couldn.?t|cannot|failed|error|invalid|too large)\b/i.test(msg) ? 'error'
+      : /\b(coming soon|not available|preview|nothing to)\b/i.test(msg) ? 'info' : 'success');
+    setToast({msg, tone:t}); clearTimeout(window.__t); window.__t=setTimeout(()=>setToast(null), t==='error'?4000:2400);
+  }
 
   const task = tasks.find(t=>t.id===selectedTask);
 
+  // page header (breadcrumbs + name) for every page except the dashboard; workspace pages draw their own via WsHeader
+  const CEX = 'Content Explorer', ROOT = {label:'Search', page:'explore'};
+  const nameOf = (list,id)=>((list||[]).find(x=>x.id===id)||{}).name;
+  const META = {
+    // Content Explorer: title stays, crumbs show the subpage
+    explore:  {title:CEX, crumbs:[ROOT]},
+    aisearch: {title:CEX, crumbs:[ROOT,{label:'AI answer'}]},
+    entity:   {title:CEX, crumbs:[ROOT,{label:((typeof SUBJ_BY_ID!=='undefined'&&SUBJ_BY_ID[entityId])||{}).name||'Entity profile'}]},
+    device:   {title:CEX, crumbs:[ROOT,{label:nameOf(typeof DEVICES!=='undefined'&&DEVICES, deviceId)||'Device'}]},
+    topic:    {title:CEX, crumbs:[ROOT,{label:nameOf(typeof TOPICS!=='undefined'&&TOPICS, topicId)||'Topic'}]},
+    // Tasks has one subpage (an agent run)
+    tasks:    {title:'Tasks', tour:'tasks-title'},
+    agentrun: {title:'Tasks', crumbs:[{label:'Board',page:'tasks'},{label:'Agent run'}]},
+    // single pages: title only
+    profile:  {title:(PEOPLE[profileId]||{}).name||'Profile'},
+    metrics:  {title:'Metrics'},
+    tools:    {title:'Tools'},
+    termbase: {title:'Term base'},
+    labs:     {title:'Labs'},
+    myprofile:{title:'My profile'},
+    preferences:{title:'Preferences', crumbs:[{label:'My profile', page:'myprofile'}]},
+    'ai-search':{title:'AI Search'},
+  };
+  const meta = META[page];
+  // what Donovan is looking at
+  const wsName = (typeof WORKSPACES!=='undefined' && (WORKSPACES.find(w=>w.id===page)||{}).name);
+  const ctxLabel = page==='dashboard' ? (dashRole==='translator' ? 'Dashboard › Translation queue' : 'Dashboard')
+    : meta ? meta.title + (meta.crumbs && meta.crumbs.length ? ' › ' + meta.crumbs[meta.crumbs.length-1].label : '')
+    : (wsName ? wsName + ' › Queue' : 'This page');
+  const donovanCtx = {page, role:dashRole, focus, label: page==='search' ? 'Content Explorer › '+(focus||'Results for “'+searchQuery+'”') : ctxLabel};
+  // available width for page content → stack layouts when the panel squeezes it
+  const mainW = vw - (donovan ? donovanW : 0);
+  const mainCls = 'main-col' + (mainW < 1100 ? ' lt1100' : '') + (mainW < 860 ? ' lt860' : '') + (mainW < 640 ? ' lt640' : '');
+
+  useLabsTick();
   let body;
-  if(page==='agentrun') body=<AgentRunDetail runId={runId} setPage={setPage} flash={flash} {...agentProps}/>;
+  if(page==='prep' || (isWorkspaceId(page) && !wsEnabled(page))) body=<WorkspaceOff id={page} setPage={setPage}/>;
+  else if(page==='agentrun' && labActive('agent_fleet')) body=<AgentRunDetail runId={runId} setPage={setPage} flash={flash} {...agentProps}/>;
   else if(page==='dashboard') body=<Dashboard setPage={setPage} openTask={openTask} openCreate={openNewRequest} role={dashRole}/>;
   else if(page==='tasks') body=<TasksPage tasks={tasks} moveTask={moveTask} openTask={openTask} openCreate={openNewRequest} openKickoff={openKickoff} openRun={openRun} flash={flash} {...agentProps}/>;
   else if(page==='metrics') body=<MetricsPage/>;
@@ -70,6 +123,7 @@ function App(){
   else if(page==='explore') body=<ExplorePage setPage={setPage} openCreate={openNewRequest} flash={flash} onSearch={runSearch} openPerson={openPerson} openDevice={openDevice} openTopic={openTopic} openEntity={openEntity} onAISearch={runAISearch}/>;
   else if(page==='profile') body=<PersonProfile id={profileId} setPage={setPage} openTask={openTask} openDevice={openDevice} flash={flash}/>;
   else if(page==='entity') body=<EntityProfile id={entityId} setPage={setPage} openEntity={openEntity} flash={flash}/>;
+  else if(page==='preferences') body=<PreferencesPage setPage={setPage}/>;
   else if(page==='myprofile') body=<MyProfile setPage={setPage} openTask={openTask} openDevice={openDevice} flash={flash}/>;
   else if(page==='labs') body=<LabsPage setPage={setPage} flash={flash}/>;
   else if(page==='termbase') body=<TermbaseWorkspace setPage={setPage} flash={flash}/>;
@@ -77,37 +131,51 @@ function App(){
   else if(page==='topic') body=<TopicDetail id={topicId} setPage={setPage} openDevice={openDevice} openPerson={openPerson} flash={flash}/>;
   else if(page==='clearance') body=<ClearanceWorkspace setPage={setPage} flash={flash} openKickoff={openKickoff} {...agentProps}/>;
   else if(page==='memos') body=<MemosWorkspace setPage={setPage} flash={flash}/>;
-  else if(page==='prep') body=<PrepWorkspace setPage={setPage} flash={flash}/>;
   else if(page==='briefings') body=<BriefingsWorkspace setPage={setPage} flash={flash}/>;
+  else if(page==='le2') body=<LE2Workspace setPage={setPage} flash={flash} role={dashRole}/>;
   else if(page==='knowledge') body=<KnowledgeWorkspace setPage={setPage} flash={flash}/>;
   else if(page==='upload') body=<DataUploadWorkspace setPage={setPage} flash={flash}/>;
-  else if(page==='search') body=<SearchResults query={searchQuery} setPage={setPage} onSearch={runSearch}/>;
-  else if(page==='aisearch') body=<AISearchPage query={aiQuery} setPage={setPage} onSearch={runSearch} openEntity={openEntity} flash={flash}/>;
+  else if(page==='search') body=<ResultsPage key={searchQuery} query={searchQuery} setPage={setPage} onSearch={runSearch}/>;
+  else if(page==='aisearch' && labActive('ai_search_mode')) body=<AISearchPage query={aiQuery} setPage={setPage} onSearch={runSearch} openEntity={openEntity} flash={flash}/>;
   else if(page==='review') body=<ReviewQueue setPage={setPage} flash={flash} folderName={window.__reviewFolder} openKickoff={openKickoff} {...agentProps}/>;
+  else if(page==='agentrun') body=<Dashboard setPage={setPage} openTask={openTask} openCreate={openNewRequest} role={dashRole}/>;
+  else if(page==='ai-search') body=<AiSearchSoon setPage={setPage}/>;
+  else if(page==='aisearch') body=<SearchResults query={aiQuery||searchQuery} setPage={setPage} onSearch={runSearch}/>;
   else body=<WorkspaceDetail id={page} setPage={setPage} openTask={openTask} openCreate={openNewRequest} flash={flash} onSearch={runSearch}/>;
 
   return (
     <React.Fragment>
       <div className="mesh-bg"></div>
       <div className="shell">
-        <Header page={page} setPage={setPage} onCreate={openNewRequest} onSearch={runSearch} openRun={openRun} dashRole={dashRole} setDashRole={changeDashRole} {...agentProps}/>
-        {body}
+        <Header page={page} setPage={setPage} onCreate={openNewRequest} onSearch={runSearch} openRun={openRun} dashRole={dashRole} setDashRole={changeDashRole}
+          donovanOpen={donovan} toggleDonovan={()=>toggleDonovan()} {...agentProps}/>
+        <div style={{display:'flex',alignItems:'flex-start'}}>
+          <div className={mainCls} style={{flex:1,minWidth:0}}>
+            {meta && page!=='tasks' && <PageHeader crumbs={meta.crumbs} title={meta.title} tour={meta.tour} setPage={setPage}/>}
+            {body}
+          </div>
+          {donovan && <DonovanPanel ctx={donovanCtx} width={donovanW} setWidth={setDonovanW} onClose={()=>setDonovan(false)}/>}
+        </div>
       </div>
       {task && <TaskDrawer task={task} onClose={()=>setSelectedTask(null)} moveTask={moveTask}/>}
       {creating && <CreateModal onClose={()=>setCreating(false)} onCreate={addTask}/>}
       {newReq && <NewRequestModal onClose={()=>setNewReq(false)} onDelegate={openKickoff} onTeamRequest={teamRequest} {...agentProps}/>}
       {kickoff && <KickoffModal onClose={()=>setKickoff(null)} agentId={kickoff.agentId} prefill={kickoff.prefill} launch={launchAgent} {...agentProps}/>}
-      {askAI && <AskAIDrawer onClose={()=>setAskAI(false)} openRun={openRun} {...agentProps}/>}
       <AgentTweaks t={t} setTweak={setTweak}/>
       <ExperimentalGlobal/>
-      {toast && (
-        <div className="pop" style={{position:'fixed',bottom:26,left:'50%',transform:'translateX(-50%)',zIndex:400,
-          background:'var(--ink)',color:'#fff',padding:'11px 18px',borderRadius:11,fontSize:13.5,fontWeight:550,
-          display:'flex',alignItems:'center',gap:9,boxShadow:'var(--shadow-lg)'}}>
-          <span style={{width:18,height:18,borderRadius:'50%',background:'var(--lime)',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="check" size={12} sw={3} style={{color:'#fff'}}/></span>
-          {toast}
-        </div>
-      )}
+      {/* toast — persistent live region so screen readers announce every message */}
+      <div role="status" aria-live="polite" aria-atomic="true" style={{position:'fixed',bottom:26,left:'50%',transform:'translateX(-50%)',zIndex:'var(--z-toast)'}}>
+        {toast && (() => {
+          const T = {success:{bg:'var(--success)',icon:'check'}, info:{bg:'var(--accent)',icon:'info'},
+                     warning:{bg:'var(--warning)',icon:'alert'}, error:{bg:'var(--destructive)',icon:'alert'}}[toast.tone] || {bg:'var(--success)',icon:'check'};
+          return (
+            <div className="pop" style={{background:'var(--foreground)',color:'#fff',padding:'var(--space-3) var(--space-5)',borderRadius:11,fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',
+              display:'flex',alignItems:'center',gap:'var(--space-2-5)',boxShadow:'var(--shadow-lg)',whiteSpace:'nowrap'}}>
+              <span aria-hidden="true" style={{width:18,height:18,borderRadius:'50%',background:T.bg,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={T.icon} size={12} sw={2.6} style={{color:'#fff'}}/></span>
+              <span className="sr-only">{toast.tone==='error'?'Error: ':toast.tone==='warning'?'Warning: ':''}</span>{toast.msg}
+            </div>);
+        })()}
+      </div>
     </React.Fragment>
   );
 }

@@ -2,16 +2,16 @@
 
 // ---- generic board columns (shown for "All tasks") ----
 const GEN_COLS = [
-  { id: 'todo', label: 'To do', accent: '#64748B' },
-  { id: 'in_progress', label: 'In progress', accent: '#0073E6' },
-  { id: 'blocked', label: 'Blocked / waiting', accent: '#DC2626' },
-  { id: 'done', label: 'Done', accent: '#16A34A', tail: true }];
+  { id: 'todo', label: 'To do', accent: 'var(--muted-foreground)' },
+  { id: 'in_progress', label: 'In progress', accent: 'var(--accent)' },
+  { id: 'blocked', label: 'Blocked / waiting', accent: 'var(--destructive)' },
+  { id: 'done', label: 'Done', accent: 'var(--success)', tail: true }];
 
 
 // ---- workflows, each with its own pipeline columns ----
 const WF = {
   press: {
-    label: 'Press clearance', icon: 'megaphone', color: '#16A34A', tint: '#F0FDF4',
+    label: 'Press clearance', icon: 'megaphone', color: 'var(--success)', tint: 'var(--success-subtle)',
     cols: [
     { id: 'intake', label: 'Intake' },
     { id: 'airev', label: 'AI risk review' },
@@ -19,7 +19,7 @@ const WF = {
     { id: 'cleared', label: 'Cleared', tail: true }] },
 
   relevance: {
-    label: 'Relevance coding', icon: 'inbox', color: '#0073E6', tint: '#EBF4FF',
+    label: 'Relevance coding', icon: 'inbox', color: 'var(--accent)', tint: 'var(--accent-subtle)',
     cols: [
     { id: 'queue', label: 'Review queue' },
     { id: 'first', label: 'First-level' },
@@ -27,7 +27,7 @@ const WF = {
     { id: 'coded', label: 'Coded', tail: true }] },
 
   brief: {
-    label: 'Brief review', icon: 'pen', color: '#E1574F', tint: '#FDEBEA',
+    label: 'Brief review', icon: 'pen', color: 'var(--cat-red)', tint: 'var(--cat-red-subtle)',
     cols: [
     { id: 'draft', label: 'Drafting' },
     { id: 'counsel', label: 'Counsel review' },
@@ -35,7 +35,7 @@ const WF = {
     { id: 'filed', label: 'Filed', tail: true }] },
 
   privilege: {
-    label: 'Privilege sign-off', icon: 'shield', color: '#B5851C', tint: '#F8F0DA',
+    label: 'Privilege sign-off', icon: 'shield', color: 'var(--brand-gold)', tint: '#F8F0DA',
     cols: [
     { id: 'flagged', label: 'Flagged' },
     { id: 'review', label: 'Privilege review' },
@@ -43,7 +43,7 @@ const WF = {
     { id: 'signed', label: 'Signed off', tail: true }] },
 
   deposition: {
-    label: 'Deposition prep', icon: 'mic', color: '#475569', tint: '#F1F5F9',
+    label: 'Deposition prep', icon: 'mic', color: 'var(--secondary-foreground)', tint: 'var(--secondary)',
     cols: [
     { id: 'outline', label: 'Outline' },
     { id: 'exhibits', label: 'Exhibits' },
@@ -51,7 +51,7 @@ const WF = {
     { id: 'ready', label: 'Depo-ready', tail: true }] },
 
   production: {
-    label: 'Production sign-off', icon: 'layers', color: '#2E8B8B', tint: '#E1F2F2',
+    label: 'Production sign-off', icon: 'shield_check', color: 'var(--cat-teal)', tint: 'var(--cat-teal-subtle)',
     cols: [
     { id: 'stage', label: 'Staging' },
     { id: 'qc', label: 'Conversion / QC' },
@@ -61,60 +61,63 @@ const WF = {
 
 
 const WF_ORDER = ['press', 'relevance', 'brief', 'privilege', 'deposition', 'production'];
+// each workflow's home workspace: a card opens its item there
+const WF_HOME = { press: 'clearance', relevance: 'review', brief: 'memos', privilege: 'review', deposition: 'briefings', production: 'review', translation: 'le2' };
 
-const PRI_COLOR = { urgent: '#DC2626', high: '#C58A1E' };
+const PRI_COLOR = { urgent: 'var(--destructive)', high: 'var(--brand-gold)' };
 
 // people for this board (name + initials + color)
 const P = {
-  jordan: { name: 'Jordan Cole', initials: 'JC', color: '#1D3557' },
-  okafor: { name: 'A. Okafor', initials: 'AO', color: '#1D3557' },
-  park: { name: 'L. Park', initials: 'LP', color: '#1D3557' },
-  team: { name: 'Review team', initials: 'RT', color: '#1D3557' },
-  self: { name: 'Self', initials: 'TC', color: '#0073E6' },
-  foster: { name: 'D. Foster', initials: 'DF', color: '#1D3557' },
+  jordan: { name: 'Jordan Cole', initials: 'JC', color: 'var(--primary)' },
+  okafor: { name: 'Ade Okafor', initials: 'AO', color: 'var(--primary)' },
+  park: { name: 'Lisa Park', initials: 'LP', color: 'var(--primary)' },
+  team: { name: 'Review team', initials: 'RT', color: 'var(--primary)' },
+  self: { name: 'Tyler Chen', initials: 'TC', color: 'var(--accent)' },
+  foster: { name: 'Dana Foster', initials: 'DF', color: 'var(--primary)' },
   mine: true };
+Object.entries(P).forEach(([k, p]) => { if (p && typeof p === 'object' && k !== 'team') { p.full = p.name; p.name = shortName(p.name); } });
 
 
 // wf: workflow id · g: generic column · w: workflow column · pri · due · tone · done · doneDate · mine
 function wt(id, wf, g, w, title, desc, who, opts = {}) {
-  return { id, wf, g, w, title, desc, who, pri: opts.pri || null,
+  return { id, wf, g, w, title, desc, who, ref: opts.ref || null, pri: opts.pri || null,
     due: opts.due || '', tone: opts.tone || null, done: !!opts.done, doneDate: opts.doneDate || '', mine: !!opts.mine };
 }
 
 const WF_TASKS = [
 wt('M1', 'press', 'todo', 'airev', 'Clear press release — MSJ filing',
 '5 AI findings open · 2 high-risk (privilege + Rule 3.6)', 'jordan',
-{ pri: 'urgent', due: 'today', tone: 'today', mine: true }),
+{ ref: 's1', pri: 'urgent', due: 'today', tone: 'today', mine: true }),
 wt('M2', 'brief', 'todo', 'counsel', 'Review draft — Motion for Summary Judgment',
 'Argument section needs counsel review before filing', 'okafor',
-{ pri: 'high', due: 'in 2d' }),
+{ ref: 'M-3041', pri: 'high', due: 'in 2d' }),
 wt('M3', 'privilege', 'todo', 'review', 'Privilege sign-off — 12 flagged documents',
 'GC separation memo & related A/C communications for the log', 'park',
-{ pri: 'high', due: 'in 5d' }),
+{ ref: 'd3', pri: 'high', due: 'in 5d' }),
 wt('M4', 'relevance', 'todo', 'qc', 'Second-level review — VANT-PROD-002 hot docs',
 'Confirm relevance calls on 8 documents flagged hot', 'team',
-{ due: 'in 7d' }),
+{ ref: 'd2', due: 'in 7d' }),
 wt('M5', 'deposition', 'in_progress', 'exhibits', 'Prep outline — Henderson deposition',
 'Cross-reference exhibits to the chronology before 7/9', 'self',
-{ pri: 'high', due: 'in 6d', mine: true }),
+{ ref: 'bk1', pri: 'high', due: 'in 6d', mine: true }),
 wt('M6', 'press', 'in_progress', 'counsel', 'Review media statement — depositions',
 '1 minor accuracy finding; awaiting your clearance', 'jordan',
-{ due: 'tomorrow', tone: 'tomorrow', mine: true }),
+{ ref: 's2', due: 'tomorrow', tone: 'tomorrow', mine: true }),
 wt('M7', 'relevance', 'blocked', 'qc', 'Resolve coding conflicts — Caldwell custodian',
 'Two reviewers disagree on 4 documents; needs your call', 'team',
-{ due: 'in 8d', mine: true }),
+{ ref: 'd4', due: 'in 8d', mine: true }),
 wt('M8', 'production', 'blocked', 'qc', 'Sign off — PLF-PROD-003 before service',
 'Waiting on vendor TIFF conversion to complete', 'foster',
-{ due: 'in 9d' }),
+{ ref: 'd5', due: 'in 9d' }),
 wt('M9', 'deposition', 'done', 'ready', 'Reviewed — Caldwell deposition designations',
 'Designations & counter-designations finalized', 'okafor',
-{ pri: 'high', done: true, doneDate: 'Jun 26, 24' }),
+{ ref: 'bk2', pri: 'high', done: true, doneDate: 'Jun 26, 24' }),
 wt('M10', 'press', 'done', 'cleared', 'Cleared — initial filing press release',
 'Approved & released 4/11', 'jordan',
-{ done: true, doneDate: 'Apr 10, 24' }),
+{ ref: 's3', done: true, doneDate: 'Apr 10, 24' }),
 wt('M11', 'brief', 'done', 'filed', 'Approve — Motion in Limine (Atlas materials)',
 'Cleared for filing', 'park',
-{ done: true, doneDate: 'Jun 27, 24' })];
+{ ref: 'M-3038', done: true, doneDate: 'Jun 27, 24' })];
 
 
 const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace";
@@ -122,7 +125,9 @@ const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospac
 function TasksPage({ openCreate, openTask, openRun, flash, glyph='diamond', framing='codename', flat=false }) {
   const [view, setView] = React.useState((window.__tasksView)||'board'); // board | fleet | calendar
   const [scope, setScope] = React.useState('teams'); // teams | mine
-  const [asg, setAsg] = React.useState(window.__tasksAsg||'all'); // all | people | agents
+  const [asgPick, setAsg] = React.useState(window.__tasksAsg||'all'); // all | people | agents
+  const fleetOn = labActive('agent_fleet');
+  const asg = fleetOn ? asgPick : 'people'; // agent runs only exist with the AI agent fleet Lab on
   const [wf, setWf] = React.useState(window.__tasksWf||'all'); // all | <workflow id>
   const [items, setItems] = React.useState(WF_TASKS);
   React.useEffect(()=>{
@@ -132,7 +137,10 @@ function TasksPage({ openCreate, openTask, openRun, flash, glyph='diamond', fram
   },[]);
 
   // scope filter (Only Mine / My Teams) is independent of the workflow chips
-  const scoped = scope === 'mine' ? items.filter((t) => t.mine) : items;
+  // translation tasks from Language Exploitation join the board as their own workflow
+  const leCards = (typeof useLeTaskCards !== 'undefined') ? useLeTaskCards() : [];
+  const allItems = leCards.length ? [...items, ...leCards] : items;
+  const scoped = scope === 'mine' ? allItems.filter((t) => t.mine) : allItems;
 
   // open = not done; counts used by the workflow chips
   const wfCount = (id) => scoped.filter((t) => t.wf === id && !t.done).length;
@@ -144,96 +152,57 @@ function TasksPage({ openCreate, openTask, openRun, flash, glyph='diamond', fram
   const colKey = isWf ? 'w' : 'g';
   const boardTasks = isWf ? scoped.filter((t) => t.wf === wf) : scoped;
 
-  function moveTask(id, colId) {
-    setItems((arr) => arr.map((t) => t.id === id ? { ...t, [colKey]: colId, done: colKey === 'g' ? colId === 'done' : t.done } : t));
-  }
+  // tasks move through their workflow inside each workspace, so the board is read-only: a card opens its item
+  function moveTask() {}
 
-  const subtitle = isWf ?
-  `${WF[wf].label} pipeline · ${boardTasks.length} matter${boardTasks.length === 1 ? '' : 's'} in flight` :
-  `${allOpen} open across ${GEN_COLS.length - 1} stages · ${scoped.filter((t) => t.tone).length} due within 48h`;
+  const due48 = scoped.filter((t) => !t.done && t.tone).length;
+  const summary = isWf
+    ? `${boardTasks.filter((t) => !t.done).length} open in ${WF[wf].label}`
+    : `${allOpen} open across ${GEN_COLS.length - 1} stages · ${due48} due within 48h`;
+  const wfList = [...WF_ORDER].filter((id) => WF[id]);
 
   return (
     <div className="rise">
-      <div style={{ position: 'relative', overflow: 'hidden', borderBottom: '1px solid var(--line)', background: 'rgba(255,255,255,.4)' }}>
-        <HeroPattern opacity={0.7} />
-        <div className="page" style={{ position: 'relative', zIndex: 1, paddingTop: 30, paddingBottom: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
-            <div>
-              <h1 style={{ fontSize: 25, fontWeight: 700, letterSpacing: '-.03em', margin: 0, color: 'var(--ink)' }} data-tour="tasks-title">Tasks</h1>
-              <p className="sec" style={{ fontSize: 14, margin: '5px 0 0' }}>{subtitle}</p>
-            </div>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <div style={{ display: 'flex', gap: 3, background: '#EEF1F6', padding: 3, borderRadius: 9 }} data-tour="tasks-views">
-                {[['board', 'columns', 'Board'], ['fleet', 'list', 'List'], ['calendar', 'calendar', 'Calendar']].map(([id, ic, lb]) =>
-                <button key={id} onClick={() => setView(id)} style={{ display: 'flex', alignItems: 'center', gap: 6, border: 0,
-                  background: view === id ? '#fff' : 'transparent', color: view === id ? 'var(--ink)' : 'var(--ink-3)', fontSize: 13, fontWeight: 550,
-                  padding: '7px 13px', borderRadius: 7, cursor: 'pointer', boxShadow: view === id ? 'var(--shadow-sm)' : 'none', transition: '.12s' }}>
-                    <Icon name={ic} size={15} />{lb}</button>
-                )}
-              </div>
-              <button className="btn btn-primary" data-tour="tasks-new" onClick={openCreate}><Icon name="plus" size={16} sw={2.2} />New Request</button>
-            </div>
-          </div>
+      <PageHeader title="Tasks" tour="tasks-title"
+        extra={<span className="muted" style={{ fontSize: 'var(--text-sm)', whiteSpace: 'nowrap' }}>{summary}</span>}
+        action={<button className="btn btn-primary" data-tour="tasks-new" onClick={openCreate}><Icon name="plus" size={16} sw={2.2} />New request</button>} />
 
-          {/* scope row */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 0 0', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', gap: 3, background: '#EEF1F6', padding: 3, borderRadius: 9 }}>
-              {[['mine', 'Only Mine'], ['teams', 'My Teams']].map(([id, lb]) =>
-              <button key={id} onClick={() => setScope(id)} style={{ border: 0, background: scope === id ? '#fff' : 'transparent',
-                color: scope === id ? 'var(--ink)' : 'var(--ink-3)', fontSize: 12.5, fontWeight: 550, padding: '6px 13px', borderRadius: 7,
-                cursor: 'pointer', boxShadow: scope === id ? 'var(--shadow-sm)' : 'none', transition: '.12s' }}>{lb}</button>
-              )}
-            </div>
-            <div style={{ display: 'flex', gap: 3, background: '#EEF1F6', padding: 3, borderRadius: 9 }} data-tour="tasks-assignee">
-              {[['all', 'All', 'list'], ['people', 'People', 'users'], ['agents', 'Agents', 'cpu']].map(([id, lb, ic]) =>
-              <button key={id} onClick={() => setAsg(id)} style={{ display:'flex', alignItems:'center', gap:6, border: 0, background: asg === id ? '#fff' : 'transparent',
-                color: asg === id ? 'var(--ink)' : 'var(--ink-3)', fontSize: 12.5, fontWeight: 550, padding: '6px 12px', borderRadius: 7,
-                cursor: 'pointer', boxShadow: asg === id ? 'var(--shadow-sm)' : 'none', transition: '.12s' }}><Icon name={ic} size={13}/>{lb}</button>
-              )}
-            </div>
-            <div style={{ flex: 1 }}></div>
-            <span className="muted" style={{ fontSize: 12.5 }}>{boardTasks.length} shown</span>
-          </div>
-
-          {/* workflow chips */}
-          {view !== 'calendar' &&
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '14px 0 18px', flexWrap: 'wrap' }} data-tour="tasks-workflows">
-            <button className={'chip' + (wf === 'all' ? ' on' : '')} onClick={() => setWf('all')}>
-                All<span style={{ marginLeft: 1, fontWeight: 600, opacity: wf === 'all' ? 0.85 : 0.6, fontFamily: MONO, fontSize: 11 }}>{allOpen}</span>
-              </button>
-              {WF_ORDER.map((id) => {
-              const w = WF[id], on = wf === id, n = wfCount(id);
-              return (
-                <button key={id} onClick={() => setWf(id)}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 26, padding: '0 11px', borderRadius: 999, fontSize: 12, fontWeight: 550,
-                  cursor: 'pointer', transition: '.13s', whiteSpace: 'nowrap',
-                  border: '1px solid ' + (on ? w.color : 'var(--line-2)'),
-                  background: on ? w.tint : '#fff',
-                  color: on ? w.color : 'var(--ink-2)' }}
-                onMouseEnter={(e) => {if (!on) e.currentTarget.style.background = 'var(--hover)';}}
-                onMouseLeave={(e) => {if (!on) e.currentTarget.style.background = '#fff';}}>
-                    <Icon name={w.icon} size={13} sw={2} style={{ color: on ? w.color : 'var(--ink-3)' }} />
-                    {w.label}
-                    <span style={{ fontFamily: MONO, fontSize: 11, fontWeight: 600, color: on ? w.color : 'var(--ink-3)' }}>{n}</span>
-                  </button>);
-
-            })}
-            </div>
-          }
-          {view === 'calendar' && <div style={{ height: 18 }}></div>}
+      <div className="page" style={{ paddingTop: 'var(--space-5)' }}>
+        {/* toolbar: workflow and scope on the left; assignee type and view on the right */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)', marginBottom: 'var(--space-4)', flexWrap: 'wrap' }}>
+          {view !== 'calendar' && <TasksWfMenu wf={wf} setWf={setWf} list={wfList} count={wfCount} allOpen={allOpen} />}
+          <SegControl label="Scope" value={scope} onChange={setScope} options={[['mine', 'Only mine'], ['teams', 'My teams']]} />
+          <div style={{ flex: 1 }}></div>
+          {fleetOn &&
+          <SegControl label="Assigned to" tour="tasks-assignee" value={asg} onChange={setAsg}
+            options={[['all', 'All', 'list'], ['people', 'People', 'users'], ['agents', 'Agents', 'cpu', null, { agent: true }]]} />}
+          <SegControl label="View" tour="tasks-views" value={view} onChange={setView}
+            options={[['board', 'Board', 'columns'], ['fleet', 'List', 'list'], ['calendar', 'Calendar', 'calendar']]} />
         </div>
-      </div>
 
-      <div className="page" style={{ paddingTop: 22 }}>
         {view === 'board' ?
-        <Kanban cols={cols} colKey={colKey} tasks={asg==='agents'?[]:boardTasks} moveTask={moveTask} openCreate={openCreate} accentColor={isWf ? WF[wf].color : null}
-          agentRuns={asg==='people'?[]:boardRunsFor(wf)} isWf={isWf} glyph={glyph} flat={flat} framing={framing} /> :
+        <Kanban cols={cols} colKey={colKey} tasks={asg === 'agents' ? [] : boardTasks} moveTask={moveTask} openCreate={openCreate} accentColor={isWf ? WF[wf].color : null}
+          agentRuns={asg === 'people' ? [] : boardRunsFor(wf)} isWf={isWf} glyph={glyph} flat={flat} framing={framing} /> :
         view === 'fleet' ?
-        <UnifiedFeed wf={wf} scoped={scoped} asg={asg} openRun={openRun||window.__openRun} glyph={glyph} flat={flat} framing={framing} flash={flash} P={P} WF={WF} /> :
+        <UnifiedFeed wf={wf} scoped={scoped} asg={asg} openRun={openRun || window.__openRun} glyph={glyph} flat={flat} framing={framing} flash={flash} P={P} WF={WF} /> :
         <CalendarView openTask={openTask} openCreate={openCreate} />}
       </div>
     </div>);
 
+}
+
+// workflow picker: a design-system Select (more than five options), one board per workflow or all on generic columns
+function TasksWfMenu({ wf, setWf, list, count, allOpen }) {
+  return (
+    <div data-tour="tasks-workflows">
+      <label htmlFor="tasks-wf" className="sr-only">Workflow</label>
+      <select id="tasks-wf" value={wf} onChange={(e) => setWf(e.target.value)}
+        style={{ height: 32, minWidth: 200, borderRadius: 6, border: '1px solid var(--border-strong)', padding: '0 var(--space-3)', fontSize: 'var(--text-sm)',
+          fontFamily: 'inherit', color: 'var(--foreground)', background: '#fff' }}>
+        <option value="all">All workflows ({allOpen})</option>
+        {list.map((id) => <option key={id} value={id}>{WF[id].label} ({count(id)})</option>)}
+      </select>
+    </div>);
 }
 
 function Kanban({ cols, colKey, tasks, moveTask, openCreate, accentColor, agentRuns=[], isWf=false, glyph='diamond', flat=false, framing='codename' }) {
@@ -243,37 +212,33 @@ function Kanban({ cols, colKey, tasks, moveTask, openCreate, accentColor, agentR
   // accent for a pipeline column: gray start → workflow color middle → green tail
   const colAccent = (col, i) => {
     if (col.accent) return col.accent;
-    if (col.tail) return '#16A34A';
-    if (i === 0) return '#64748B';
-    return accentColor || '#0073E6';
+    if (col.tail) return 'var(--success)';
+    if (i === 0) return 'var(--muted-foreground)';
+    return accentColor || 'var(--accent)';
   };
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length},minmax(0,1fr))`, gap: 16, alignItems: 'start' }} data-tour="tasks-board">
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols.length},minmax(0,1fr))`, gap: 'var(--space-4)', alignItems: 'start' }} data-tour="tasks-board">
       {cols.map((col, ci) => {
         const accent = colAccent(col, ci);
         const list = tasks.filter((t) => t[colKey] === col.id);
         const runs = agentRuns.filter((r) => runCol(r, isWf) === col.id);
         const total = list.length + runs.length;
         return (
-          <div key={col.id} className={'kcol' + (overCol === col.id ? ' over' : '')}
-          onDragOver={(e) => {e.preventDefault();setOverCol(col.id);}}
-          onDragLeave={(e) => {if (!e.currentTarget.contains(e.relatedTarget)) setOverCol(null);}}
-          onDrop={(e) => {e.preventDefault();if (dragId) moveTask(dragId, col.id);setDragId(null);setOverCol(null);}}
-          style={{ background: 'rgba(247,250,253,.7)', border: '1px solid var(--line)', borderRadius: 14, padding: 10, minHeight: 220 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 6px 12px' }}>
-              <span style={{ width: 9, height: 9, borderRadius: 3, background: accent }}></span>
-              <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>{col.label}</span>
+          <div key={col.id} className="kcol" role="region" aria-label={col.label + ', ' + total + ' tasks'}
+          style={{ background: '#F1F4F8', border: '1px solid transparent', borderRadius: 12, padding: 'var(--space-2)', minHeight: 220 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', padding: 'var(--space-1-5) var(--space-2) var(--space-3)' }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: accent }}></span>
+              <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>{col.label}</span>
+              <span style={{ fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)' }}>{total}</span>
               {runs.length>0 && <span title={runs.length+' agent'+(runs.length===1?'':'s')} style={{display:'inline-flex'}}><FleetToken size={15}/></span>}
-              <div style={{ flex: 1 }}></div>
-              <span className="badge" style={{ background: '#E2E8F0', color: 'var(--ink-3)' }}>{total}</span>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 40 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', minHeight: 40 }}>
               {runs.map((r) => <AgentRunCard key={r.id} run={r} glyph={glyph} flat={flat} framing={framing} />)}
               {list.map((t) => <WFCard key={t.id} t={t} dragId={dragId} setDragId={setDragId} setOverCol={setOverCol} />)}
               {total === 0 &&
-              <div style={{ padding: '22px 10px', textAlign: 'center', border: '1.5px dashed var(--line-2)', borderRadius: 10, color: 'var(--ink-4)', fontSize: 12.5 }}>
-                  Drop here
+              <div style={{ padding: 'var(--space-6) var(--space-2-5)', textAlign: 'center', border: '1.5px dashed var(--border-strong)', borderRadius: 10, color: 'var(--ink-4)', fontSize: 'var(--text-sm)' }}>
+                  No tasks
                 </div>
               }
             </div>
@@ -286,74 +251,63 @@ function Kanban({ cols, colKey, tasks, moveTask, openCreate, accentColor, agentR
 
 function WFCard({ t, dragId, setDragId, setOverCol }) {
   const w = WF[t.wf];
-  const who = P[t.who];
-  const dueColor = t.tone === 'today' || t.tone === 'tomorrow' ? '#DC2626' : 'var(--ink-3)';
-  // left edge encodes urgency (attention), not type — keeps the board calm
-  const edge = t.done ? 'var(--line)'
-    : (t.pri === 'urgent' || t.tone === 'today') ? '#DC2626'
-    : (t.pri === 'high' || t.tone === 'tomorrow') ? '#C58A1E'
-    : 'var(--line)';
+  const who = P[t.who] || { name: '—', initials: '?', color: 'var(--neutral-400)' };
+  const stage = ((w.cols || []).find((c) => c.id === t.w) || {}).label;
+  const late = !t.done && (t.tone === 'today' || t.tone === 'tomorrow');
+  const home = WF_HOME[t.wf];
+  const homeName = ((typeof WORKSPACES !== 'undefined' && WORKSPACES.find((x) => x.id === home)) || {}).name || 'its workspace';
+  // opens the workspace with this item already open
+  const open = () => t.le ? leOpenRequest(t.req) : openInWorkspace(home, t.ref);
   return (
-    <div className={'kcard' + (dragId === t.id ? ' dragging' : '')} draggable
-    onDragStart={() => setDragId(t.id)} onDragEnd={() => {setDragId(null);setOverCol(null);}}
-    style={{ borderLeft: `3px solid ${edge}`, paddingLeft: 12, opacity: t.done ? 0.92 : 1 }}>
-      {/* header: workflow + priority */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 9 }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--ink-3)', fontSize: 10, fontWeight: 700, letterSpacing: '.045em', textTransform: 'uppercase' }}>
-          <Icon name={w.icon} size={13} sw={2} />{w.label}
-        </span>
-        {t.pri &&
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: PRI_COLOR[t.pri], fontSize: 10, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase' }}>
-            {t.pri === 'urgent' && <Icon name="flame" size={11} sw={2.2} />}{t.pri}
-          </span>}
+    <div className="kcard" role="link" tabIndex={0} aria-label={t.title + ' — open in ' + homeName}
+    onClick={open} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}>
+      <div style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', lineHeight: 1.35, color: t.done ? 'var(--secondary-foreground)' : 'var(--foreground)' }}>{t.title}</div>
+      <div style={{ fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', marginTop: 'var(--space-1)', marginBottom: 'var(--space-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={t.desc}>
+        {w.label}{stage ? ' · ' + stage : ''}
+        {t.pri && !t.done && <span style={{ color: PRI_COLOR[t.pri], fontWeight: 'var(--weight-semibold)' }}> · {t.pri === 'urgent' ? 'Urgent' : 'High'}</span>}
       </div>
-      {/* title */}
-      <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.32, marginBottom: 5,
-        textDecoration: t.done ? 'line-through' : 'none', textDecorationColor: 'var(--ink-4)', color: t.done ? 'var(--ink-3)' : 'var(--ink)' }}>{t.title}</div>
-      {/* desc */}
-      <div style={{ fontSize: 12, color: 'var(--ink-3)', lineHeight: 1.45, marginBottom: 13 }}>{t.desc}</div>
       {/* agent affordance: live run strip, or "run with agent" */}
       {(() => {
         const run = (typeof runForTask !== 'undefined') && runForTask(t.id);
         const agId = (typeof WF_AGENT !== 'undefined') && WF_AGENT[t.wf];
         const gl = window.__agentTweaks || {};
-        if (run) {
+        if (run && labActive('agent_fleet')) {
           const ag = AGENTS[run.agent], s = RUN_STATUS[run.status];
           return (
             <div onClick={(e) => { e.stopPropagation(); window.__openRun && window.__openRun(run.id); }}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 9px', margin: '0 0 11px', borderRadius: 9,
-                background: s.tint + 'aa', border: '1px solid ' + s.color + '33', cursor: 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', padding: 'var(--space-2) var(--space-2-5)', margin: '0 0 var(--space-3)', borderRadius: 9,
+                background: withAlpha(s.tint,'aa'), border: '1px solid ' + withAlpha(s.color,'33'), cursor: 'pointer' }}>
               <AgentToken id={run.agent} size={22} glyph={gl.glyph} flat={gl.flat} live={run.status === 'running'} />
-              <span style={{ fontSize: 10.5, fontWeight: 700, color: ag.color, letterSpacing: '.02em' }}>{ag.code}</span>
-              <span style={{ fontSize: 10.5, fontWeight: 600, color: s.color }}>{s.label}</span>
+              <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: ag.color, letterSpacing: '.02em' }}>{ag.code}</span>
+              <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: s.color }}>{s.label}</span>
               <div style={{ flex: 1 }}></div>
-              <span style={{ fontSize: 10, fontFamily: MONO, fontWeight: 600, color: ag.color }}>{run.status === 'running' ? run.progress + '%' : '→'}</span>
+              <span style={{ fontSize: 'var(--text-xs)', fontFamily: MONO, fontWeight: 'var(--weight-semibold)', color: ag.color }}>{run.status === 'running' ? run.progress + '%' : '→'}</span>
             </div>
           );
         }
-        if (agId && !t.done) {
+        if (agId && !t.done && labActive('agent_delegate')) {
           const ag = AGENTS[agId];
           return (
             <button onClick={(e) => { e.stopPropagation(); window.__openKickoff && window.__openKickoff(agId, { label: t.title }); }}
-              style={{ display: 'flex', alignItems: 'center', gap: 7, width: '100%', padding: '6px 9px', margin: '0 0 11px', borderRadius: 9,
-                border: '1px dashed var(--line-2)', background: 'transparent', cursor: 'pointer', color: 'var(--ink-3)', fontSize: 11, fontWeight: 600, transition: '.13s' }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = ag.color; e.currentTarget.style.color = ag.color; e.currentTarget.style.background = ag.tint + '66'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--line-2)'; e.currentTarget.style.color = 'var(--ink-3)'; e.currentTarget.style.background = 'transparent'; }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', width: '100%', padding: 'var(--space-1-5) var(--space-2-5)', margin: '0 0 var(--space-3)', borderRadius: 9,
+                border: '1px dashed var(--border-strong)', background: 'transparent', cursor: 'pointer', color: 'var(--muted-foreground)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', transition: '.13s' }}
+              onMouseEnter={(e) => { e.currentTarget.style.borderColor = ag.color; e.currentTarget.style.color = ag.color; e.currentTarget.style.background = withAlpha(ag.tint,'66'); }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-strong)'; e.currentTarget.style.color = 'var(--muted-foreground)'; e.currentTarget.style.background = 'transparent'; }}>
               <Icon name="sparkle" size={12} />Run with {ag.code}
             </button>
           );
         }
         return null;
       })()}
-      {/* footer */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
-          <span className="av" style={{ width: 22, height: 22, background: who.color, fontSize: 9 }}>{who.initials}</span>
-          <span style={{ fontSize: 11.5, color: 'var(--ink-2)', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{who.name}</span>
+      {/* footer: who, and when */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-2)' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0 }}>
+          <span className="av" data-person={t.who} style={{ width: 20, height: 20, fontSize: 8.5 }}>{who.initials}</span>
+          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--secondary-foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{who.name}</span>
         </span>
         {t.done ?
-        <span style={{ fontFamily: MONO, fontSize: 10.5, color: 'var(--ink-4)', fontWeight: 500, whiteSpace: 'nowrap' }}>{t.doneDate}</span> :
-        <span style={{ fontFamily: MONO, fontSize: 11, fontWeight: 600, color: dueColor, whiteSpace: 'nowrap', letterSpacing: '-.01em' }}>Due {t.due}</span>}
+        <span style={{ fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>{t.doneDate}</span> :
+        t.due ? <span style={{ fontSize: 'var(--text-xs)', fontWeight: late ? 500 : 400, color: late ? 'var(--destructive)' : 'var(--secondary-foreground)', whiteSpace: 'nowrap' }}>{late ? 'Due ' + t.due : 'Due ' + t.due}</span> : null}
       </div>
     </div>);
 
@@ -361,8 +315,8 @@ function WFCard({ t, dragId, setDragId, setOverCol }) {
 
 function CalendarView({ openTask, openCreate }) {
   const [mode, setMode] = React.useState('month');
-  const tagColor = (t) => TAGS[t] && TAGS[t].color || (t === 'leave' ? '#64748B' : t === 'campaign' ? '#0073E6' : '#475569');
-  const tagTint = (t) => TAGS[t] && TAGS[t].tint || (t === 'leave' ? '#F1F5F9' : t === 'campaign' ? '#EBF4FF' : '#F1F5F9');
+  const tagColor = (t) => TAGS[t] && TAGS[t].color || (t === 'leave' ? 'var(--muted-foreground)' : t === 'campaign' ? 'var(--accent)' : 'var(--secondary-foreground)');
+  const tagTint = (t) => TAGS[t] && TAGS[t].tint || (t === 'leave' ? 'var(--secondary)' : t === 'campaign' ? 'var(--accent-subtle)' : 'var(--secondary)');
   // June 2026: June 1 is a Monday
   const firstDow = new Date(2026, 5, 1).getDay(); // 1 = Monday
   const daysInMonth = 30;
@@ -374,19 +328,19 @@ function CalendarView({ openTask, openCreate }) {
 
   return (
     <div className="card" style={{ overflow: 'hidden' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '15px 20px', borderBottom: '1px solid var(--line)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-.02em' }}>June 2026</span>
-          <div style={{ display: 'flex', gap: 2 }}>
-            <button className="btn btn-ghost btn-icon btn-sm"><Icon name="chevron_left" size={16} /></button>
-            <button className="btn btn-ghost btn-icon btn-sm"><Icon name="chevron_right" size={16} /></button>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--space-4) var(--space-5)', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+          <span style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', letterSpacing: '-.02em' }}>June 2026</span>
+          <div style={{ display: 'flex', gap: 'var(--space-0-5)' }}>
+            <button aria-label="Previous month" title="Previous month" className="btn btn-ghost btn-icon btn-sm"><Icon name="chevron_left" size={16} /></button>
+            <button aria-label="Next month" title="Next month" className="btn btn-ghost btn-icon btn-sm"><Icon name="chevron_right" size={16} /></button>
           </div>
           <button className="btn btn-secondary btn-sm">Today</button>
         </div>
-        <div style={{ display: 'flex', gap: 3, background: '#EEF1F6', padding: 3, borderRadius: 8 }}>
+        <div style={{ display: 'flex', gap: 'var(--space-1)', background: 'var(--seg-track)', padding: 'var(--space-1)', borderRadius: 8 }}>
           {['month', 'week'].map((m) =>
           <button key={m} onClick={() => setMode(m)} style={{ border: 0, textTransform: 'capitalize', background: mode === m ? '#fff' : 'transparent',
-            color: mode === m ? 'var(--ink)' : 'var(--ink-3)', fontSize: 12.5, fontWeight: 550, padding: '5px 13px', borderRadius: 6, cursor: 'pointer',
+            color: mode === m ? 'var(--foreground)' : 'var(--muted-foreground)', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-medium)', padding: 'var(--space-1-5) var(--space-3-5)', borderRadius: 6, cursor: 'pointer',
             boxShadow: mode === m ? 'var(--shadow-sm)' : 'none' }}>{m}</button>
           )}
         </div>
@@ -394,33 +348,33 @@ function CalendarView({ openTask, openCreate }) {
 
       {mode === 'month' ?
       <div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', borderBottom: '1px solid var(--line)' }}>
-            {dows.map((d) => <div key={d} style={{ padding: '9px 12px', fontSize: 11, fontWeight: 600, letterSpacing: '.05em', textTransform: 'uppercase', color: 'var(--ink-3)' }}>{d}</div>)}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', borderBottom: '1px solid var(--border)' }}>
+            {dows.map((d) => <div key={d} style={{ padding: 'var(--space-2-5) var(--space-3)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--muted-foreground)' }}>{d}</div>)}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)' }}>
             {cells.map((d, i) => {
             const evs = d ? CAL_EVENTS[d] || [] : [];
             const isToday = d === 5;
             return (
-              <div key={i} onClick={() => d && openCreate()} style={{ minHeight: 108, padding: 8, borderRight: i % 7 !== 6 ? '1px solid var(--line)' : '0',
-                borderBottom: i < cells.length - 7 ? '1px solid var(--line)' : '0', background: d ? isToday ? 'rgba(45,178,243,.04)' : '#fff' : 'var(--surface-2)',
+              <div key={i} onClick={() => d && openCreate()} style={{ minHeight: 108, padding: 'var(--space-2)', borderRight: i % 7 !== 6 ? '1px solid var(--border)' : '0',
+                borderBottom: i < cells.length - 7 ? '1px solid var(--border)' : '0', background: d ? isToday ? 'rgba(45,178,243,.04)' : '#fff' : 'var(--background)',
                 cursor: d ? 'pointer' : 'default', transition: '.12s', position: 'relative' }}
-              onMouseEnter={(e) => {if (d) e.currentTarget.style.background = isToday ? 'rgba(45,178,243,.08)' : 'var(--surface-2)';}}
+              onMouseEnter={(e) => {if (d) e.currentTarget.style.background = isToday ? 'rgba(45,178,243,.08)' : 'var(--background)';}}
               onMouseLeave={(e) => {if (d) e.currentTarget.style.background = isToday ? 'rgba(45,178,243,.04)' : '#fff';}}>
-                  {d && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 5 }}>
-                    <span style={{ fontSize: 12, fontWeight: isToday ? 700 : 550, color: isToday ? '#fff' : 'var(--ink-2)',
+                  {d && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 'var(--space-1-5)' }}>
+                    <span style={{ fontSize: 'var(--text-xs)', fontWeight: isToday ? 700 : 550, color: isToday ? '#fff' : 'var(--secondary-foreground)',
                     width: isToday ? 22 : 'auto', height: isToday ? 22 : 'auto', borderRadius: '50%', background: isToday ? 'var(--primary)' : 'transparent',
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{d}</span>
                   </div>}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                     {evs.slice(0, 3).map((e, j) =>
                   <div key={j} onClick={(ev) => {ev.stopPropagation();openCreate();}} title={e.t}
-                  style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '3px 6px', borderRadius: 5, background: tagTint(e.tag),
-                    fontSize: 10.5, fontWeight: 550, color: tagColor(e.tag), whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', padding: 'var(--space-1) var(--space-1-5)', borderRadius: 5, background: tagTint(e.tag),
+                    fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-medium)', color: tagColor(e.tag), whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer' }}>
                         <span style={{ width: 5, height: 5, borderRadius: '50%', background: tagColor(e.tag), flex: 'none' }}></span>{e.t}
                       </div>
                   )}
-                    {evs.length > 3 && <span className="muted" style={{ fontSize: 10.5, paddingLeft: 6 }}>+{evs.length - 3} more</span>}
+                    {evs.length > 3 && <span className="muted" style={{ fontSize: 'var(--text-xs)', paddingLeft: 'var(--space-1-5)' }}>+{evs.length - 3} more</span>}
                   </div>
                 </div>);
 
@@ -437,26 +391,26 @@ function WeekView({ openTask, openCreate, tagColor, tagTint }) {
   const hours = ['9 AM', '11 AM', '1 PM', '3 PM', '5 PM'];
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '56px repeat(7,1fr)' }}>
-      <div style={{ borderRight: '1px solid var(--line)' }}>
-        <div style={{ height: 46, borderBottom: '1px solid var(--line)' }}></div>
-        {hours.map((h) => <div key={h} style={{ height: 70, fontSize: 10.5, color: 'var(--ink-3)', padding: '4px 8px', textAlign: 'right', borderBottom: '1px solid var(--line)' }}>{h}</div>)}
+      <div style={{ borderRight: '1px solid var(--border)' }}>
+        <div style={{ height: 46, borderBottom: '1px solid var(--border)' }}></div>
+        {hours.map((h) => <div key={h} style={{ height: 70, fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', padding: 'var(--space-1) var(--space-2)', textAlign: 'right', borderBottom: '1px solid var(--border)' }}>{h}</div>)}
       </div>
       {days.map(([dn, dd], ci) => {
         const evs = CAL_EVENTS[dd] || [];
         const isToday = dd === 5;
         return (
-          <div key={dd} style={{ borderRight: ci < 6 ? '1px solid var(--line)' : '0' }}>
-            <div style={{ height: 46, borderBottom: '1px solid var(--line)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: isToday ? 'rgba(45,178,243,.05)' : '#fff' }}>
-              <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '.04em' }}>{dn}</span>
-              <span style={{ fontSize: 14, fontWeight: isToday ? 700 : 600, color: isToday ? 'var(--blue)' : 'var(--ink)' }}>{dd}</span>
+          <div key={dd} style={{ borderRight: ci < 6 ? '1px solid var(--border)' : '0' }}>
+            <div style={{ height: 46, borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: isToday ? 'rgba(45,178,243,.05)' : '#fff' }}>
+              <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--muted-foreground)' }}>{dn}</span>
+              <span style={{ fontSize: 'var(--text-base)', fontWeight: isToday ? 700 : 600, color: isToday ? 'var(--accent)' : 'var(--foreground)' }}>{dd}</span>
             </div>
             <div style={{ position: 'relative', background: isToday ? 'rgba(45,178,243,.02)' : '#fff' }} onClick={() => openCreate()}>
-              {hours.map((h, hi) => <div key={hi} style={{ height: 70, borderBottom: '1px solid var(--line)' }}></div>)}
-              <div style={{ position: 'absolute', inset: 0, padding: '4px 4px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {hours.map((h, hi) => <div key={hi} style={{ height: 70, borderBottom: '1px solid var(--border)' }}></div>)}
+              <div style={{ position: 'absolute', inset: 0, padding: 'var(--space-1) var(--space-1)', display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                 {evs.map((e, j) =>
                 <div key={j} onClick={(ev) => {ev.stopPropagation();openCreate();}}
-                style={{ padding: '5px 7px', borderRadius: 6, background: tagTint(e.tag), borderLeft: `2.5px solid ${tagColor(e.tag)}`,
-                  fontSize: 10.5, fontWeight: 550, color: tagColor(e.tag), cursor: 'pointer', lineHeight: 1.3 }}>{e.t}</div>
+                style={{ padding: 'var(--space-1-5) var(--space-2)', borderRadius: 6, background: tagTint(e.tag), borderLeft: `2.5px solid ${tagColor(e.tag)}`,
+                  fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-medium)', color: tagColor(e.tag), cursor: 'pointer', lineHeight: 1.3 }}>{e.t}</div>
                 )}
               </div>
             </div>
