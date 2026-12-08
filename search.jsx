@@ -180,7 +180,7 @@ function SearchResults({query, setPage, onSearch}){
         {view==='list' ? (
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-3)'}}>
             {list.map(r=><ResultCard key={r.id} r={r} q={q} bulk={bulk} onDismiss={()=>setDismissed(d=>[...d,r.id])} onOpen={()=>setPreview(r)}/>)}
-            {!list.length && <div className="card" style={{padding:'var(--space-10)',textAlign:'center',color:'var(--muted-foreground)'}}>No results in this category.</div>}
+            {!list.length && <div className="card"><EmptyState icon="search" title="No results in this category">Try another category or a broader search.</EmptyState></div>}
           </div>
         ) : (
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:'var(--space-3-5)'}}>

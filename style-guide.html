@@ -49,7 +49,7 @@
 const SECTIONS = [
   ['overview','Overview'],['color','Colour'],['type','Typography'],['space','Spacing'],['shape','Radius, elevation & layers'],
   ['icons','Icons'],['buttons','Buttons'],['forms','Form controls'],['seg','Segmented control'],['menu','Menu'],['shared','Stats, pills & drop zone'],['loading','Loading'],['badges','Badges & status'],
-  ['avatars','Avatars'],['cards','Cards & list rows'],['header','Page header'],['dialog','Dialog'],['toast','Toast'],['tooltip','Tooltip'],
+  ['avatars','Avatars'],['cards','Cards & list rows'],['table','Tables & queue rows'],['empty','Empty states'],['settings','Settings rows'],['header','Page header'],['dialog','Dialog'],['toast','Toast'],['tooltip','Tooltip'],
   ['nav','Navigation'],['qb','Query builder'],
 ];
 const css = (name)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -273,6 +273,44 @@ function Guide(){
           </div>
         </Sec>
 
+        <Sec id="table" title="Tables & queue rows" lead="Tables use .tbl: 12/500 grey headers in sentence case, 13px cells, 1px rules, hover tint. Queue rows (work queues) put an icon tile and two-line title first, people as avatar + first name, status as a pill, and the row's actions in a ⋮ menu at the end.">
+          <div className="card" style={{padding:'var(--space-3) var(--space-1) var(--space-1)',overflowX:'auto'}}>
+            <table className="tbl">
+              <thead><tr><th>Item</th><th>Owner</th><th>Status</th><th style={{textAlign:'right'}}>Files</th><th style={{width:40}}><span className="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                {[['Chen · Projects / 2024','Folder to review','folder','lena','Needs review','var(--cat-amber-fg)','var(--cat-amber-subtle)',214],
+                  ['PKG-0412 · Meridian transfers','Package · waiting for Ops','archive','diego','In review','var(--accent)','var(--accent-subtle)',6],
+                  ['Lyon_office_wire_instructions.eml','Justification · returned','edit','tyler','Returned','var(--destructive)','var(--destructive-subtle)',1]].map(([t,sub,ic,who,st,c,tint,n])=>(
+                  <tr key={t}>
+                    <td><span style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}><span style={{width:28,height:28,borderRadius:8,background:'var(--secondary)',display:'inline-flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={ic} size={15}/></span>
+                      <span><a href="#table" className="linkish" style={{display:'block',color:'var(--foreground)',fontWeight:'var(--weight-medium)'}}>{t}</a><span className="muted" style={{fontSize:'var(--text-xs)'}}>{sub}</span></span></span></td>
+                    <td><span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-2)'}}><Avatar id={who} size={22}/>{(PEOPLE[who]||{name:who}).name.split(' ')[0]}</span></td>
+                    <td><StatusPill m={{label:st,color:c,tint}}/></td>
+                    <td style={{textAlign:'right'}}>{n}</td>
+                    <td><Menu label={'Options for '+t} width={200} trigger={({props})=><button {...props} className="btn btn-ghost btn-icon btn-sm" aria-label={'More options for '+t}><Icon name="dots-vertical" size={16}/></button>}
+                      items={[{icon:'eye',label:'Open',onSelect:()=>{}},{icon:'link',label:'Copy link',onSelect:()=>{}}]}/></td>
+                  </tr>))}
+              </tbody>
+            </table>
+          </div>
+        </Sec>
+
+        <Sec id="empty" title="Empty states" lead="Say what is empty and, where possible, what to do next. Medium (icon, title, one line, optional action) for a card body or page area; small (one muted line) for a short list inside a card.">
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-3)'}}>
+            <div className="card"><EmptyState icon="search" title="No files match these filters" action={<button className="btn btn-secondary btn-sm">Clear filters</button>}>Try removing a filter or widening the date range.</EmptyState></div>
+            <div className="card card-pad"><SectionHead title="My tasks"/><EmptyState size="sm" title="Nothing here right now."/></div>
+          </div>
+        </Sec>
+
+        <Sec id="settings" title="Settings rows" lead="Preferences use .pref-row: label (14/500) and an optional 13px description on the left, the control on the right, rows divided by 1px rules. Label the control with the row label (htmlFor or aria-label).">
+          <div className="card" style={{padding:'0 var(--space-6)',maxWidth:640}}>
+            <div className="pref-row" style={{borderTop:0}}><div><label htmlFor="sg-density" className="pref-row__label">Density</label><div className="pref-row__desc">Compact fits more rows on screen.</div></div>
+              <div className="pref-row__ctl"><SegControl size="sm" label="Density" value="comfortable" onChange={()=>{}} options={[['comfortable','Comfortable'],['compact','Compact']]}/></div></div>
+            <div className="pref-row"><div><div className="pref-row__label">Underline links</div><div className="pref-row__desc">Always underline links, not only on hover.</div></div>
+              <div className="pref-row__ctl">{typeof LabToggle!=='undefined' && <LabToggle on={sw} onChange={setSw} aria-label="Underline links"/>}</div></div>
+          </div>
+        </Sec>
+
         <Sec id="header" title="Page header" lead="Breadcrumbs in one grey family: earlier crumbs are links (grey, underline on hover); the current page is darker grey at 500. Title 20/600.">
           <div className="sg-demo" style={{padding:0,overflow:'hidden'}}><PageHeader setPage={()=>{}} crumbs={[{label:'My profile',page:'myprofile'},{label:'Preferences'}]} title="Preferences" action={<button className="btn btn-primary btn-sm">Save</button>}/></div>
         </Sec>
@@ -303,7 +341,7 @@ function Guide(){
           <div className="sg-row"><button className="btn btn-secondary" title="Saved searches you follow">Hover me</button><button className="btn btn-ghost btn-icon" aria-label="Help" title="Help and tutorials"><Icon name="help" size={18}/></button></div>
         </Sec>
 
-        <Sec id="nav" title="Navigation" lead="The bar collapses in two stages. Below 1280px, Term base, Help and Feedback move into the menu and a hamburger appears; the pages stay inline. Below 1024px the pages fold into the hamburger too at the far left that opens a full-height slide-out panel (Home, pages, Workspaces group, then Term base, Help, Feedback). Notifications and the avatar stay in the bar.">
+        <Sec id="nav" title="Navigation" lead="The bar collapses in two stages. Below 1280px, Term base, Help, Feedback and Apps move into the menu, Ask Donovan becomes an icon button, and a hamburger appears; the pages stay inline. Below 1024px the pages fold into the hamburger too at the far left that opens a full-height slide-out panel (Home, pages, Workspaces group, then Term base, Help, Feedback). Notifications and the avatar stay in the bar.">
           <div className="sg-demo" style={{display:'flex',gap:'var(--space-4)',alignItems:'flex-start'}}>
             <div style={{width:260,border:'1px solid var(--border)',borderRadius:'var(--radius-lg)',padding:'var(--space-2-5)'}}>
               {[['home','Home',false],['folder','Explore',true],['check_square','Tasks',false],['layers','Workspaces',false],['chart','Metrics',false]].map(([ic,l,on])=>(

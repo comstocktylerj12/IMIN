@@ -378,7 +378,7 @@ function TranslatorQueue({flash}){
             <span className="eyebrow">{g.title}</span>
             <span className="muted" style={{fontSize:'var(--text-xs)'}}>{g.items.length}</span>
           </div>
-          {g.items.length===0 && <div className="muted" style={{padding:'var(--space-4) var(--space-5)',fontSize:'var(--text-sm)'}}>Nothing here.</div>}
+          {g.items.length===0 && <EmptyState size="sm" title="Nothing here."/>}
           {g.items.map((r,i)=>(
             <button key={r.id} onClick={()=>setOpenId(r.id)}
               style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',width:'100%',textAlign:'left',padding:'var(--space-3-5) var(--space-5)',border:0,borderTop:i?'1px solid var(--border)':0,background:'transparent',cursor:'pointer',fontFamily:'inherit'}}

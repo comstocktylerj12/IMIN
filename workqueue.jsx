@@ -93,10 +93,7 @@ function WorkQueue({ blurb, lead, scopes, scopeOf, rows, columns, onOpen, idKey 
           </tbody>
         </table>
         {!list.length && (
-          <div style={{ padding: 'var(--space-12) var(--space-5)', textAlign: 'center', color: 'var(--muted-foreground)' }}>
-            <Icon name="inbox" size={24} style={{ color: 'var(--ink-4)' }} />
-            <div style={{ fontSize: 'var(--text-base)', marginTop: 'var(--space-2-5)', fontWeight: 'var(--weight-medium)' }}>{emptyLabel}</div>
-          </div>
+          <EmptyState icon="inbox" title={emptyLabel}/>
         )}
       </div>
     </div>);

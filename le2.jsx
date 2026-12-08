@@ -470,11 +470,7 @@ function LeArchive({items, onClose, onOpen, flash}){
         <LeSeg label="Archive" value={tab} onChange={setTab} options={[['completed','Completed',lists.completed.length],['on_hold','On hold',lists.on_hold.length],['cancelled','Cancelled',lists.cancelled.length]]}/>
       </div>}>
       {rows.length===0 ? (
-        <div style={{padding:'var(--space-12) var(--space-6)',textAlign:'center'}}>
-          <Icon name="archive" size={26} style={{color:'var(--muted-foreground)'}}/>
-          <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',marginTop:'var(--space-2)'}}>Nothing here</div>
-          <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1)'}}>{{completed:'Completed translations will show up here.',on_hold:'No translations are on hold.',cancelled:'No translations have been cancelled.'}[tab]}</div>
-        </div>
+        <EmptyState icon="archive" title="Nothing here">{{completed:'Completed translations will show up here.',on_hold:'No translations are on hold.',cancelled:'No translations have been cancelled.'}[tab]}</EmptyState>
       ) : rows.map(i=>(
         <div key={i.id} style={{padding:'var(--space-3-5) var(--space-5)',borderBottom:'1px solid var(--border)',display:'flex',gap:'var(--space-3)',alignItems:'flex-start'}}>
           <span style={{width:32,height:32,borderRadius:8,background:'var(--secondary)',color:'var(--secondary-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={LE_KIND_ICON[i.kind]||'file'} size={16}/></span>

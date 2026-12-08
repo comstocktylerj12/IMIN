@@ -24,6 +24,7 @@
 > - One shared Menu (§4.21)
 > - Shared StatusPill, StatCard and DropZone (§4.22), and `.field-label`
 > - Loading states: 300ms skeleton rule and shared skeletons (§4.12)
+> - Popover (§4.23); EmptyState (§4.11); prototype blocks for avatars, page header, tabs, work queues, switch and settings rows
 > - Prototype spec blocks for buttons, badges, forms, cards and tables (§4.1–4.5)
 > - Sass generated from tokens.css
 > - Live style guide
@@ -855,6 +856,15 @@ Icon-only buttons are square: 32×32 (default) and 26×26 (small). Tokens: `--bt
 
 ### 4.2a Avatars
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> - **Component:** `Avatar` (`shared.jsx`): `<Avatar id="lena" size={26}/>`. Groups use `<AvatarStack ids max={3}/>`, which shows the rest as "+n".
+> - **Colour:** everyone is grey, except the signed-in user (`.av-me`, accent).
+> - **Names:** shown as "First L.".
+> - **Person card:** hovering or focusing an avatar opens it (`data-person`). Turn it off where the avatar *is* the trigger for something else, as the header avatar is for the account menu.
+> - **Sizes:** 22 in table cells, 26 in lists (the default), 32 in the header, 38 in menu headers.
+> - **Accessibility:** the avatar has `aria-label` with the full name. A decorative repeat next to a visible name uses `aria-hidden`.
+
+
 **Two color states only.** Color is not used to distinguish between different people — it is used to distinguish the current authenticated user from everyone else.
 
 | State | Class | Background | Text | When |
@@ -1352,6 +1362,10 @@ Always apply when the table height exceeds its container:
 
 ### 4.6 Stat / KPI Cards 
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> Use `StatCard` (§4.22). The markup below is the future build.
+
+
 ```jsx
 {/* Stats row */}
 <div className="stat-grid">
@@ -1450,6 +1464,14 @@ Appears above data tables. Combines search, filters, and actions.
 ---
 
 ### 4.8 Page Header
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> - **Component:** `PageHeader` (`shared.jsx`): `<PageHeader crumbs={[{label:'Explore', page:'explore'}, {label:'Results'}]} title="Results" extra={…} action={…}/>`. A crumb with `page` is a link, and the last crumb is the current page.
+> - **Look:** a frosted white band with a hairline bottom border.
+> - **Breadcrumbs:** all one grey family. Earlier crumbs are links in `--muted-foreground` that underline on hover. The current page is `--secondary-foreground` at weight 500. No accent blue.
+> - **Title:** `h1.t-display.t-page`, 20px semibold, display tracking. One `h1` per page.
+> - **Content:** `extra` holds the meta line or badges under the title. `action` holds page actions, right-aligned, with at most one primary button.
+
 
 Every internal page in IMIN (everything except the dashboard) opens with a page header. It sits directly below the top nav, inside `.page-container`. It contains: a breadcrumb, the page title (H1), and right-aligned actions.
 
@@ -1603,6 +1625,15 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 
 ### 4.11 Empty States
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> - **Component:** `EmptyState` (`shared.jsx`, DS-031).
+>   - `md` (the default): `<EmptyState icon title action>One line.</EmptyState>`. It shows a 44px icon tile, a 14/600 title, one 13px muted line, and an optional action button, all centred. Use it for a card body or a page area.
+>   - `sm`: `<EmptyState size="sm" title="Nothing here right now."/>` is one muted line, for a short list inside a card.
+> - **Copy:** say what is empty in plain words ("No files match these filters"). Then, where you can, say what to do ("Try removing a filter…"), or offer the action. Don't write "No data".
+> - **Accessibility:** it announces as `role="status"`.
+> - **Used in:** search results, search categories, work queues, the dashboard task card, the translation queue groups and the LE archive. About 20 older inline empty states still need moving across (see DS-031).
+
+
 ```jsx
 <div className="empty-state">
   <div className="empty-state__icon">
@@ -1688,6 +1719,14 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 
 ### 4.13 Tabs
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> - **Component:** tabs are `SegControl` with `tabs` (D-002): `<SegControl tabs label="File details" value onChange options/>`. That renders `role="tablist"` with `role="tab"` buttons and `aria-selected`. Arrow keys move between tabs.
+> - **Panels:** each panel needs `role="tabpanel"` and `aria-labelledby` set to its tab.
+> - **Side panels:** use `fill` and `iconOnly="auto"`. Labels appear when there's room, and icons alone when it's narrow.
+> - **Unread:** marked with `opt.dot` (a red dot, no number). It clears when the tab opens (D-006).
+> - **Not tabs:** use a plain `SegControl` (a radiogroup) when the choice filters or re-sorts the same content.
+
+
 ```jsx
 <div className="tabs" role="tablist" aria-label="Section label">
   <button className="tab tab--active" role="tab" aria-selected="true" aria-controls="panel-a">Overview</button>
@@ -1717,6 +1756,10 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 ---
 
 ### 4.15 Segmented Control
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> Also see §4.13 Tabs. `ScopeTabs` in workqueue.jsx and `LeSeg` in le2.jsx are older hand-built look-alikes, to move onto `SegControl` (DS-018).
+
 
 Mutually exclusive view or filter selector. A grey box (`#EEF1F6`, 8px corners, 3px padding) with a white button for the active item (6px corners, `--shadow-sm`, accent text). Every view toggle in the app uses this look. Use when switching between 2–5 related views of the same content.
 
@@ -1821,6 +1864,18 @@ Mutually exclusive view or filter selector. A grey box (`#EEF1F6`, 8px corners, 
 ---
 
 ### 4.16 Card Queue
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> The prototype's work queues use `WorkQueue` (workqueue.jsx): a table inside a `.card`, not cards. The card markup below is the future build.
+> - **Scope switch:** sits above the table (Assigned to me · My team · All, with counts), plus an item count on the right.
+> - **Columns:**
+>   - The first column is the item: a 28px icon tile, a 13/500 title and a 12px detail line (`QTitle`).
+>   - People appear as avatar + first name (`QPerson`).
+>   - Status is a `StatusPill`.
+>   - Numbers are right-aligned, in tabular figures.
+> - **Rows:** clicking a row opens the item. The title must also be reachable from the keyboard. Row actions go in a ⋮ `Menu` in the last column.
+> - **Empty:** `EmptyState icon="inbox" title="Nothing assigned here right now"`.
+
 
 A sortable list where each row reads as an individual work item rather than a data record. Use for queues, inboxes, approval flows, and task lists where users review and act on items one at a time.
 
@@ -2152,6 +2207,14 @@ General-purpose action menu triggered by a button. Right-aligned by default. Use
 
 ### 4.19 Toggle / Switch
 
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> - **Component:** `LabToggle` (labs.jsx): `<LabToggle on onChange aria-label size="md|lg"/>`.
+> - **Look:** a 42×24 track (52×30 for `lg`). `--accent` when on, `--border-strong` when off, with a white knob.
+> - **Semantics:** a `<button role="switch" aria-checked>`. It needs `aria-label`, or a visible label linked to it.
+> - **Use it for:** an on/off setting that takes effect immediately (Preferences, Labs). For a choice between named options, use `SegControl`. Inside a form that's submitted later, use a checkbox.
+> - **Disabled:** 40% opacity with a not-allowed cursor. Say why nearby.
+
+
 Binary on/off control. Use instead of a checkbox when the action takes effect **immediately** without a form submission. Use a checkbox when the selection is part of a submit flow.
 
 | Attribute | Toggle | Checkbox |
@@ -2221,10 +2284,6 @@ Opened from the Explore search panel ("Query builder") and from search results (
 
 The footer shows the live field:value query (with Copy), an estimated match count, **Save as subscription** (name + Realtime / Daily / Weekly) and the primary **Search** button. Outside clicks don't close the dialog once conditions exist.
 
-## 5. Layout Patterns
-
-Compositional patterns built from Section 4 components. Includes full-page layout shells, reusable structural patterns, and complex multi-component compositions.
-
 ### 4.21 Menu *(IMIN prototype standard, D-029)*
 
 > **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
@@ -2263,20 +2322,6 @@ Compositional patterns built from Section 4 components. Includes full-page layou
 > - Pointer: hovering moves focus. Clicking outside or scrolling the page closes the menu.
 > - Using today: account menu, LE row menu, Request actions, Language tools, Results options, Flags, Device actions, plus the ⋮ menus on Person profile, Topic, Subject dossier and the task drawer.
 
-### 4.23 Popover *(IMIN prototype standard, D-033)*
-
-> **IMIN prototype standard (approved Dec 2026).**
-> - **When to use it:** a few quick fields tied to one button (Share) inside a dialog or page. It avoids stacking a second modal on top of the first.
-> - **When not to use it:** a real form with its own submit, such as a language request. That stays a `Dialog`.
-> - **Usage:** `<Popover label width align trigger={({props})=><button {...props}>…</button>}>{close => …}</Popover>`.
-> - **Behaviour:**
->   - It is portaled at `--z-popover`, opens under its button and flips above when there's no room.
->   - It is `role="dialog"` without `aria-modal`.
->   - Focus moves to `[data-autofocus]` or the first control, and Tab cycles inside the popover.
->   - Escape closes it and returns focus to the button. An open popover takes Escape before the dialog behind it does.
->   - Clicking outside closes it.
-> - **Layout:** a header (title and context), fields, then a footer on `--background` with a secondary action on the left (Copy link) and Cancel and the primary action on the right.
-
 ### 4.22 StatusPill, StatCard, DropZone *(IMIN prototype standard, DS-016)*
 
 > **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.** All three live in `shared.jsx`. Don't build local copies.
@@ -2304,6 +2349,24 @@ Compositional patterns built from Section 4 components. Includes full-page layou
 > - States: dragging over shows an `--accent` border on `--accent-subtle`, and `invalid` shows a `--destructive` border.
 > - In `stack` and `row`, the whole zone is one keyboard button (Enter or Space opens the picker). Children (thumbnails, errors) go in an area that doesn't open the picker.
 > - Used by New request, Feedback, Upload and Transversion.
+
+### 4.23 Popover *(IMIN prototype standard, D-033)*
+
+> **IMIN prototype standard (approved Dec 2026).**
+> - **When to use it:** a few quick fields tied to one button (Share) inside a dialog or page. It avoids stacking a second modal on top of the first.
+> - **When not to use it:** a real form with its own submit, such as a language request. That stays a `Dialog`.
+> - **Usage:** `<Popover label width align trigger={({props})=><button {...props}>…</button>}>{close => …}</Popover>`.
+> - **Behaviour:**
+>   - It is portaled at `--z-popover`, opens under its button and flips above when there's no room.
+>   - It is `role="dialog"` without `aria-modal`.
+>   - Focus moves to `[data-autofocus]` or the first control, and Tab cycles inside the popover.
+>   - Escape closes it and returns focus to the button. An open popover takes Escape before the dialog behind it does.
+>   - Clicking outside closes it.
+> - **Layout:** a header (title and context), fields, then a footer on `--background` with a secondary action on the left (Copy link) and Cancel and the primary action on the right.
+
+## 5. Layout Patterns
+
+Compositional patterns built from Section 4 components. Includes full-page layout shells, reusable structural patterns, and complex multi-component compositions.
 
 ### 5.1 App Shell *(Primary — use for every screen)*
 
@@ -2432,6 +2495,14 @@ The root layout for all screens in this product. A sticky top navigation bar sit
 ---
 
 ### 5.4 Settings Layout
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> - **Page:** Preferences is one page with a left scrollspy menu: General, Pages, Notifications, Accessibility.
+> - **Sections:** each is a `.card` with a 16/600 title and a muted subtitle.
+> - **Rows:** `PrefRow` / `.pref-row`. The label (14/500) and an optional 13px description (max 460px) sit on the left, and the control (`SegControl`, switch, select) sits on the right. Rows are divided by 1px rules. A not-yet-available setting gets a small "Soon" badge.
+> - **Labels:** link the label to the control with `htmlFor`, or give the control `aria-label` with the row label.
+> - **Saving:** changes apply immediately and persist per user. There is no Save button.
+
 
 ```jsx
 <div className="settings-layout">

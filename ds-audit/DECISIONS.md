@@ -305,3 +305,12 @@ Report: `ds-audit/PARITY-2026-12-08.md`.
 - Colours equal to a token: 0. Type: 97%. Spacing: ~99%. Behavioral: 100% of 97 checks.
 - Fixed in this pass: an unnamed trash icon button in agents_run.jsx.
 - New Low findings: DS-031 to DS-035.
+
+### Batch 11 — 2026-12-08 (Tyler: "proceed")
+Resolved: DS-031, DS-032. Inventory is now 26/26 in the live guide and 26/26 with prototype spec blocks.
+- New `EmptyState` in shared.jsx (`md` and `sm` sizes, `role="status"`) with `.empty*` styles. Six empty states now use it: search results, search categories, work queues, the dashboard task card, translation queue groups and the LE archive. About 20 older inline ones remain; move them when each screen is touched.
+- Style guide: new sections for Tables & queue rows, Empty states and Settings rows. The Navigation note now mentions Apps and the icon-only Ask Donovan below 1280px.
+- DESIGN_SYSTEM.md: new prototype blocks for:
+  - §4.2a Avatars, §4.8 Page Header, §4.11 Empty States, §4.13 Tabs, §4.16 work queues, §4.19 Switch, §5.4 Settings rows
+  - pointers in §4.6 (StatCard) and §4.15 (ScopeTabs and LeSeg are look-alikes, see DS-018)
+- §4.21–4.23 moved back under §4, before §5 Layout Patterns, and put in order.

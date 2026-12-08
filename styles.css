@@ -517,3 +517,11 @@ select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:var(
 /* Popover (D-033): small non-modal panel anchored to a button */
 .popover{position:fixed;z-index:var(--z-popover,500);background:#fff;border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);
   max-height:calc(100vh - 16px);overflow-y:auto;text-align:left}
+
+/* EmptyState (DS-031) */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--space-10) var(--space-5);gap:var(--space-1)}
+.empty__icon{width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--border);color:var(--muted-foreground);display:inline-flex;align-items:center;justify-content:center;margin-bottom:var(--space-2)}
+.empty__title{font-size:var(--text-base);line-height:var(--leading-base);font-weight:var(--weight-semibold);color:var(--foreground)}
+.empty__text{font-size:var(--text-sm);line-height:1.5;color:var(--muted-foreground);max-width:380px}
+.empty__action{margin-top:var(--space-3)}
+.empty--sm{display:block;padding:var(--space-5) var(--space-1-5);font-size:var(--text-sm);color:var(--muted-foreground);text-align:center}

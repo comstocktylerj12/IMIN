@@ -451,7 +451,7 @@ function ResultsPage({query, setPage, onSearch}){
               <div style={{flex:1,overflowY:'auto',padding:open?10:16,background:'rgba(248,250,252,.6)'}}>
                 <Loading phase={listPhase} label="Loading results" skeleton={open||view==='list' ? <div className="card" style={{padding:'var(--space-1) var(--space-3)'}}><SkeletonRows rows={8} action={false}/></div> : <SkeletonCards count={view==='grid'?8:4} variant={view==='grid'?'grid':'list'}/>}>
                 <React.Fragment>
-                {list.length===0 && <div className="muted" style={{textAlign:'center',padding:'var(--space-10) 0',fontSize:'var(--text-sm)'}}>No files match these filters.</div>}
+                {list.length===0 && <EmptyState icon="search" title="No files match these filters">Try removing a filter or widening the date range.</EmptyState>}
                 {open
                   ? <div style={{display:'flex',flexDirection:'column',gap:'var(--space-2)'}}>{list.map(r=><RxCompact key={r.id} r={r} q={q} active={r.id===openId} status={status[r.id]} onOpen={()=>setOpenId(r.id)} flags={flags} setFlags={setFlags} fmap={fmap} setFmap={setFmap}/>)}</div>
                   : view==='grid'

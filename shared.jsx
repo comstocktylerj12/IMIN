@@ -247,6 +247,22 @@ function Spinner({size=16, label}){
   return <span className="spinner" role={label?'status':undefined} aria-label={label} aria-hidden={label?undefined:true} style={{width:size,height:size}}></span>;
 }
 
+// ---------- EmptyState (DS-031, §4.11) ----------
+// <EmptyState icon="inbox" title="Nothing assigned here right now" action={<button…/>}>Optional one-line explanation.</EmptyState>
+// size "md" (default): icon, title, text, action, centred, for a card body or page area.
+// size "sm": one muted line, for a short list inside a card. Says what's empty and, if possible, what to do next.
+function EmptyState({icon, title, children, action, size='md'}){
+  if(size==='sm') return <div className="empty empty--sm" role="status">{title}{children ? <> {children}</> : null}</div>;
+  return (
+    <div className="empty" role="status">
+      {icon && <span className="empty__icon" aria-hidden="true"><Icon name={icon} size={20}/></span>}
+      {title && <div className="empty__title">{title}</div>}
+      {children && <div className="empty__text">{children}</div>}
+      {action && <div className="empty__action">{action}</div>}
+    </div>
+  );
+}
+
 // ---------- StatusPill: the one status / label pill (DS-016) ----------
 // <StatusPill k="open"/> reads STATUS; pass map={MY_MAP} for another domain, or m={{label,color,tint}} directly.
 // variant "dot" (default): .st pill with a leading dot — the status of a thing.
@@ -854,7 +870,7 @@ function wsTake(page) {
   if (o && o.page === page) { window.__wsOpen = null; return o.id; }
   return null;
 }
-Object.assign(window, { PageHeader, SegControl, openInWorkspace, wsTake, personFor, Dialog, DIALOG_SIZES, withAlpha, resolveColor, Menu, StatusPill, StatCard, DropZone, usePhase, Loading, Skel, SkeletonText, SkeletonRows, SkeletonCards, SkeletonDoc, Spinner, LOAD_SHOW_AFTER, Popover });
+Object.assign(window, { PageHeader, SegControl, openInWorkspace, wsTake, personFor, Dialog, DIALOG_SIZES, withAlpha, resolveColor, Menu, StatusPill, StatCard, DropZone, usePhase, Loading, Skel, SkeletonText, SkeletonRows, SkeletonCards, SkeletonDoc, Spinner, LOAD_SHOW_AFTER, Popover, EmptyState });
 Object.assign(window, {
   Logo, Brand, Avatar, AvatarStack, Tag, StatusPill, PriorityFlag,
   Sparkline, AreaChart, BarChart, Donut, TrendBadge, HeroPattern, SectionHead, smoothPath

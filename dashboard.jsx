@@ -515,7 +515,7 @@ function RoleWork({ role, setPage }) {
       </div>
       <Loading phase={phase} label="Loading your tasks" skeleton={<SkeletonRows rows={Math.max(3, Math.min(list.length, 6))}/>}>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        {!list.length && <div className="muted" style={{ fontSize: 'var(--text-sm)', padding: 'var(--space-5) var(--space-1-5)', textAlign: 'center' }}>Nothing here right now.</div>}
+        {!list.length && <EmptyState size="sm" title="Nothing here right now."/>}
         {list.map((t, i) => {
           const k = WORK_KIND[t.kind];
           return (
