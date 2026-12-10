@@ -2,9 +2,9 @@
 // Ported from the Sentinel Command tab, wired to the Entities (SUBJECTS / CASES) data.
 
 const CMD_SEV = {
-  critical: {color:'var(--destructive)', tint:'var(--destructive-subtle)', label:'Critical'},
-  high:     {color:'var(--brand-gold)', tint:'var(--warning-subtle)', label:'High'},
-  info:     {color:'var(--accent)', tint:'var(--accent-subtle)', label:'Info'},
+  critical: {color:'var(--destructive-hover)', tint:'var(--destructive-subtle)', label:'Critical'},
+  high:     {color:'var(--warning-foreground)', tint:'var(--warning-subtle)', label:'High'},
+  info:     {color:'var(--accent-hover)', tint:'var(--accent-subtle)', label:'Info'},
 };
 const CMD_KIND_ICON = {
   Travel:'route', Location:'pin_loc', Biometric:'eye', Comms:'phone', ALPR:'target', 'Co-travel':'link', Identity:'user', Signal:'signal',
@@ -84,9 +84,9 @@ function LiveWatch(){
           <span className="muted" style={{fontSize:'var(--text-xs)'}}>real-time feed · travel · location · biometric · comms</span>
         </div>
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',flexWrap:'wrap'}}>
-          <span className="badge" style={{background:'var(--destructive-subtle)',color:'var(--destructive)',border:'1px solid #F3C9C4',height:24,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.04em',fontFamily:'ui-monospace,Menlo,monospace'}}>{critical} CRITICAL</span>
+          <span className="pill" style={{background:'var(--destructive-subtle)',color:'var(--destructive-hover)',border:'1px solid #F3C9C4',fontFamily:'ui-monospace,Menlo,monospace'}}>{critical} CRITICAL</span>
           <span className="muted" style={{fontSize:'var(--text-xs)',fontFamily:'ui-monospace,Menlo,monospace'}}>{total} events today</span>
-          <button className="btn btn-secondary" onClick={()=>setPaused(p=>!p)}><span style={{width:7,height:7,borderRadius:1,background:'currentColor',flex:'none'}}></span>{paused?'Resume feed':'Pause feed'}</button>
+          <button className="btn btn-secondary" onClick={()=>setPaused(p=>!p)}><Icon name={paused?'play':'pause'} size={15}/><span style={{width:7,height:7,borderRadius:1,background:'currentColor',flex:'none'}}></span>{paused?'Resume feed':'Pause feed'}</button>
         </div>
       </div>
       <div style={{maxHeight:320,overflowY:'auto'}}>
@@ -100,22 +100,22 @@ function LiveWatch(){
               <div style={{flex:1,minWidth:0}}>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                   <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:sm.color,fontFamily:'ui-monospace,Menlo,monospace'}}>{e.kind}</span>
-                  {c && <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)',height:18,fontSize:'var(--text-2xs)'}}><span style={{width:5,height:5,borderRadius:'50%',background:c.dot}}></span>{c.short}</span>}
+                  {c && <span className="attr attr--sm">{c.short}</span>}
                   <span className="muted" style={{fontSize:'var(--text-xs)',fontFamily:'ui-monospace,Menlo,monospace'}}>{rel(e.ts)}</span>
-                  {fresh && <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:15,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.08em',padding:'0 var(--space-1-5)'}}>NEW</span>}
+                  {fresh && <span className="pill pill--sm" style={{background:'var(--accent-subtle)',color:'var(--accent-hover)'}}>NEW</span>}
                 </div>
                 <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--foreground)',marginTop:'var(--space-1-5)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{e.title}</div>
                 <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{cmdSubjName(e.subj)} · {e.subj} · {e.loc}</div>
               </div>
               <div style={{flex:'none',display:'flex',alignItems:'center',gap:'var(--space-2)'}}>
                 {disptd ? (
-                  <span className="badge" style={{background:'var(--success-subtle)',color:'var(--success)',border:'1px solid #C5E2D0',height:26,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.04em'}}><Icon name="check" size={12} sw={2.6}/>UNITS DISPATCHED</span>
+                  <span className="pill" style={{background:'var(--success-subtle)',color:'var(--success-foreground)',border:'1px solid #C5E2D0'}}>UNITS DISPATCHED</span>
                 ) : acked ? (
-                  <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)',height:26,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.04em'}}>ACKNOWLEDGED</span>
+                  <span className="pill" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)'}}>ACKNOWLEDGED</span>
                 ) : (
                   <React.Fragment>
                     {e.sev!=='info' && <button onClick={()=>setDisp(d=>({...d,[e.id]:true}))} style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',border:0,background:'var(--destructive)',color:'#fff',borderRadius:7,padding:'var(--space-2) var(--space-3)',cursor:'pointer',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)'}}><Icon name="bell" size={13}/>Dispatch</button>}
-                    <button className="btn btn-secondary" onClick={()=>setAck(a=>({...a,[e.id]:true}))}>Ack</button>
+                    <button className="btn btn-secondary" onClick={()=>setAck(a=>({...a,[e.id]:true}))}><Icon name="check" size={15}/>Ack</button>
                   </React.Fragment>
                 )}
                 <button className="btn btn-ghost btn-icon btn-sm" title="Open subject" style={{border:'1px solid var(--border-strong)'}} onClick={()=>cmdOpen(e.subj)}><Icon name="chevron_right" size={15}/></button>
@@ -167,7 +167,7 @@ function CommandCenter(){
         </div>
         <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)'}}>
           {stats.map((k,i)=>(
-            <div key={k.label} style={{borderLeft:i?'1px solid var(--border)':'0',padding:i?'2px 18px':'2px 18px 2px 2px'}}>
+            <div key={k.label} style={{borderLeft:i?'1px solid var(--border)':'0',padding:i?'var(--space-0-5) var(--space-4)':'var(--space-0-5) var(--space-4) var(--space-0-5) var(--space-0-5)'}}>
               <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)',color:'var(--secondary-foreground)'}}>{k.label}</div>
               <div style={{display:'flex',alignItems:'baseline',gap:'var(--space-2)',marginTop:'var(--space-2)'}}>
                 <span style={{fontSize:'var(--text-2xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.03em',lineHeight:1,color:'var(--foreground)',fontVariantNumeric:'tabular-nums'}}>{k.value}</span>
@@ -241,7 +241,7 @@ function CommandCenter(){
                   <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)',color:'var(--muted-foreground)'}}><span style={{width:6,height:6,borderRadius:'50%',background:o.dot}}></span>{o.status}</span>
                 </div>
               </div>
-              <span className="badge" style={{background:'var(--background)',color:'var(--secondary-foreground)',border:'1px solid var(--border)',height:20,flex:'none'}}>{o.count} subj</span>
+              <span className="attr attr--sm" style={{flex:'none'}}>{o.count} subj</span>
             </div>
           ))}
           <div style={{padding:'var(--space-3-5) var(--space-5)',borderTop:'1px solid var(--border)'}}>

@@ -27,10 +27,10 @@ const PERSON_STATUS = {
 
 // ---- CRM layer: each person is a tracked working relationship ----
 const REL_STATUS = {
-  active:   {label:'Active',      color:'var(--success)', tint:'var(--success-subtle)'},
-  renewal:  {label:'Renewal due', color:'var(--brand-gold)', tint:'var(--warning-subtle)'},
-  prospect: {label:'Prospect',    color:'var(--accent)', tint:'var(--accent-subtle)'},
-  lapsed:   {label:'Lapsed',      color:'var(--muted-foreground)', tint:'var(--secondary)'},
+  active:   {label:'Active',      color:'var(--success-foreground)', tint:'var(--success-subtle)'},
+  renewal:  {label:'Renewal due', color:'var(--warning-foreground)', tint:'var(--warning-subtle)'},
+  prospect: {label:'Prospect',    color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
+  lapsed:   {label:'Lapsed',      color:'var(--secondary-foreground)', tint:'var(--secondary)'},
 };
 const _CRM = {
   tyler: {relType:'Staff',      company:'IMIN — Operations', rel:'active',  owner:null,    value:null,      contractEnd:null,         since:'2021', lastMet:'Jun 5', next:'Jun 8',  meetings:18},
@@ -47,21 +47,21 @@ Object.keys(_CRM).forEach(k=>Object.assign(PEOPLE[k], _CRM[k]));
 function daysUntil(iso){ if(!iso) return null; return Math.round((new Date(iso) - new Date('2026-06-06'))/86400000); }
 
 const TAGS = {
-  campaign:{label:'Campaign', color:'var(--accent)', tint:'var(--accent-subtle)'},
+  campaign:{label:'Campaign', color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
   video:   {label:'Video',    color:'var(--secondary-foreground)', tint:'var(--secondary)'},
-  social:  {label:'Social',   color:'var(--info)', tint:'var(--info-subtle)'},
-  brand:   {label:'Brand',    color:'var(--brand-gold)', tint:'var(--warning-subtle)'},
-  web:     {label:'Web',      color:'var(--accent)', tint:'var(--accent-subtle)'},
-  print:   {label:'Print',    color:'var(--success)', tint:'var(--success-subtle)'},
-  legal:   {label:'Legal',    color:'var(--destructive)', tint:'var(--destructive-subtle)'},
-  loc:     {label:'Localize', color:'var(--success)', tint:'var(--success-subtle)'},
+  social:  {label:'Social',   color:'var(--info-fg)', tint:'var(--info-subtle)'},
+  brand:   {label:'Brand',    color:'var(--warning-foreground)', tint:'var(--warning-subtle)'},
+  web:     {label:'Web',      color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
+  print:   {label:'Print',    color:'var(--success-foreground)', tint:'var(--success-subtle)'},
+  legal:   {label:'Legal',    color:'var(--destructive-hover)', tint:'var(--destructive-subtle)'},
+  loc:     {label:'Localize', color:'var(--success-foreground)', tint:'var(--success-subtle)'},
 };
 
 const STATUS = {
-  backlog:    {label:'Backlog',     color:'var(--muted-foreground)', tint:'var(--secondary)'},
-  in_progress:{label:'In Progress', color:'var(--accent)', tint:'var(--accent-subtle)'},
-  review:     {label:'In Review',   color:'var(--brand-gold)', tint:'var(--warning-subtle)'},
-  complete:   {label:'Complete',    color:'var(--success)', tint:'var(--success-subtle)'},
+  backlog:    {label:'Backlog',     color:'var(--secondary-foreground)', tint:'var(--secondary)'},
+  in_progress:{label:'In Progress', color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
+  review:     {label:'In Review',   color:'var(--warning-foreground)', tint:'var(--warning-subtle)'},
+  complete:   {label:'Complete',    color:'var(--success-foreground)', tint:'var(--success-subtle)'},
 };
 const PRIORITY = {
   urgent:{label:'Urgent', color:'var(--destructive)'},
@@ -161,7 +161,7 @@ const WORKSPACES = [
   {id:'upload',    name:'Data Upload', icon:'ws_upload', color:'var(--primary)', tint:'var(--primary-tint)', active:5,  today:1, desc:'Intake forms & bring datasets into the ecosystem'},
   {id:'teams',     name:'Teams',     icon:'ws_teams',     color:'var(--info)', tint:'var(--info-subtle)', active:8,  today:2, desc:'People, capacity, availability & leave'},
   {id:'requests',  name:'Requests',  icon:'ws_requests',     color:'var(--accent)', tint:'var(--accent-subtle)', active:12, today:4, desc:'Language, review, approval & clearance'},
-  {id:'review',    name:'Triage',    icon:'ws_triage',       color:'var(--success)', tint:'var(--success-subtle)', active:9,  today:3, desc:'First-pass coding, sign-offs & change history'},
+  {id:'review',    name:'File Triage', icon:'ws_triage',       color:'var(--success)', tint:'var(--success-subtle)', active:9,  today:3, desc:'Justify valuable files and build packages'},
 ];
 // Content browse/search lives under Explore (top nav), not as a workspace
 const CONTENT_WS = {id:'content', name:'Content', icon:'ws_content', color:'var(--accent)', tint:'var(--accent-subtle)', active:38, today:6, desc:'Production tasks, files & content workflows'};
@@ -223,10 +223,10 @@ const DEVICE_TYPE = {
   camera:  {label:'Camera',  icon:'image'},
 };
 const DEVICE_STATUS = {
-  extracted: {label:'Extracted',  color:'var(--success)', tint:'var(--success-subtle)'},
-  processing:{label:'Processing',  color:'var(--accent)', tint:'var(--accent-subtle)'},
-  review:    {label:'Needs Review',color:'var(--brand-gold)', tint:'var(--warning-subtle)'},
-  locked:    {label:'Locked',      color:'var(--destructive)', tint:'var(--destructive-subtle)'},
+  extracted: {label:'Extracted',  color:'var(--success-foreground)', tint:'var(--success-subtle)'},
+  processing:{label:'Processing',  color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
+  review:    {label:'Needs Review',color:'var(--warning-foreground)', tint:'var(--warning-subtle)'},
+  locked:    {label:'Locked',      color:'var(--destructive-hover)', tint:'var(--destructive-subtle)'},
 };
 const DEVICES = [
   {id:'d1', name:'iPhone 15 Pro',      type:'phone',  ev:'EV‑2041', imei:'35 693803 561928 4', status:'extracted',  files:4820,  size:'182 GB', cap:'256 GB', used:71, os:'iOS 18.2',          custodian:'sam',   acquired:'Jun 2', last:'4m ago',  loc:'Field Office — Austin', encrypted:true,  serial:'F2LXK9PQ7M', color:'var(--accent)', apps:48, model:'A3102 · Space Black'},

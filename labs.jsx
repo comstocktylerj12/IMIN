@@ -1,9 +1,9 @@
 // labs.jsx — Labs / beta feature opt-in workspace
 const LAB_STATUS = {
-  alpha:        {label:'Alpha',        tint:'var(--destructive-subtle)',  color:'var(--destructive)'},
-  beta:         {label:'Beta',         tint:'var(--accent-subtle)',   color:'var(--accent)'},
-  experimental: {label:'Experimental', tint:'var(--warning-subtle)', color:'var(--brand-gold)'},
-  released:     {label:'Released',     tint:'var(--success-subtle)', color:'var(--success)'},
+  alpha:        {label:'Alpha',        tint:'var(--destructive-subtle)',  color:'var(--destructive-hover)'},
+  beta:         {label:'Beta',         tint:'var(--accent-subtle)',   color:'var(--accent-hover)'},
+  experimental: {label:'Experimental', tint:'var(--warning-subtle)', color:'var(--warning-foreground)'},
+  released:     {label:'Released',     tint:'var(--success-subtle)', color:'var(--success-foreground)'},
 };
 
 const LAB_GROUPS = [
@@ -17,8 +17,8 @@ const LAB_GROUPS = [
         desc:'Turn what your team knows into shared knowledge, including what only lives in people’s heads.'},
       {id:'ws_le2', ws:'le2', name:'Language Exploitation', status:'released', default:true, icon:'ws_language',
         desc:'A queue of translation requests routed to the team that knows the language, for managers to assign and linguists to claim.'},
-      {id:'ws_review', ws:'review', name:'Triage', status:'released', default:true, icon:'ws_triage',
-        desc:'First-pass coding, relevance calls, sign-offs and change history for incoming files.'},
+      {id:'ws_review', ws:'review', name:'File Triage', status:'released', default:true, icon:'ws_triage',
+        desc:'Justify the files you marked valuable, get them approved, and build packages.'},
       {id:'ws_teams', ws:'teams', name:'Teams', status:'released', default:true, icon:'ws_teams',
         desc:'People, capacity, availability and leave across your teams.'},
       {id:'ws_clearance', ws:'clearance', name:'Clearance', status:'beta', icon:'ws_clearance',
@@ -202,8 +202,8 @@ function LabsPage({setPage, flash}){
               {enrolled && enabledCount>0 && (
                 <button className="btn btn-secondary" onClick={disableAll}><Icon name="x" size={14}/>Turn all off</button>
               )}
-              <span className="badge" style={{background:enrolled?'var(--success-subtle)':'var(--secondary)',color:enrolled?'var(--success)':'var(--muted-foreground)',height:26,padding:'0 var(--space-3)',fontSize:'var(--text-xs)'}}>
-                <span className="dot" style={{background:enrolled?'var(--success)':'var(--ink-4)'}}></span>
+              <span className="pill" style={{background:enrolled?'var(--success-subtle)':'var(--secondary)',color:enrolled?'var(--success)':'var(--muted-foreground)'}}>
+                
                 {enrolled? (enabledCount+' active') : 'Not enrolled'}
               </span>
             </div>
@@ -282,7 +282,7 @@ function LabsPage({setPage, flash}){
                 [LAB_STATUS.experimental,'A concept we\u2019re testing'],
               ].map(([s,d])=>(
                 <div key={s.label} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}>
-                  <span className="badge" style={{background:s.tint,color:s.color,height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',minWidth:82,justifyContent:'center'}}>{s.label}</span>
+                  <span className="pill pill--sm" style={{background:s.tint,color:s.color,minWidth:82,justifyContent:'center'}}>{s.label}</span>
                   <span style={{fontSize:'var(--text-xs)',color:'var(--secondary-foreground)'}}>{d}</span>
                 </div>
               ))}
@@ -298,7 +298,7 @@ function LabsPage({setPage, flash}){
               Your feedback on these experiments directly decides what graduates to the platform.
             </p>
             <button className="btn btn-secondary" style={{width:'100%'}} onClick={()=>flash&&flash('Feedback form coming soon')}>
-              <Icon name="comment" size={14}/>Share feedback
+              <Icon name="share-variant" size={14}/>Share feedback
             </button>
           </div>
 
@@ -323,12 +323,12 @@ function WorkspaceOff({id, setPage}){
         <h1 style={{fontSize:'var(--text-lg)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',margin:'0 0 var(--space-1-5)',color:'var(--foreground)'}}>
           {merged ? 'Prep is no longer a workspace' : w.name+' is turned off'}</h1>
         <p style={{fontSize:'var(--text-base)',lineHeight:1.55,color:'var(--secondary-foreground)',margin:'0 0 var(--space-5)'}}>
-          {merged ? 'Drafting from templates has been retired. First-pass work now lives in Triage.'
+          {merged ? 'Drafting from templates has been retired. First-pass work now lives in File Triage.'
                   : 'This workspace is still in preview. Turn it on in Labs to try it.'}</p>
         <div style={{display:'flex',gap:'var(--space-2)',justifyContent:'center'}}>
-          <button className="btn btn-secondary" onClick={()=>setPage('dashboard')}>Back to dashboard</button>
+          <button className="btn btn-secondary" onClick={()=>setPage('dashboard')}><Icon name="chevron_left" size={15}/>Back to dashboard</button>
           {merged
-            ? <button className="btn btn-primary" onClick={()=>setPage('review')}>Go to Triage</button>
+            ? <button className="btn btn-primary" onClick={()=>setPage('review')}>Go to File Triage<Icon name="arrow_right" size={15}/></button>
             : <button className="btn btn-primary" onClick={()=>setPage('labs')}><Icon name="beaker" size={15}/>Open Labs</button>}
         </div>
       </div>

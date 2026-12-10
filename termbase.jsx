@@ -4,10 +4,10 @@
 const TB_SERIF = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 
 const TB_STATUS = {
-  gold:       {label:'Gold Copy',        color:'var(--brand-gold)', tint:'var(--warning-subtle)'},
-  review:     {label:'In Review',        color:'var(--brand-gold)', tint:'var(--warning-subtle)'},
-  deprecated: {label:'Deprecated',       color:'var(--muted-foreground)', tint:'var(--secondary)'},
-  dnt:        {label:'Do Not Translate', color:'var(--destructive)', tint:'var(--destructive-subtle)'},
+  gold:       {label:'Gold Copy',        color:'var(--warning-foreground)', tint:'var(--warning-subtle)'},
+  review:     {label:'In Review',        color:'var(--warning-foreground)', tint:'var(--warning-subtle)'},
+  deprecated: {label:'Deprecated',       color:'var(--secondary-foreground)', tint:'var(--secondary)'},
+  dnt:        {label:'Do Not Translate', color:'var(--destructive-hover)', tint:'var(--destructive-subtle)'},
 };
 const TB_CAT = {
   word:   {label:'Word & Phrase', short:'Word & Phrase', icon:'comment', plural:'Words & Phrases'},
@@ -269,7 +269,7 @@ function GlossaryIndex({onOpen, flash, onNewGlossary}){
           <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',color:'var(--foreground)'}}>Your glossaries</div>
           <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-0-5)'}}>Pick a glossary to browse, search and propose entries. Every entry is Level-Expert ratified.</div>
         </div>
-        <span className="badge" style={{background:'var(--warning-subtle)',color:'var(--brand-gold)',height:24,fontWeight:'var(--weight-semibold)',border:'1px solid #EBDFC2'}}><Icon name="shield_check" size={13}/>Gold Copy</span>
+        <span className="pill" style={{background:'var(--warning-subtle)',color:'var(--warning-foreground)',border:'1px solid #EBDFC2'}}>Gold Copy</span>
       </div>
 
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(296px,1fr))',gap:'var(--space-4)'}}>
@@ -458,9 +458,9 @@ function GlossaryBrowser({glossary,onBack,cat,setCat,status,setStatus,tb,setTb,q
                   <LangPair src={e.src} tgt={e.tgt}/>
                 </div>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginTop:'var(--space-2)',flexWrap:'wrap'}}>
-                  <span className="badge" style={{background:'var(--background)',color:'var(--secondary-foreground)',border:'1px solid var(--border)',height:20}}><Icon name={k.icon} size={11}/>{k.short}</span>
+                  <span className="attr attr--sm">{k.short}</span>
                   <span className="muted" style={{fontSize:'var(--text-xs)'}}>·  {e.domain}</span>
-                  {e.status==='dnt' && <span className="badge" style={{background:st.tint,color:st.color,height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)'}}>DNT</span>}
+                  {e.status==='dnt' && <span className="attr attr--sm">DNT</span>}
                 </div>
                 {e.gloss && <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5,marginTop:'var(--space-2-5)'}}>
                   <span style={{fontWeight:'var(--weight-semibold)',color:e.status==='dnt'?'var(--foreground)':'var(--accent)'}}>{e.primary}</span>
@@ -469,7 +469,7 @@ function GlossaryBrowser({glossary,onBack,cat,setCat,status,setStatus,tb,setTb,q
               </div>
             );
           })}
-          {!list.length && <div style={{textAlign:'center',padding:'var(--space-10)',color:'var(--muted-foreground)',fontSize:'var(--text-sm)',border:'1.5px dashed var(--border-strong)',borderRadius:12}}>No entries match these filters.</div>}
+          {!list.length && <EmptyState icon="termbase" title="No entries match these filters">Try removing a filter or searching another spelling.</EmptyState>}
         </div>
       </div>
 
@@ -502,7 +502,7 @@ function TermDetail({e, flash}){
       <div style={{overflowY:'auto',padding:'var(--space-5) var(--space-5)'}}>
         {/* header */}
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'var(--space-2-5)',marginBottom:'var(--space-2-5)'}}>
-          <span className="badge" style={{background:'var(--background)',color:'var(--secondary-foreground)',border:'1px solid var(--border)',height:21}}><Icon name={k.icon} size={11}/>{k.label}</span>
+          <span className="attr">{k.label}</span>
           <LangPair src={e.src} tgt={e.tgt}/>
         </div>
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}>
@@ -511,7 +511,7 @@ function TermDetail({e, flash}){
         </div>
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',marginTop:'var(--space-2)',flexWrap:'wrap'}}>
           <span style={{fontFamily:TB_SERIF,fontStyle:'italic',fontSize:'var(--text-base)',color:'var(--muted-foreground)'}}>{e.pos}</span>
-          <span className="badge" style={{background:st.tint,color:st.color,height:21,fontWeight:'var(--weight-semibold)'}}>{e.status==='gold'&&<Icon name="check" size={12}/>}{st.label}</span>
+          <span className="pill" style={{background:st.tint,color:st.color}}>{st.label}</span>
         </div>
         <p style={{fontSize:'var(--text-base)',color:'var(--secondary-foreground)',lineHeight:1.55,margin:'var(--space-3-5) 0 0'}}>{e.def}</p>
 
@@ -537,10 +537,10 @@ function TermDetail({e, flash}){
                       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',flexWrap:'wrap'}}>
                         <span style={{fontFamily:TB_SERIF,fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:rejected?'var(--muted-foreground)':'var(--foreground)',textDecoration:rejected?'line-through':'none',letterSpacing:'-.01em'}}>{v.term}</span>
                         {isGold && <Verified size={15}/>}
-                        {rejected && <span className="badge" style={{background:'var(--destructive-subtle)',color:'var(--destructive)',height:19}}><Icon name="trash" size={11}/>Rejected</span>}
+                        {rejected && <span className="pill pill--sm" style={{background:'var(--destructive-subtle)',color:'var(--destructive-hover)'}}>Rejected</span>}
                         <span style={{flex:1}}></span>
-                        {!rejected && v.reg && <span className="badge" style={{background:'#fff',color:'var(--muted-foreground)',border:'1px solid var(--border-strong)',height:19,borderRadius:999,fontSize:'var(--text-2xs)'}}>{v.reg}</span>}
-                        {v.region && <span className="badge" style={{background:'#fff',color:'var(--muted-foreground)',border:'1px solid var(--border-strong)',height:19,borderRadius:999,fontSize:'var(--text-2xs)'}}>{v.region}</span>}
+                        {!rejected && v.reg && <span className="attr attr--sm">{v.reg}</span>}
+                        {v.region && <span className="attr attr--sm">{v.region}</span>}
                       </div>
                       {v.note && <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5,marginTop:'var(--space-1)'}}>{v.note}</div>}
                     </div>
@@ -603,7 +603,7 @@ function TermDetail({e, flash}){
             <div style={{marginTop:'var(--space-5)'}}>
               <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)',marginBottom:'var(--space-2)'}}>Related</div>
               <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>
-                {e.related.map(r=><span key={r} className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:22,borderRadius:999}}>{r}</span>)}
+                {e.related.map(r=><span key={r} className="attr">{r}</span>)}
               </div>
             </div>
           )}
@@ -656,8 +656,8 @@ function TermReviewQueue({setTab, setSel, setStatus, flash}){
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                     <span style={{fontFamily:TB_SERIF,fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em'}}>{item.term}</span>
-                    <span className="badge" style={{background:kk.tint,color:kk.color,height:20,fontWeight:'var(--weight-semibold)'}}>{item.kind}</span>
-                    <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)',height:20,fontSize:'var(--text-2xs)'}}>EN→{item.target}</span>
+                    <span className="attr attr--sm">{item.kind}</span>
+                    <span className="attr attr--sm">EN→{item.target}</span>
                   </div>
                   <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5,marginTop:'var(--space-1-5)'}}>{item.note}</div>
                   <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginTop:'var(--space-2-5)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)'}}>
@@ -665,7 +665,7 @@ function TermReviewQueue({setTab, setSel, setStatus, flash}){
                   </div>
                 </div>
                 <div style={{display:'flex',gap:'var(--space-2)',flex:'none'}}>
-                  <button className="btn btn-secondary" onClick={()=>flash&&flash('Returned “'+item.term+'” to proposer')}>Decline</button>
+                  <button className="btn btn-secondary" onClick={()=>flash&&flash('Returned “'+item.term+'” to proposer')}><Icon name="x" size={15}/>Decline</button>
                   <button className="btn btn-primary" onClick={()=>flash&&flash('Ratified “'+item.term+'” into the Gold Copy')}><Icon name="check" size={14}/>Ratify</button>
                 </div>
               </div>
@@ -697,12 +697,9 @@ function TBSwitch({on, onChange}){
     </button>
   );
 }
-function TBSeg({value, onChange, options}){
-  return (
-    <div className="tb-seg">
-      {options.map(o=><button type="button" key={o.value} className={value===o.value?'on':''} onClick={()=>onChange(o.value)}>{o.label}</button>)}
-    </div>
-  );
+// two-to-four option switch in Term base forms: the shared SegControl (DS-018)
+function TBSeg({value, onChange, options, label}){
+  return <SegControl fill label={label||'Options'} value={value} onChange={onChange} options={options.map(o=>[o.value,o.label])}/>;
 }
 function TBToggleField({label, hint, on, onChange}){
   return (
@@ -781,7 +778,7 @@ function NewTermModal({glossary, onClose, flash}){
       </div>
       <span style={{flex:1}}></span>
       <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-      <button className="btn btn-secondary" disabled={!valid} style={{opacity:valid?1:.5}} onClick={()=>submit(true)}><Icon name="plus" size={14}/>Save &amp; add another</button>
+      <button className="btn btn-secondary" disabled={!valid} style={{opacity:valid?1:.5}} onClick={()=>submit(true)}><Icon name="save" size={15}/>Save &amp; add another</button>
       <button className="btn btn-primary" disabled={!valid} style={{opacity:valid?1:.5}} onClick={()=>submit(false)}><Icon name="send" size={14}/>Submit for review</button>
     </React.Fragment>
   );
@@ -933,7 +930,7 @@ function NewGlossaryModal({onClose, flash}){
     <React.Fragment>
       <span style={{flex:1}}></span>
       <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-      <button className="btn btn-primary" disabled={!valid} style={{opacity:valid?1:.5}} onClick={submit}><Icon name="check" size={14} sw={2.4}/>Create glossary</button>
+      <button className="btn btn-primary" disabled={!valid} style={{opacity:valid?1:.5}} onClick={submit}><Icon name="plus" size={14} sw={2.4}/>Create glossary</button>
     </React.Fragment>
   );
 

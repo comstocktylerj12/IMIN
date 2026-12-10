@@ -18,9 +18,9 @@ const PREP_DRAFTS = [
 const P_CLS = {U:{label:'UNCLASSIFIED',color:'var(--success)'}, CUI:{label:'CUI',color:'var(--accent)'}, S:{label:'SECRET // NOFORN',color:'var(--destructive)'}};
 const P_STATUS = {
   prep:     {label:'In prep',  color:'var(--secondary-foreground)', tint:'var(--secondary)'},
-  draft:    {label:'In draft', color:'var(--accent)', tint:'var(--accent-subtle)'},
-  coord:    {label:'In coord', color:'var(--brand-gold)', tint:'var(--warning-subtle)'},
-  released: {label:'Released',  color:'var(--success)', tint:'var(--success-subtle)'},
+  draft:    {label:'In draft', color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
+  coord:    {label:'In coord', color:'var(--warning-foreground)', tint:'var(--warning-subtle)'},
+  released: {label:'Released',  color:'var(--success-foreground)', tint:'var(--success-subtle)'},
 };
 
 const P_SCOPES = [{ id: 'me', label: 'Assigned to me' }, { id: 'team', label: 'My team' }, { id: 'all', label: 'All' }];
@@ -63,7 +63,7 @@ function PrepWorkspace({setPage, flash}){
                 <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)',lineHeight:1.4}}>{t.desc}</div>
               </div>
               <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap',marginTop:'var(--space-0-5)'}}>
-                {t.sections.map(s=><span key={s} className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)',height:20,fontWeight:'var(--weight-medium)'}}>{s}</span>)}
+                {t.sections.map(s=><span key={s} className="attr attr--sm">{s}</span>)}
               </div>
             </button>
           ))}
@@ -121,7 +121,7 @@ function EvidencePicker({existing, onAdd, onClose}){
           </div>
         </div>
         <div style={{overflowY:'auto',padding:'var(--space-1) var(--space-3) var(--space-3-5)'}}>
-          {cats.length===0 && <div className="muted" style={{padding:'var(--space-8)',textAlign:'center',fontSize:'var(--text-sm)'}}>No matches.</div>}
+          {cats.length===0 && <EmptyState size="sm" title="No matches."/>}
           {cats.map(cat=>(
             <div key={cat}>
               <div className="eyebrow" style={{padding:'var(--space-3-5) var(--space-2) var(--space-2)'}}>{cat}</div>
@@ -141,7 +141,7 @@ function EvidencePicker({existing, onAdd, onClose}){
         </div>
         <div style={{padding:'var(--space-3) var(--space-5)',borderTop:'1px solid var(--border)',display:'flex',justifyContent:'space-between',alignItems:'center',background:'var(--background)',flex:'none'}}>
           <span className="muted" style={{fontSize:'var(--text-xs)'}}>{existing.length} attached</span>
-          <button className="btn btn-primary" onClick={onClose}>Done</button>
+          <button className="btn btn-primary" onClick={onClose}><Icon name="check" size={15}/>Done</button>
         </div>
       </Dialog>
   );
@@ -180,7 +180,7 @@ function PrepEditor({cfg, onBack, setPage, flash}){
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>{t.name} · Draft</div>
           </div>
           <span style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)'}}><span style={{width:6,height:6,borderRadius:'50%',background:'var(--success)'}}></span>Auto-saved</span>
-          <button className="btn btn-secondary" onClick={()=>flash&&flash('Saved to drafts')}><Icon name="check" size={14}/>Save</button>
+          <button className="btn btn-secondary" onClick={()=>flash&&flash('Saved to drafts')}><Icon name="save" size={15}/>Save</button>
           <button className="btn btn-primary" onClick={()=>{flash&&flash('Submitted to Memos for review');setPage('memos');}}><Icon name="send" size={14}/>Submit to review</button>
         </div>
       </div>
@@ -238,7 +238,7 @@ function PrepEditor({cfg, onBack, setPage, flash}){
           <div style={{padding:'var(--space-8) var(--space-12) var(--space-10)'}}>
             <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginBottom:'var(--space-3-5)'}}>
               {Object.keys(P_CLS).map(k=>(
-                <button key={k} onClick={()=>setCls(k)} className={'chip'+(cls===k?' on':'')} style={{height:26,fontSize:'var(--text-xs)'}}>{k}</button>
+                <button key={k} onClick={()=>setCls(k)} className={'chip'+(cls===k?' on':'')}>{k}</button>
               ))}
               <div style={{flex:1}}></div>
               <span className="muted" style={{fontSize:'var(--text-xs)',fontFamily:P_MONO}}>{(body.join(' ').trim().split(/\s+/).filter(Boolean).length)} words</span>

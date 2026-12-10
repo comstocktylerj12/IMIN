@@ -25,6 +25,8 @@
 > - Shared StatusPill, StatCard and DropZone (§4.22), and `.field-label`
 > - Loading states: 300ms skeleton rule and shared skeletons (§4.12)
 > - Popover (§4.23); EmptyState (§4.11); prototype blocks for avatars, page header, tabs, work queues, switch and settings rows
+> - Profile as a role-based portfolio (§5.4a); prototype layer tokens; Ask Donovan button class
+> - Triage workspace, round 1 (§5.4b)
 > - Prototype spec blocks for buttons, badges, forms, cards and tables (§4.1–4.5)
 > - Sass generated from tokens.css
 > - Live style guide
@@ -752,7 +754,28 @@ Every interactive component must implement the states relevant to it. This table
 > | `.btn-sm` | 26px. **Only** for icon-only buttons inside dense rows (table and list rows, file chips, condition rows, reorder controls), so rows don't grow (D-034). Never on text buttons |
 > | `.btn-icon` | Square: 32px, or 26px with `.btn-sm` in a dense row. It **must** have `aria-label`, and `title` gives the tooltip |
 >
-> - **Content:** an optional 16px icon, then a verb-first, sentence-case label. Navigation actions ("Open Explore", "Manage", "View all") end with `arrow_right`.
+> - **Content:** an icon, then a verb-first, sentence-case label. Navigation actions ("Open Explore", "Manage", "View all") and queue row actions end with `arrow_right` instead of starting with an icon (D-041).
+> - **Every primary, secondary and danger button has an icon (D-042).** **Cancel** is the only exception. The icon goes before the text at 15px, and is chosen by the verb, so the same action looks the same everywhere:
+>
+>   | Verb | Icon |
+>   |---|---|
+>   | Save, Save draft, Save as… | `save` (the disc) |
+>   | Create, Add, New, Propose (a new item) | `plus` · Propose edit `pen` |
+>   | Send, Submit, Post, Comment, Share by message | `send` |
+>   | Share | `share-variant` |
+>   | Apply, Done, Approve, Keep, Confirm, Acknowledge | `check` |
+>   | Edit, Rename, Draft | `pen` |
+>   | Delete, Remove | `trash` |
+>   | Deny, Decline, Close, Clear, Dismiss, Not now | `x` |
+>   | Restore, Recall, Request rework, Send back, Undo | `undo` |
+>   | Assign, Claim | `user` (the person). Invite `user_plus` |
+>   | Export, Download | `download` |
+>   | Upload, Import | `upload` |
+>   | Back, Back to … | `chevron_left` |
+>   | Open, View, Go to, Continue, Review, Next (navigation) | `arrow_right`. **The right arrow always goes after the text**, on every button (D-043) |
+>   | Group | `layers` · Split `split` · Hold `clock` · Block `lock` · Pause/Resume `pause`/`play` · Ask Donovan `sparkle` · Release/clear `shield_check` · Filter `filter` · Search `search` · Copy `copy` · Notify/subscribe `bell` |
+>
+>   A verb not in the table gets the closest match, and is added here. Ghost buttons and icon-only buttons are outside this rule..
 > - **States:**
 >   - Focus shows a 2px `--accent` ring offset by 2px.
 >   - `:disabled` drops to 45% opacity with a not-allowed cursor. Don't fake it with inline opacity.
@@ -819,21 +842,49 @@ Icon-only buttons are square: 32×32 (default) and 26×26 (small). Tokens: `--bt
 
 ### 4.2 Badges
 
-> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
-> The prototype has three small labels. Pick by meaning:
+> **IMIN prototype standard (approved Dec 2026, D-038) — this block wins over older text below.**
+> Two small shapes, never mixed up. **A pill shows something. A chip does something.**
 >
-> | Class | Shape | Use |
+> | | Pill — `.pill` / `StatusPill` | Chip — `.chip` |
 > |---|---|---|
-> | `.badge` | 22px tall, 4px radius, `--text-2xs` 11px (the only place 11px is allowed, D-020), weight 500 | Counts, IDs, short tags ("Beta", "Returned", "PKG-0412") |
-> | `.st` | 23px pill, 12px, with a leading 6px `.dot` | **Status** of a thing (Valuable, Blocked, In session) |
-> | `.chip` | 28px pill with a border; `.chip.on` = navy fill | **Filters** you can toggle |
+> | Job | Static status, type or label. Never clickable | Interactive: toggles, filters, removable tokens |
+> | Shape | Fully rounded (999px), 22px tall (`.pill--sm` 20px) | 6px corners, 28px tall, 12px text |
+> | Colour | Deep text colour; a very faint tint of that colour behind; a thin 1px border a shade darker than the tint (`color-mix(currentColor 20%)`, built into `.pill`) | White with `--border-strong`. Selected (`.on` or `aria-pressed="true"`): `--accent-subtle` fill, `--accent` border and text |
+> | Text | `--text-2xs` 11px, semibold (the only place 11px is allowed, D-020) | `--text-xs` 12px, medium |
+> | Icons | **None.** No leading dot, no icon | **None**, except the remove × (`.chip__x`) on a removable token. Chips are interactive, so the × is allowed (confirmed by Tyler) |
 >
-> - **Colour:** a tint background with matching text.
->   - Status meanings use the status tokens: `--success-subtle` with `--success-foreground`, `--warning-subtle` with `--warning-foreground`, `--destructive-subtle` with `--destructive`, and `--info-subtle`.
+> **Pill or plain text? (D-039)** A pill is for a **state**; everything that describes **what the item is** stays text.
+> - **The test:** "Will this change while the item sits here, and does it change what I do next?" Yes → pill. No → text.
+> - **Pill (state):** workflow status, review stage, New, Returned, Overdue-as-a-status, Not shared, Approval required, availability (Beta, Coming soon), alert flags that need action.
+> - **Text (attribute):** type, kind, file format, language, priority, category, tags, classification, risk or severity band, role, source, author, date, ID, version.
+>   - `.attr` (14px regular, secondary text; `.attr--sm` 12px) for plain attributes.
+>   - `.attr--tone` (medium weight) with a colour, only for a value on a scale that needs to stand out: Flash in red, Priority in amber, High risk. The everyday value (Routine, Low) stays plain. Colour text, never bold, never a pill.
+> - **At most one status pill per row**, plus a New marker if needed. Two pills side by side usually means one of them is an attribute.
+> - **Counts** (unread, waiting) are a separate badge, not covered by this rule.
+>
+> - **Always use the shared pieces.** `StatusPill` for anything from a status map; `<span className="pill">` for a one-off label. `.badge` and `.st` are retired aliases of `.pill`: don't write them in new code.
+> - **Contrast (D-044):** pill text is small text, so it must reach **4.5:1 on its tint**. Pill text always uses the hue's text token, never the base colour:
+>
+>   | Hue | Pill text | On its tint |
+>   |---|---|---|
+>   | Accent | `--accent-hover` | 5.69:1 |
+>   | Success | `--success-foreground` | 4.79:1 |
+>   | Warning / gold | `--warning-foreground` | 5.19:1 (4.7:1 on `--warning-tint`) |
+>   | Danger | `--destructive-hover` | 5.91:1 |
+>   | Info | `--info-fg` (new) | 4.6:1 |
+>   | Blue / Teal | `--cat-blue-fg` / `--cat-teal-fg` (new) | 4.6:1 |
+>   | Red / Amber / Green | `--cat-red-fg` / `--cat-amber-fg` / `--cat-green-fg` | 4.5:1 or more |
+>   | Neutral | `--secondary-foreground` on `--secondary` (not `--muted-foreground`) | 6.92:1 |
+>   | Orange / Violet | `--cat-orange` / `--cat-violet` (already dark enough) | 4.69:1 / 5.08:1 |
+>
+>   The thin border needs no minimum: the text and tint carry the meaning. Selected chips use `--accent-hover` text for the same reason. Run `python3 ds-audit/pill_contrast.py` after adding a status map; it fails on any pair under 4.5:1.
+> - **Colour pairs:**
+>   - Status meanings use the status tokens: `--success-subtle` with `--success-foreground`, `--warning-subtle` with `--warning-foreground`, `--destructive-subtle` with `--destructive-hover`, and `--info-subtle` with `--info-fg`.
 >   - Types and categories use the categorical palette: `--cat-*-subtle` with `--cat-*`, or `--cat-*-fg` for red, amber and green (D-025).
-> - **Neutral:** `--secondary` background with `--secondary-foreground` text.
-> - **Unread:** an unread marker is a dot, not a number, unless the count matters (D-006).
-
+>   - Neutral: `--secondary` background with `--secondary-foreground` text.
+> - **Not a pill:** a trend delta (↑ 12) is `.delta`, a coloured number with its arrow, no background.
+> - **Not a chip:** a control that opens a menu or dialog ("Filters ▾") is a `.btn btn-secondary`. Buttons may carry icons; chips may not.
+> - **Unread:** an unread marker is a dot, not a number, unless the count matters (D-006). It sits on its own, never inside a pill.
 
 **Class pattern:** `.badge .badge--[variant] (.badge--pill)`
 
@@ -1591,6 +1642,192 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 > **Popovers stay on screen (D-028).** Dropdowns, menus, popovers and hover cards (`.pop`, `[role=menu]`, `[role=listbox]`, or `data-keep-in-view`) are kept 8px inside the viewport automatically. They shift sideways first, then cap their size and scroll. Give wide menus `width: min(Npx, calc(100vw - 16px))`.
 >
 > **Drawers (D-026).** Side panels use the same shell: `<Dialog side="right" size={540} label="…">`. `size` is the panel width (a number, or `sm`/`md`/`lg`), capped at 96vw. A drawer runs full height with square corners, slides in from its edge, and sits at `--z-drawer` over a lighter scrim (.28), so a dialog opened from it stacks on top. Focus, Tab trap, Escape and the outside-click rule are the same as a dialog. Used by Task details, Ask AI, Folder details, Collection details, Search preview, Tool details, the language request workspace and the LE drawers. The left-hand navigation menu keeps its own shell (it sits above dialogs at `--z-nav`).
+> **LE task workspace (D-058).** One linguist's task, opened from the LE queue with Preview, Continue or Review.
+> - **Header:** Back to queue, breadcrumbs (Language Exploitation › LX-id › Task n · scope), the file name and the task status. The one main action sits on the right: Accept and start, Submit for QC, or Approve QC beside Return to translator. Managers also get ⋮ › Stop work….
+> - **Preview** (assigned, not accepted): left, an accent callout ("Assigned to you · not started", scope, unit count, due date, the requester's note) and the task facts. Right, the shared `RxViewer` with `noHuman`. Accept appears only in the header.
+> - **Editor:** three columns.
+>   - **Source:** Original / Machine translation. Documents show page cards with the active segment highlighted. Media shows a player, a caption and the cue timeline.
+>   - **Segments:** All / To do / Draft / Confirmed, plus an "n of m confirmed" bar. One segment is open at a time, showing:
+>     - its position, with up and down arrows
+>     - the source, with term-base matches highlighted
+>     - term chips (click to insert)
+>     - the **machine translation for that segment** with its **confidence score** and a **Copy** button
+>     - the target box
+>     - Skip, and Confirm & next
+>   - **Side panel (340px, can be hidden):** Terms (`LeTermPanel`), Request, History. Ask Donovan is the AI help; there's no AI tab.
+> - **States:** typing makes a segment a draft, and clearing it makes it to do. Submit for QC unlocks when every segment is confirmed; until then the button jumps to the first unconfirmed one. Saves are debounced 500ms, progress is the share confirmed, and the queue's "% confirmed" reads it.
+> - **QC review:** the same editor, read-only, with an Edit switch. **Approve QC** goes to formatting if the request asked for an exact match, otherwise it completes the task. **Return to translator** needs a note, which the translator sees as an orange "QC feedback" banner.
+> - **Keyboard:** ⌘/Ctrl+Enter confirms, Alt+↑/↓ moves between segments.
+> - **Round 2 (D-061):**
+>   - **Units:** pages for documents, messages for SMS and chat, cues for media, and labelled regions for images (Title, Header, Sign, Caption, Footer note, drawn as boxes over the picture).
+>   - **Auto-fill ≥85%:** a switch in the segment bar, on by default and remembered. Empty to-do segments with at least 85% confidence get the machine translation as a draft, marked "auto-filled". Turning the switch off clears the ones nobody touched.
+>   - **Bulk actions (⋮):** copy the machine translation into the empty segments, or confirm all drafts.
+>   - **Comments:** the translator and the QC reviewer can comment on a single segment. A count shows on closed segments.
+>   - **QC:** in review mode each segment shows "Changes from the machine translation" as a word diff (added words green, removed words struck through).
+>   - **Can't segment:** a centred pane offering Retry segmentation, Translate without segments, or Download the original. Without segments, the translation is one text box; Submit for QC needs some text, and "Try segmenting again" goes back.
+>   - **Translator summary cards:** New tasks · Returned from QC · Due soon · Can't segment.
+>   - **Getting in:** the request panel's task card has Preview and start / Continue translating / Review QC / Open task. The manager queue also gives Preview or Continue on the manager's own translation tasks. Everyone previews their own task before accepting it.
+
+> **LE round 3 (D-062):**
+> - **Translator queue tabs:** With me (yours to do now) · In review (you've done your part; QC or formatting has it) · Completed (finished in the last 30 days, newest first, the Due column shows the completion date).
+> - **Your task first:** on the request panel the task or assignment section sits at the top, on an `--accent-subtle` band (`.le-psec--task`), above the request details. When a translation or QC task is yours, a white **Your task** card (`LeMyTask`) shows what it is, the range or whole file, the languages, % confirmed with a bar, the due date, any QC return note, and the one primary button (Preview and start / Continue translating / Review QC / Continue review). The people and stepper follow under "People" or "All tasks"; your task's button isn't repeated there.
+> - **People pickers:** `ListSelect` with two-row options (see above).
+> - **My team member view:** each person in My team is a button (name, title · office, capacity pill, chevron). It opens their view in the same drawer, with a Back button: avatar, full name, title · office; Workload (bar, pill, active and due-in-24h counts, leave); Languages with levels; email and office with a Message button; then a segmented control **Assigned · In work · Completed** with counts. Assigned = not started yet, or lined up for a later step ("after translation"). In work = started (a translation with progress or accepted, a QC review once opened, formatting). Completed = steps they've finished. Each row opens the request.
+
+> **LE Archive (D-063):**
+> - The Archive is the same right slide-out (680px) with the queue's own parts: `QueueToolbar` (segmented tabs, search on the right) and `Queue` rows. No new components.
+> - **Tabs:** Completed · Cancelled · Stopped, each with a count. Rows are newest first. Columns: File (type tile, name, ID · languages · tasks · people) and the date it was completed, cancelled or stopped, with who did it under it.
+> - **Reason:** cancelled and stopped rows show the reason in a `.queue__note` band under the row, tinted to match.
+> - **Actions:** managers get **Reopen** (`undo` icon, no arrow) on cancelled and stopped rows. It puts the request back in the queue at the step it left off, with its people and progress. Completed rows only have **View**; a finished translation is fixed through the requester's Flag an issue. Translators see only the requests they worked on, with View.
+> - **On hold is not archived.** It stays in the queue (In progress and All, or With me for the translator) with an On hold pill and how long ago. Managers get **Resume** (`play` icon) as the row action and on the request page; Place on hold leaves the request open.
+
+> **Requester notifications (D-064):** what the person who made a request hears, and where.
+> - **Events:** picked up (someone is assigned), delivered (ready to review), due date or priority changed by the language team, and put on hold / cancelled / stopped (with the reason), resumed or reopened. QC returns stay inside the language team.
+> - **Wording:** who · what · which request · detail, for example "**Lucía F.** picked up **Helios bank statement — March**", "**The language team** moved the due date of **…** to Wed, Dec 9 · now Flash".
+> - **Bell:** a "Your requests" group sits above the activity list in the existing notification popover, with the same row style (icon tile, accent unread dot, request ID · time). The bell's red dot and the tab count include them, and Mark all read covers them. Clicking one opens the request drawer.
+> - **On the request:** an **Updated** pill (accent, `sm`) next to the request name in the dashboard Requests Queue and My requests while it has unread updates ("Just sent" takes its place for a request made in the last 10 minutes). The request drawer shows them in a **What's new** box at the top of Progress, then marks them read.
+> - **Preferences:** the Notifications table has one row per event (Request picked up, Request delivered, Due date or priority changed, Request on hold, cancelled or stopped), each with In the app and Email.
+> - **Store:** `reqNotify`, `reqNotifRead`, `useReqNotifs` in request.jsx, saved in `imin_req_notifs_v1`; `leNotifyRequester` in le2.jsx writes them from `leUpdate`.
+> - LE managers can **Change due date…** from the request ⋮ menu (DatePicker in the same inline panel as hold and cancel); priority follows the date (D-050).
+
+> **Tasks board: one workflow at a time (D-065).** The workflow dropdown lists only workspaces that are built: **File Triage** and **Language Exploitation**. There's no "All workflows", because their steps differ. The page opens on the last one picked (File Triage the first time, saved in `imin_tasks_wf`). Cards are read-only and open the item in its workspace.
+> - **File Triage:** Justify (needs justification, draft saved, rework requested) · Review (sent for approval; card shows the reviewer) · Prep (approved files ready to package, and Open or Drafting packages) · Sent (released packages). Files leave the board when they join a package, which then has its own card. Denied and archived work isn't shown.
+> - **Language Exploitation:** Assigned (has a person, not started) · In work (translation started, or an interpretation session or notes) · In QC · Finalize (formatting) · Complete. Unassigned work stays in the LE queue.
+> - The older sample workflows (Press clearance, Brief review, Privilege sign-off and others) aren't shown until their workspaces exist. Calendar is unchanged; the workflow and scope controls hide on it.
+
+> **Leave on the Tasks calendar (D-066).** The Calendar is where translators add leave. It applies straight away, with no approval step.
+> - **Calendar:** real months and weeks (Previous / Next / Today, a Month · Week `SegControl`). It shows leave (secondary chip, calendar icon, "Name · Annual leave") and Language Exploitation due dates (accent chip, clock icon, "Due · title"). Translators see only their own; everyone else sees the whole language team. Clicking your own leave changes it; clicking a due date opens the request. A future day's number adds leave from that day. The old sample events are gone.
+> - **Add leave:** a `sm` Dialog with First day / Last day `DatePicker`s, a Type `RadioCards` (Annual leave, Sick leave, Training), an optional note, and Cancel + **Add leave** (save icon); editing adds **Remove leave** (danger, trash icon) on the left. Overlapping leave is refused. If any of your tasks are due in that time, a warning lists them and says your translation manager will see them.
+> - **Effects:** while someone is away, `m.leave` reads "Back Tue, Dec 15": they show On leave in My team and the people pickers, and can't be picked. Leave before a request's due date adds "away Thu, Dec 10 – Sat, Dec 12" to their picker row, and work due during someone's leave goes on the manager's **Need attention** card.
+> - **Store:** `imin_le_leave_v1` (`leLeaveLoad`, `leLeaveSave`, `useLeLeave`, `leLeaveBetween`) in le2.jsx.
+
+> **File Triage package viewer (D-067).** Three panels like the Explore results page: package on the left, the file in the center, Ask Donovan on the right.
+> - **Header:** breadcrumb File Triage › Packages › Package viewer; title "File Triage | package name" (the name after a pipe, in secondary colour). Actions: Back to queue and **Release package** (send icon). After release, a green "Released Dec 8 by …" status replaces both buttons.
+> - **Left panel:** resizable (340–640px, drag or ←/→ on the edge) and collapses to a `Rail`; width and state are remembered. Underline tabs **Details · Summary · Findings · Actions**; a red dot means something is new since you last looked. Footer: how many attachments will be sent, and "Autosaves" / "Read-only".
+>   - **Details** has a `SegControl` of Info · Comments · Attachments · History with counts and dots. Opening a tab clears its dot and marks what was new for that visit (a red "N new … since you last looked" banner and a tinted row).
+>   - **Info:** Name and Description (save on blur), then a card: Status (Open / Drafting / Released, only here), Created by, Created, Collaborators (chips with no ×; an **Add** chip opens a menu of people; no removing for now), Reports started (optional), Attachments.
+>   - **Attachments:** one card per file. Clicking the name or View shows it in the center; the shown one has an accent border and "Viewing". **Send in** chips per report. Each report it's sent in has its own version chips: Original, Machine translation · Basic, Human translation (disabled until one exists), plus dashed **+ Secondary** / **+ Redacted** that create the version (the same as Create version). At least one version stays on. Files without an approved justification show a warning and **Send for justification**, and can't be sent. Add all / Remove all are hidden for now.
+>   - **Reports (Summary, Findings, Actions):** all the same: a collapsible **Details** row (Audience · Classification · Period, a paperclip count that jumps to Attachments, Edit), then the editor (B, I, U, bullets, numbers) that saves as you type, then "Name edited 3h ago". Reports are optional; the first text moves an Open package to Drafting.
+> - **Center:** the shared `RxViewer` on a card. Above it, the file title is a `ListSelect` with `renderTrigger`: the name, a line of secondary info (path · size · language) ellipsed, and a faded "1 of 4" before the chevron; options show the path, or "Needs approval before a report can use it". Round ‹ › buttons on the card's edges step through the attachments. **Create version** (Secondary, Redacted) sits in the viewer toolbar. The icon bar at the bottom (Metadata, Comments, History) opens a bottom **sheet** over the file with `RxDetails sheet`, a handle, a collapse button and "Esc to close".
+> - **Right:** the app's Ask Donovan panel, opened automatically here, with underline tabs **Chat · Drafting · History**. Chat: "Reading N files" expands to the list; the chat is shared, so each question shows who asked and when. Drafting is an empty state for now. History lists earlier chats and drafts; opening one shows it read-only with Back. When Donovan is closed, a rail on the right reopens it.
+> - **Release:** a `sm` dialog listing each report (Written / Goes out blank) and each attachment with the reports and number of versions it goes out in; files waiting on approval are left out. Once released, everything is read-only.
+
+> **Package viewer round 2 and shared fixes (D-068):**
+> - **Full-height pages fit the window.** `--app-top` (header + the 22px privilege notice) replaces `--header-h` in every `calc(100vh - …)` for full-height pages and the Ask Donovan panel, so the page never scrolls; each panel scrolls on its own.
+> - **Back:** an icon-only secondary button (`arrow_left`, tooltip "Back to Packages") sits before the breadcrumb and title, using `PageHeader`'s new `lead` prop. The breadcrumb reads Queue › Packages › Package viewer. Release package is the only header action.
+> - **SegControl `overflow`** keeps at least 12px padding on each side of every option (D-075); an option folds into ⋮ before it would get tighter.
+> - **SegControl `overflow`:** when the options don't fit, they fold from the end into a ⋮ menu (radio items with counts; a dot when a folded option has something new), one at a time as space shrinks. The chosen option always stays visible. Natural widths are measured, so it works with `fill`.
+> - **Version switch:** Original · Machine · Human shows only for files not in English; an English original shows no switch.
+> - **Create version** is an icon button (+, tooltip) in the viewer toolbar that opens a menu: Secondary, Redacted.
+> - The left panel has no footer.
+
+> **Package viewer: files as text (D-069).** In the package viewer only, files read as formatted plain text instead of the file viewer, so you can select text and use it. Explore results, request pages and the LE editor keep the file viewer.
+> - **One header row:** the file dropdown, then the version switch, then the + (Create version). The switch lists every version the file has: Original, plus Machine and Human for a file not in English, plus any Secondary or Redacted copies. It folds into ⋮ when narrow (`SegControl overflow`), and it's hidden when the file has only its original.
+> - **Text by kind** (`pkDoc`): documents as numbered pages; email as a From / Subject / Received header and body; audio and video as a transcript (time, speaker, line); images as "Text found in this image"; code with line numbers. Every block carries its citation: p. 2, 03:10, image, line 12. Redacted versions black out amounts, numbers and references.
+> - **Select text** and a small popup appears above it: **Add to report** (a menu: Summary, Findings, Actions) and **Ask Donovan**. It closes on scroll or Esc.
+>   - **Add to report** appends the quote to the end of that report with a numbered footnote. The report shows a **Sources** list under the editor (file · citation · version); clicking one opens that file and highlights the passage. Footnotes deleted from the text drop off the list.
+>   - **Ask Donovan** opens Ask Donovan on Chat with the quote and its citation in the message box, ready for your question.
+
+> **Back buttons (D-070).** Every page-level "Back to …" is an icon-only secondary button (`arrow_left`, 17px) placed before the breadcrumb and title, with its destination as tooltip and label ("Back to queue", "Back to Packages", "Back to Tasks", "Back"). Use `PageHeader lead`, or put it first in `.tg-jhead`. Labelled Back buttons stay where there's no title beside them: empty and not-found states, coming-soon pages, and the stepper's Back between steps.
+> **Package viewer file line (D-071):** under the file name, in the picker and its options: language · versions (Original, Machine, Human, Secondary, Redacted, as they exist) · size · Needs approval. No folder path.
+> **Package viewer versions:** the version switch lists only versions that exist (Machine for any file not in English, Human once delivered, then Secondary / Redacted). Arabic originals read right to left.
+
+> **After Add to report (D-082):** the package panel opens (if collapsed) on that report, scrolls to the new quote and gives it an accent glow that fades over about two seconds (a steady tint with reduced motion), alongside the "Added to Findings as source N" message.
+> **Summary details and report chrome (D-086):**
+> - **Summary Details fields:** Classification (full width; same raise-the-package rule); **PM** (dropdown, its own line at half width); **Subject** (its own full-width line, a text box that grows with the name; Enter finishes; editing it renames the package) (D-090); **Date of info** (`DatePicker`) | **Originating office** (dropdown). Findings and Actions have Classification only (D-087). PM is a dropdown of six one-word report descriptions (placeholders: Initial, Update, Interim, Final, Correction, Alert), not a person; no search.
+> - **Classification banner:** a thin 22px band right above every report editor, centered, small uppercase semibold: Unclassified green, Confidential blue, Restricted red (subtle fill, `-fg` text).
+> - **Editor toolbar:** formatting on the left, the Lucide settings icon (`settings_lucide`) for Writing rules on the right; no suggestions count.
+> - **Footer legend:** Details · ● Suggestions (blue dot, matching the blue underlines) · ● Sources (yellow dot, matching quoted text). Quoted passages in the file, linked report paragraphs and footnote numbers use the yellow (`--warning`) family. No attachment count on Details.
+> **Edit package (D-084):** a pen icon button sits right after the package name in the header (hidden once released). It opens a `sm` dialog: **Subject name** (the package name; required), **Classification**, **Description**; Cancel / Save. Info labels the name "Subject name" and shows Classification read-only.
+> **Classification rule (D-084):** the package has one classification (`p.classification`; until set, the highest of its reports). A report can be the same or lower. Choosing a higher one in a report's Details asks first, "Raise the package to Restricted?", and raises both on confirm. Lowering the package in Edit package warns which reports are higher and lowers them on save.
+> **Report layout (D-083):** the editor fills the whole report panel (its text scrolls inside it). The footer reads **Details** (with a paperclip count) · **Suggestions** · **Sources**, and each opens the slide-up panel on its tab. Details holds Audience and Classification (save on change), Period (saves on blur), **Attachments N** as a bullet list of file · version (the one showing in the center is active: accent bullet, accent semibold name; others have grey bullets), and "Last edited by … · 3h ago".
+> **Documents as full pages (D-092):** documents in the package viewer read as stacked white sheets (letter proportions, 40px margins, justified text), each with "Page N of M" centered at the foot, and a full page of text: the passage you'd quote sits among paragraphs of ordinary report body text, in the file's language for the original (English, Spanish, Russian banks) and English for Machine and Human. Emails, transcripts, image text and code keep a single card.
+
+> **Suggestion rows (D-093):** in the report's Suggestions sheet, each row's text (rule, change, reason) runs the full width; Dismiss and Accept sit right-aligned beneath it. Writing rules opens only from the editor toolbar's settings icon, not the sheet footer.
+
+> **Tasks board (D-094):** the workflow picker is a ListSelect. Language Exploitation cards read: request type with a Details button (opens the request details slide-out) · file name, which opens the task at its step (read-only unless you're on it) · when it reached this step · Language · Scope · a faint dotted rule · avatar and name (stacked avatars when more than one person) with the due line. Due colour: red overdue, orange under 48 hours, gray 2 days or more. Long names wrap; cards never overflow.
+
+> **Board card details (D-095):** the top row reads "LX-2058 · Transcription" with a secondary Details button (panel icon left). Time left or overdue uses short units: 28m, 5h, 2d. Parts of a split request at the same step stack into one card (two sheets peek out beneath); clicking its name fans the parts out under it. A part at a different step is its own card marked "Part 2 of 3".
+
+> **Stacks and spacing (D-096):** a stacked card is the request; opening it lists the parts by who has each one (avatar + name opens that part). Board columns sit `--space-2-5` apart. All padding, margin and gap use `--space-*` tokens; the only raw values allowed are 1px optical nudges and −1px border overlaps.
+
+> **File picker width (D-098):** in the package viewer, the file picker takes at most half the file row and the name ends in an ellipsis (full name on hover). The version toggle and file actions use the rest of the row.
+
+> **Drafting with Donovan (D-099):** the Drafting tab in Ask Donovan has a form (files to read, a Format ListSelect, a required objective with starter prompts, Generate) above a list of shared drafts, newest first. A draft can be edited, checked against the writing rules, refined (Shorter · Longer · More formal · Plainer), regenerated, copied and moved to the end of the Summary, after which it is marked "Added to Summary" and the button reads "Add again". Hidden on released packages.
+
+> **Form or drafts (D-100):** once there are drafts, the Drafting tab shows them in place of the form. Edit (top bar) brings the form back filled from the newest draft; Cancel returns to the drafts; generating adds a new draft on top.
+
+> **Paragraph slots (D-101):** every draft is for a numbered Summary paragraph. The Summary shows just the number in its margin. Drafts group by paragraph, with each version as its own card (v1, v2…); "Send to paragraph N" replaces that paragraph in place (asking first if it was edited by hand), and its menu can send to any paragraph or a new one. The Summary stays editable as the master copy.
+
+> **Choose, then act (D-102):** a menu that picks a destination never performs the action. In Drafting, "To Paragraph N ⌄" only sets the target; the primary button beside it names the result ("Replace paragraph 2", "Add to Summary") and does it. Format comes before Paragraph in the form.
+
+> **One destination (D-103):** a draft's paragraph is set in the form, so its send button has no picker: "Replace paragraph N", "Add paragraph N to Summary", or a disabled "In Summary".
+
+> **Key findings (D-104):** a Key findings draft is a list of cards, one per finding, each with a checkbox, editable text and its source ("file · p. 2"). Clicking a card opens that file at the passage and highlights it in yellow. "Add 3 of 4 findings to paragraph N" appends the checked findings to the end of that paragraph.
+
+> **Undo in reports (D-105):** the report editor's toolbar ends with Undo · Redo · Writing rules. Undo steps back through typing, accepted suggestions and anything sent in (quotes, drafts); ⌘Z / Ctrl+Z and ⇧⌘Z / Ctrl+Y work too.
+
+> **Board card top row (D-107):** the request type's icon tile (name on hover) then the request ID, with Details on the right. In the Details panel, the primary button opens this task ("Continue working" / "Open task") and the secondary one reads "View full request".
+
+> **Filters (D-108):** lists and boards that need more than a SegControl use `FilterPopover`: a secondary "Filter · N" button opening checkbox groups (with counts) and Clear all. Applied filters appear as removable chips under the toolbar. Within a group options are OR; across groups AND. Used by the Language Exploitation queue and the Tasks board (language, person, request type, due).
+
+> **Count shortcuts (D-110):** a coloured count in a header ("1 overdue", "2 due soon") is a toggle for the matching filter, using the same rule and colour as the cards.
+
+> **Pick, then search (D-111):** where a breakdown lists things you can search by (folder topics, file types), each is a toggle (chip or tile with aria-pressed). Picking shows Clear and "Search N …" in the card heading; nothing runs until that button is pressed.
+
+> **Due bands (D-112):** overdue (red), due soon (orange, now to 48 hours; the 24-hour cards use now to 24 hours) and later (gray) never overlap: nothing overdue is counted as due soon.
+
+> **Board width (D-113):** kanban columns are at least 240px; a board wider than its page scrolls sideways. Below 236px a card's Details button shows only its icon.
+> **Click to open (D-091):** clicking quoted text in the file (when you're not selecting) opens the package panel on that report, scrolls the quote into view and gives it the same glow as a new quote. The file tooltip reads "In Findings · source 3 · click to open" and the pointer changes over quoted text.
+> **Linked quotes, round 2 (D-089, replaces the hover rules below):** sourced text has a 2px yellow (`--warning`) underline at rest, in the report (just the quoted words, between the quotation marks) and in the file. Hovering either fills it yellow and fills its partner. Hovering a quote in a report for about 300ms shows its file and version in the center, opening the file pane if it's collapsed and scrolling to the passage; the file stays when you move away.
+> **Linked quotes (D-083):** text in a file that's quoted in a report has a faint accent tint (12%). Hovering it brightens it (32%), shows a small dark tooltip "In Findings · source 3", and tints the matching paragraph in the report if that report is open. Hovering a quoted paragraph in a report tints it and brightens its passage in the file, if that file and version are showing; it never switches files (its tooltip names the file and spot; the footnote in Sources opens it).
+> **Report tools slide up (D-080):** each report ends with a bar inside the left panel: **Suggestions** and **Sources** (with counts) on the left, "Name edited 3h ago" on the right. Either one opens a slide-up panel over the bottom of the report (the same sheet as the file's metadata: handle, Suggestions · Sources tabs, a list, then a bar with collapse, Writing rules, and Dismiss all / Accept all or "Esc to close"). Sources show each footnote's file · citation · version and the quoted text; clicking opens the file there. The toolbar's "N suggestions" opens the same panel.
+> The **suggestion popover** on an underlined word uses the dark selection-toolbar style: a coloured dot and the rule, the reason in 72% white, then the suggestion and Dismiss as full-height white buttons split by a faint divider.
+> **Dark selection toolbar (D-079):** the toolbar that appears over selected text is text-black (`--foreground`) with white text, 12px corners, at least 320px wide, with full-height label buttons (Add to report ⌄ · Ask Donovan) split by a faint white divider. Its menu uses `Menu dark` (`.menu--dark`): the same black, white labels, 70% white descriptions and icons, white focus ring.
+> **Ask Donovan on packages (D-078, replaces D-077's first part):** Ask Donovan is closed when the app opens, on every page (its width is still remembered). The package viewer opens it, and leaving the package puts it back as it was, so it doesn't follow you to the dashboard. The rail on the right reopens it after you close it. "Reading N files" uses the same rounded chip as "Looking at" on other pages (eye icon, secondary background, bold count) with a chevron; it opens a bordered list of the files.
+> **File pane collapses (D-076):** a Hide file button (panel icon, end of the file row) collapses the center to a `Rail` labelled File; the package panel then widens to fill the space (no resize handle while it does). The rail, a View, a source footnote or an attachment link opens it again. The package and file panes are never both collapsed: hiding one opens the other. Remembered.
+> **Report Details row (D-073):** the paperclip and count are only an indicator (not a button). Expanding the row shows the fields, then an **Attachments** bullet list of every file and version attached to that report ("Finance Report 2024 Q3.pdf · Machine translation · Basic"); clicking one shows that file at that version in the center.
+> **Report checker: spelling and house style (D-072).** Package reports are checked as you type (paused while released).
+> - **Underlines** use the CSS Custom Highlight API, so the text itself is never changed: one straight 2px blue (`--accent`) underline for every suggestion, spelling or house style (D-081). The browser's own spellcheck is off in the editor so it never adds a second red squiggle. Footnote numbers aren't checked.
+> - **Click an underline** for a small popover: what's wrong (Spelling, or "House style · Use 'subject'"), the reason, then the suggestion as an Accept button ("Remove 'very'" when the rule deletes words) and Dismiss. Esc closes it.
+> - **Toolbar:** on the right, "N suggestions" (blue, alert icon) or "No issues" (green, check) opens a list under the toolbar: each item shows a coloured dot, the rule, ~~old~~ → **new**, the reason, Dismiss and Accept, with Dismiss all and Accept all at the bottom. A settings icon opens **Writing rules**.
+> - **Writing rules** (`md` dialog): "Check spelling", then one row per rule: on/off, words to flag, the suggestion (empty removes the words), why (shown with the suggestion), delete. Add rule; Cancel / Save rules. Dates day-first is built in (on/off and reason only). Rules apply to everyone's reports (prototype: `imin_style_rules_v1`). Seeded: target→subject, utilize→use, in order to→to, e-mail→email, remove "very", percent→%, dates day first.
+> - Dismissed suggestions are remembered per report. Accepting keeps the capital letter of the word it replaces.
+
+> **Requests from the requester's side (D-056).** There are three ways in, each with its own job:
+> - **Row click opens the drawer** (`RequestDrawer`, 480px, right). It always opens the drawer, so clicking a row behaves the same every time. The drawer holds:
+>   - **Header:** title, ID · type · language, and the status pill.
+>   - **Open full request**, for language requests.
+>   - **Progress** (`ReqTracker`), then **Details**, then **Your notes** (requester notes only).
+>   - **Due** in Details has an inline **Edit**, which opens the date editor right there.
+>   - **No footer.** Cancel request sits under the current step in the tracker, and Reopen request under the cancelled note (the same as on the full page). The top button reads "Open full request", or "Open translation" once delivered.
+> - **The ⋮ on the row** (`ReqRowMenu`) has the same actions as shortcuts: View request, Add a note, Change due date, Copy link, then a separator and Cancel request. Each one opens the drawer at that action.
+> - **The full page** (`RequestPage`, `#req-<id>`) has the request on the left (Overview / Notes / History; **Cancel request** sits under the current step in the tracker) and the file on the right in the shared `RxViewer` (the same viewer as search results, File Triage and LE). When delivered, the header offers **Accept** and **Flag an issue**, which sends it back to QC with a required note.
+> - **Tracker stages:** Submitted → Assigned → Translating (Transcribing) → QC → Formatting → Delivered. QC-only requests skip Translating. Interpretation runs Submitted → Interpreter assigned → Session → Notes delivered. Other request types run Submitted → In review → Decision.
+>   - The current stage shows who has it. A split request also shows a per-task line, and its stage follows the slowest task (D-053).
+>   - Warnings appear under the tracker: at risk (due within 24 hours), on hold, cancelled with its reason, issue flagged.
+> - **What can change after sending:**
+>   - **Always:** add notes.
+>   - **Before anyone is assigned:** change the due date, which also changes the priority. After assignment it becomes a request the language team approves.
+>   - **Locked:** type, languages, scope and formatting. To change those, cancel and send a new request.
+> - **Cancel** asks for a reason (RadioCards). It warns if someone is already working on it, and the request can be reopened for 7 days.
+> - **Same status everywhere:** the Requests Queue card, My requests and the drawer all use `reqModel` for their status labels and colours.
+
+> **Stepper (D-047).** For a dialog where you build something in order, such as a language request. Numbered steps run across the top under the dialog header (`.stepper`):
+> - **Step markers:** the current step has a navy number and bold label. Finished steps show a green tick. Steps not reached yet are inactive.
+> - **Moving around:** you can click any step you've already reached. On narrow screens only the current step's label shows.
+> - **Body:** each step opens with its title, followed by its fields. A step with something missing keeps you there and shows one line in red saying what's needed.
+> - **Footer:** "Step n of N" on the left, then Cancel, Back (`chevron_left`) and Next (arrow after the text). The last step's button is the real action, e.g. "Send request" with `send`.
+> - **Last step:** always a Review, with one card per earlier step and an Edit link back to it.
+> - **Pre-filled entry:** when the dialog opens with something already chosen (e.g. a file from Transversion), that step shows as done and you can still go back to it.
+> - **Used by:** the new language request: Type → File (Materials for interpretation) → Details → Instructions → Review. For QC, the File step starts with "What are you sending?": Upload an original, Valuable file or Already translated. Only the last asks for both files (D-049). There's no paste option.
+
+> **Tool actions rail (D-046).** Full-screen tools keep their header to the title, description and close button. Actions go in a 56px rail on the right:
+> - **Position:** it starts under the header, beside the tool's controls row and panes, with a 1px `--border` on its left.
+> - **Buttons:** 36px icon buttons, each with a `title` tooltip and `aria-label`. The main action comes first as `btn-primary`, then a short divider, then `btn-ghost` actions. A toggle like Ask Donovan shows `.is-on` (accent tint).
+> - **Visibility:** the rail appears only once there's something to act on (in Transversion, after a file has finished uploading). Keep disabled time short: a disabled button can't show its tooltip.
+> - **Used by:** Transversion (Create language request, Ask Donovan, Share, Export PDF).
+
 
 
 ```jsx
@@ -1631,7 +1868,7 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 >   - `sm`: `<EmptyState size="sm" title="Nothing here right now."/>` is one muted line, for a short list inside a card.
 > - **Copy:** say what is empty in plain words ("No files match these filters"). Then, where you can, say what to do ("Try removing a filter…"), or offer the action. Don't write "No data".
 > - **Accessibility:** it announces as `role="status"`.
-> - **Used in:** search results, search categories, work queues, the dashboard task card, the translation queue groups and the LE archive. About 20 older inline empty states still need moving across (see DS-031).
+> - **Used in:** search results, search categories, work queues, the dashboard task card, the translation queue groups and the LE archive. Also used in briefing books, the briefing library, subject dossiers, saved searches, My requests, Prep, Term base, topics, the command palette and the profile. A few illustrated empty states stay custom: Transversion "Nothing to translate", the clearance "No issues found" success state, the map, the Query builder start state, and "No human translation yet".
 
 
 ```jsx
@@ -1758,7 +1995,7 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 ### 4.15 Segmented Control
 
 > **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
-> Also see §4.13 Tabs. `ScopeTabs` in workqueue.jsx and `LeSeg` in le2.jsx are older hand-built look-alikes, to move onto `SegControl` (DS-018).
+> Also see §4.13 Tabs. All toggles now use `SegControl`. The work-queue scope switch, the LE queue and archive switches, the Term base form switches and the Ask AI tabs moved onto it, and `.tb-seg` / `.seg-tab` are gone (DS-018).
 
 
 Mutually exclusive view or filter selector. A grey box (`#EEF1F6`, 8px corners, 3px padding) with a white button for the active item (6px corners, `--shadow-sm`, accent text). Every view toggle in the app uses this look. Use when switching between 2–5 related views of the same content.
@@ -1865,7 +2102,24 @@ Mutually exclusive view or filter selector. A grey box (`#EEF1F6`, 8px corners, 
 
 ### 4.16 Card Queue
 
-> **IMIN prototype standard (approved Dec 2026) — this block wins over older text below.**
+> **IMIN prototype standard (approved Dec 2026, D-038) — the reusable queue. This block wins over everything below, including the WorkQueue note after it.**
+> Every work queue uses `Queue` from `queue.jsx`, taken from Language Exploitation's queue. Used by: Language Exploitation, Triage (files, packages, archive).
+> - **Order on the page:** summary `StatCard`s (optional) → `QueueToolbar` → column header → row cards.
+> - **Toolbar:** scope `SegControl` (with counts) and any filters on the left; the search box on the right, 280px. Search lives here, not in the page header.
+> - **Header:** 12px medium muted labels, no fill. Sortable columns are buttons with a chevron and `aria-sort`; the active sort's chevron is solid, others faint.
+> - **Rows:** each row is its own white card (10px radius, `#E9EDF2` border, darker on hover), 8px apart.
+> - **Columns — just enough to choose what to open, no more:**
+>   - The first column is the item (`QueueTitle`): a 34px icon tile (`QueueTile`), the name as the row's link (15px semibold), and **one** muted meta line (kind · ID · count). No chips or reason lists under the name.
+>   - Then three to five short columns: a type or priority pill, a person, a date (`QueueDate`: date plus a muted relative line) and the status pill.
+>   - Columns set `hide` (a queue width in px) to drop out on narrow screens. The item, status and actions never hide.
+> - **Actions:** one button per row, then a ⋮ `Menu` for everything else. Row buttons are `QueueAction`: the label, then a right arrow (`arrow_right`, 15px) after the text (D-041). Assign and Claim are the exception: a person icon (`user`) before the text and no arrow (`icon="user"`, D-043). Expand toggles ("3 tasks") keep their chevron and aren't actions. The button is navy primary when the row is waiting on the viewer (Assign, Justify, Review, Add to package), secondary otherwise (View). One primary per row card.
+> - **Sub-rows (D-040):** a row expands only when its children can be acted on separately from the parent. Each child has its own status, owner or action, like LE's split tasks. A "3 tasks" secondary button opens them as sub-rows inside the card (`below={(row, SubRow)=>…}`), on the same columns. If the children just share the parent's state, they're contents: put a count in the meta line ("4 files") and list them on the item's page. Triage packages and groups don't expand.
+> - **Notes on a row** (e.g. a rework note) sit inside the card under the grid (`.queue__note`), tinted, cut off after two lines; the full text is on hover and on the item's page.
+> - **Empty:** a `.card` with `EmptyState`, worded for the scope and search ("No files match").
+>
+> **Not a queue:** a card that holds a table, like the dashboard's `WorkQueue` (workqueue.jsx), is a separate component and stays one. Use `Queue` for a full-page list of work items; use a table in a `.card` for a compact list inside a dashboard or panel.
+>
+> **Previous standard (approved Dec 2026) — kept for reference.**
 > The prototype's work queues use `WorkQueue` (workqueue.jsx): a table inside a `.card`, not cards. The card markup below is the future build.
 > - **Scope switch:** sits above the table (Assigned to me · My team · All, with counts), plus an item count on the right.
 > - **Columns:**
@@ -2328,11 +2582,32 @@ The footer shows the live field:value query (with Copy), an estimated match coun
 >
 > **StatusPill** shows a state or label from a domain map.
 > - Usage: `<StatusPill k="valuable" map={RX_STATUS}/>`, or `m={{label, color, tint}}` directly. It reads `color`/`tint` (or `fg`/`bg`) from the map entry.
-> - Variants:
->   - `variant="dot"` (default) is a `.st` pill with a dot, for the status of a thing.
->   - `variant="label"` is a compact 20px `.badge`, for tags, types and short states.
-> - Options: `sm` makes it compact. `ring` (or `ring:true` in the map) adds a tinted outline.
+> - It renders one `.pill`: fully rounded, text only, no dot (D-038). The old `variant` prop is accepted and ignored.
+> - Options: `sm` makes it 20px. `ring` (or `ring:true` in the map) makes the border stronger.
 > - Domain wrappers stay as one-liners that pass their map: `RunStatusPill`, `RxStatus`, `TrPill`, `LabStatusPill`, `LePill`, `StatusChip`.
+>
+> **DatePicker (D-052)** is the one date field. Never use a native `<input type=date>`: its calendar can't be styled.
+> - Usage: `<DatePicker id value onChange min placeholder invalid describedBy/>`. Values are `yyyy-mm-dd`.
+> - **Field:** 36px tall, with a calendar icon, the date written out ("Thu, Dec 10, 2026") and a chevron.
+> - **Calendar:** opens in a `Popover` with a 1px `--border`, `--shadow-lg` and xl corners. Month arrows sit at the top. The week starts on Monday. Today has a thin ring; the selected day has an accent fill. Days before `min` are disabled. A footer has a "Today" button.
+> - **Keyboard:** the arrow keys move by a day or a week, PageUp and PageDown by a month, Home and End to the ends of the week. Enter picks a date and Esc closes.
+> - Used by: the language request Due date and session Date.
+>
+> **ListSelect (D-062)** is the dropdown for choices that need a second line, such as people (name, then level · workload). A plain `<select>` stays right for one-line choices.
+> - Usage: `<ListSelect id value onChange label placeholder invalid disabled tone options={[{value, label, sub, lead, note, disabled}]}/>`. An empty `value` shows the placeholder; add a `{value:''}` option to let people clear it.
+> - **Field:** at least 36px tall, white, `--border-strong`, 8px corners. It shows the chosen option's `lead` (avatar), label, and `sub` in muted text, then a chevron. `tone` colours the border while nothing is chosen (a step that's needed now).
+> - **List:** opens in a `Popover` as wide as the field (260px at least). Each option is two rows: a semibold label (with an optional muted `note` such as "(me)"), then the `sub` in `--text-xs` secondary text. The chosen option has `--accent-hover` text and a check. Disabled options (on leave) are dimmed and can't be picked.
+> - **Search:** a "Search names" box at the top when there are more than 6 options. `search={false}` turns it off (the package viewer's file picker, D-074).
+> - **Keyboard:** ↑/↓ move, Home/End jump, Enter picks, Esc closes and returns focus to the field. The listbox uses `aria-activedescendant`.
+> - **People pickers in LE:** row 2 is the person's level in the request's language · active tasks · tasks due within 24 hours, or "On leave · back …". Used for every Translator, QC reviewer and Formatter field.
+>
+> **RadioCards (D-050)** is the one radio group for forms.
+> - Usage: `<RadioCards label value onChange columns options={[{value, label, desc, lead, meta, disabled}]} error/>`.
+> - Each choice is a card button with a 1.5px border, 10px corners, a 14px semibold label and a 12px muted description. Selected: `--accent` border, `--accent-subtle` fill, `--accent-hover` label. There's no radio dot.
+> - `lead` takes an icon tile; `meta` takes a pill on the right.
+> - Arrow keys move and select within the group. On screens under 640px the cards stack in one column.
+> - Don't use native `<input type=radio>` or hand-built cards. Use `SegControl` for view toggles, and Menu `radio` items for choices inside a menu or filter panel.
+> - Used by: the language request (type, scope, formatting), Feedback category, the Valuable type, File Triage "Starts from" and Add to package.
 >
 > **StatCard** shows one number and a label.
 > - Usage: `<StatCard value label icon color valueColor onClick size="md|sm"/>`.
@@ -2473,6 +2748,24 @@ The root layout for all screens in this product. A sticky top navigation bar sit
 
 ---
 
+### 5.2a Page width: centered or full-width (D-097)
+
+Every page uses one of two widths. Pick by how the page scrolls, not by how much content it has.
+
+| | **Centered** (default) | **Full-width** |
+|---|---|---|
+| Use for | Pages that scroll as one column of content: dashboards, queues and lists, the Tasks board, archives, forms, settings, profiles, empty and placeholder pages | Workspaces sized to the window, where panels sit side by side and each scrolls on its own: Content Explorer results, the package viewer, a Language Exploitation request, the task editor, the request page, file review, Justify |
+| Container | `.page`: max `--maxw` (1320px), centered, `--space-8` side gutters | Edge to edge, `--space-5` gutters in the header and each panel |
+| Header | `PageHeader` | `PageHeader wide` (or `.tg-jhead` for focused task screens that start with a Back button) |
+| Height | Grows with content; the page scrolls | `calc(100vh - var(--app-top) - <header>)`; the page never scrolls, panels do |
+| Title lines up with | The content column | The first panel's content |
+
+Rules
+- One workspace can use both: the Language Exploitation queue is centered; opening a request switches to full-width.
+- A full-width page always has at least two panes or a pane plus a rail. A single column of cards or rows is centered, even when it is long.
+- Full-width heights always subtract `--app-top` (notice + nav), never `--header-h` alone, so nothing overflows the window.
+- Don't mix: no centered content inside a full-width page, and no edge-to-edge panels inside `.page`.
+
 ### 5.3 Split Panel Layout
 
 ```jsx
@@ -2526,6 +2819,59 @@ The root layout for all screens in this product. A sticky top navigation bar sit
 
 
 ---
+
+### 5.4a Profile as a portfolio *(IMIN prototype standard, D-035)*
+
+> **IMIN prototype standard (approved Dec 2026).** My profile is a personal portfolio: history and performance, not live work (that's the dashboard). It is role-based and follows the "Viewing as" role.
+> - **Layout:** a header band (avatar, name, role, location; Edit profile and Preferences buttons), then a left scrollspy menu like Preferences.
+> - **Sections:**
+>   - **Overview:** 4 output `StatCard`s for the role; a 12-week "completed per week" bar chart with a text summary; 3 quality cards, each against the team median or a target; then My work (active tasks).
+>   - **Archive:** every finished item for the role, searchable, filterable by type (`SegControl` with counts). Items open read-only.
+>   - **Requests:** the full My requests table.
+>   - **Notifications:** every notification grouped Today, Yesterday and Earlier, filterable by All, Mentions, Approvals and Requests. The bell shows only the latest five.
+>   - **Account:** account details, preferences summary and security.
+> - **Metrics by role:**
+>   - Investigator: files reviewed, justifications, packages released, folders cleared.
+>   - Operations Lead: justifications decided, packages approved, items returned, triage sessions.
+>   - Translator: requests completed, words, QC reviews, languages.
+>   - Translation Manager: assigned, closed, linguists, languages.
+
+### 5.4b Triage workspace *(IMIN prototype standard, D-037)*
+
+> **IMIN prototype standard (approved Dec 2026), round 1.** Triage is the valuable → justified → packaged workflow, in `triage.jsx`.
+> - **Roles:** taken from "Viewing as".
+>   - Investigators author justifications: Justify, Continue, Rework, Send for approval, Recall, Add to package.
+>   - Operations Leads review them: Approve, Request rework, Deny. Deny and Request rework need a note.
+>   - The page has no Author/Reviewer toggle.
+> - **Entry:** the file viewer's Valuable dialog.
+>   - Type A needs reasons (12 to pick from) and lands as Needs justification.
+>   - Types B and C are auto-approved and land as Ready to package.
+>   - After marking, the viewer shows a button that follows the state: Add justification, then Awaiting approval, then Add to package, then In package.
+> - **Statuses (as written):**
+>   - Files: Needs justification, Draft saved, Sent for approval, Rework requested, Denied, Ready to package, Complete.
+>   - Packages: Open (collecting approved files) → Drafting (reports started) → Released (sent, read-only). No review stages (D-040). Archived: Deleted, Denied, Not threshold.
+>   - Any valuable file can join a package (row action on Ready files, ⋮ menu on the rest). An unapproved file keeps its justification status inside the package and needs approval only before a report uses it. Released packages can have unwritten reports.
+>   - Archived packages: Deleted, Denied, Not threshold.
+>   - Colours come from the categorical palette.
+> - **Queue:**
+>   - The page header holds a filter box, Archive (with count) and Create package (primary). Four activity `StatCard`s each open a `Popover` of events that jump to the file or package.
+>   - Files and Packages are switched with a `SegControl` with counts, plus a second `SegControl` for status.
+>   - **Naming (D-045):** the workspace is **File Triage** everywhere: nav, dashboard, Labs, preferences and buttons ("Send to File Triage"). Every page in it is titled "File Triage". The breadcrumb names the page: the queue has none, then "File Triage › Justification" (or "› Review" for Operations Leads), "File Triage › Archive" and "File Triage › <package>". The last crumb is plain text with `aria-current="page"`, never a switcher.
+>   - On the justification page, the status pill and Added date sit beside "Justify this file" at the top of the left panel. The file name is shown in the viewer header.
+>   - Files, packages and the archive use the shared `Queue` (§4.16, D-038). File columns: File, Type, Added, Status, plus Author for Operations Leads. Reason chips are not shown in the queue.
+>   - Each row has one action, navy when it waits on you (Justify, Continue, Rework, Add to package, Review), and a ⋮ menu (Edit group, Ungroup, View package, Remove from package). Groups list their files as plain text in the meta line.
+>   - The ⋮ menu ends with a separator and **Remove valuable** (danger). It asks to confirm, then takes the file or the whole group out of Triage and any package, and sets it back to Unprocessed in the file viewer.
+>   - The page header holds only Archive and Create package; search is in the queue toolbar.
+>   - Rework and denied notes show as a callout under the title. A file in a package links to it, and package rows expand to list their files.
+> - **Groups:**
+>   - Select two or more files, then choose Add to group. The dialog takes a name, the file list, "Add files" and a "Starts from" anchor. A group needs at least 2 files, and a sent group is frozen.
+>   - The group shares one justification. Each answer can say whether it is about the whole group or one file, and text from the other files' drafts is kept under "From other drafts".
+> - **Justification page:**
+>   - The header has Back to queue, breadcrumbs with a file switcher (`Menu`), the title, Added date, status, and actions for the role.
+>   - The left third is the form, the right two-thirds is IMIN's file viewer, with prev/next for groups (J and K keys). Below 1024px the panes stack behind a `SegControl`.
+>   - The four required questions show inline errors. Send for approval is `aria-disabled` until complete; pressing it highlights the gaps and scrolls to the first.
+>   - The footer shows the save state: Unsaved changes, Draft saved at, or Not saved yet.
+> - **Round 2 (pending screenshots):** the package workspace. "Start drafting reports" and "Review package" open a placeholder for now.
 
 ### 5.5 Board Switcher
 
@@ -3619,6 +3965,22 @@ Validate on blur (when the user leaves a field) — not on keystroke.
 Named semantic layers. Never use raw z-index values in component CSS — always reference a layer variable. This prevents the collision bugs that occur when two independently-developed components both use `z-index: 1000`.
 
 ### Layer scale
+
+> **IMIN prototype standard (approved Dec 2026) — this block wins over the table below.** The prototype's layer tokens (tokens.css):
+>
+> | Token | Value | Used by |
+> |---|---|---|
+> | `--z-header` | 100 | Top bar |
+> | `--z-dropdown` | 200 | (reserved) |
+> | `--z-drawer` | 340 | `Dialog side="right"` drawers |
+> | `--z-modal` | 460 | Dialogs |
+> | `--z-nav` | 480 | Left navigation menu |
+> | `--z-popover` | 500 | `Menu`, `Popover`, version picker: above dialogs so they work inside them |
+> | `--z-toast` | 600 | Toasts |
+> | `--z-hovercard` | 1000 | Person card |
+> | `--z-tooltip` | 1200 | Tooltips, always on top |
+>
+> Small local values (1–60) for stacking inside one component are fine. Anything that floats over the page uses a token (DS-035).
 
 | Layer | Variable | Value | Elements |
 |-------|----------|-------|---------|

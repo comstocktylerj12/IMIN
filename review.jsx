@@ -64,10 +64,10 @@ function RvRelMark({ caseId, state, size = 'md' }) {
   return (
     <span role="img" title={label} aria-label={label}
       style={{ display: 'inline-flex', alignItems: 'center', gap: sm ? 3 : 4, height: sm ? 17 : 20,
-        padding: sm ? '0 4px' : '0 6px', borderRadius: 5, border: '1.5px ' + s.style + ' ' + s.bd,
+        padding: sm ? '0 var(--space-1)' : '0 var(--space-1-5)', borderRadius: 5, border: '1.5px ' + s.style + ' ' + s.bd,
         background: s.bg, whiteSpace: 'nowrap', lineHeight: 1 }}>
-      <span style={{ fontFamily: 'var(--font-mono)', fontSize: sm ? 9 : 10, fontWeight: 'var(--weight-semibold)', color: 'var(--neutral-700)', letterSpacing: '.02em' }}>{c.code}</span>
-      <span style={{ fontSize: sm ? 10 : 11.5, fontWeight: 'var(--weight-semibold)', color: s.fg, minWidth: sm ? 7 : 9, textAlign: 'center' }}>{s.glyph}</span>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-2xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--neutral-700)', letterSpacing: '.02em' }}>{c.code}</span>
+      <span style={{ fontSize: sm ? 'var(--text-2xs)' : 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: s.fg, minWidth: sm ? 7 : 9, textAlign: 'center' }}>{s.glyph}</span>
     </span>);
 }
 
@@ -100,7 +100,7 @@ function RvRelLegend() {
         {RV_REL_ORDER.map((k) => (
           <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-xs)', color: 'var(--secondary-foreground)' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 18, height: 18, borderRadius: 5,
-              border: '1.5px ' + RV_REL[k].style + ' ' + RV_REL[k].bd, background: RV_REL[k].bg, color: RV_REL[k].fg, fontSize: 11, fontWeight: 'var(--weight-semibold)' }}>{RV_REL[k].glyph}</span>
+              border: '1.5px ' + RV_REL[k].style + ' ' + RV_REL[k].bd, background: RV_REL[k].bg, color: RV_REL[k].fg, fontSize: 'var(--text-2xs)', fontWeight: 'var(--weight-semibold)' }}>{RV_REL[k].glyph}</span>
             {RV_REL[k].short}
           </span>))}
       </span>
@@ -342,7 +342,7 @@ function RvWorkbench({ setPage, flash, folderName, startId, onBack }) {
 
   return (
     <React.Fragment>
-    <div className="rise" style={{ display: 'flex', height: 'calc(100vh - var(--header-h))', overflow: 'hidden', background: '#fff' }}>
+    <div className="rise" style={{ display: 'flex', height: 'calc(100vh - var(--app-top))', overflow: 'hidden', background: '#fff' }}>
       {/* ============ LEFT: queue ============ */}
       <aside style={{ width: 296, flex: 'none', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', background: 'var(--background)' }}>
         <div style={{ padding: 'var(--space-3-5) var(--space-4) var(--space-3)', borderBottom: '1px solid var(--border)' }}>
@@ -544,8 +544,8 @@ function RvMail({ sel }) {
     <div className="card" style={{ borderRadius: 14, padding: 'var(--space-8) var(--space-10) var(--space-10)', boxShadow: 'var(--shadow-sm)' }}>
       {sel.body.map((line, i) => {
         const isHeader = i < 3 && /^(From|To|Subject):/.test(line);
-        return <p key={i} style={{ margin: i === 0 ? '0 0 4px' : isHeader ? '0 0 4px' : '0 0 15px',
-          fontSize: isHeader ? 12.5 : 14.5, lineHeight: 1.6, color: isHeader ? 'var(--muted-foreground)' : 'var(--foreground)',
+        return <p key={i} style={{ margin: i === 0 ? '0 0 var(--space-1)' : isHeader ? '0 0 var(--space-1)' : '0 0 var(--space-3-5)',
+          fontSize: isHeader ? 'var(--text-sm)' : 'var(--text-base)', lineHeight: 1.6, color: isHeader ? 'var(--muted-foreground)' : 'var(--foreground)',
           fontFamily: isHeader ? "ui-monospace, Menlo, monospace" : 'inherit', textWrap: 'pretty' }}>{line}</p>;
       })}
     </div>);

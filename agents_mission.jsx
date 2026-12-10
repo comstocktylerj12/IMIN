@@ -35,14 +35,14 @@ function AgentsPage({ openRun, openKickoff, glyph='diamond', framing='codename',
     <div className="rise">
       <MissionHero openKickoff={openKickoff} glyph={glyph} flat={flat} counts={counts} framing={framing}/>
 
-      <div className="page" style={{marginTop:-40,position:'relative',zIndex:2}}>
+      <div className="page" style={{marginTop:'calc(-1 * var(--space-10))',position:'relative',zIndex:2}}>
         {/* needs-you band */}
         {attention.length>0 &&
           <div style={{marginBottom:'var(--space-6)'}}>
             <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',margin:'0 var(--space-0-5) var(--space-3)'}}>
               <span style={{width:7,height:7,borderRadius:'50%',background:'var(--cat-amber)',boxShadow:'0 0 0 3px var(--cat-amber-subtle)'}}></span>
               <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em'}}>Waiting on you</span>
-              <span className="badge" style={{background:'var(--cat-amber-subtle)',color:'var(--brand-gold)'}}>{attention.length}</span>
+              <span className="pill" style={{background:'var(--cat-amber-subtle)',color:'var(--warning-foreground)'}}>{attention.length}</span>
               <span className="muted" style={{fontSize:'var(--text-sm)'}}>· agents paused for a decision</span>
             </div>
             <div style={{display:'grid',gridTemplateColumns:`repeat(${Math.min(attention.length,3)},1fr)`,gap:'var(--space-3-5)'}}>
@@ -65,7 +65,7 @@ function AgentsPage({ openRun, openKickoff, glyph='diamond', framing='codename',
         {/* the feed */}
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-3)'}}>
           {feed.map(r=><RunRow key={r.id} run={r} openRun={openRun} glyph={glyph} flat={flat} framing={framing}/>)}
-          {feed.length===0 && <div style={{padding:'var(--space-10)',textAlign:'center',color:'var(--ink-4)',border:'1.5px dashed var(--border-strong)',borderRadius:14}}>No agent runs in this view.</div>}
+          {feed.length===0 && <EmptyState icon="autonomous" title="No agent runs in this view">Switch the filter above, or start a run from Ask Donovan.</EmptyState>}
         </div>
       </div>
     </div>
@@ -206,7 +206,7 @@ function RunRow({ run, openRun, glyph, flat, framing }){
 function RowActions({ run, openRun }){
   const stop = (e)=>{ e.stopPropagation(); openRun(run.id); };
   if(run.status==='needs_you')
-    return <button className="btn" onClick={stop} style={{background:'var(--cat-amber)',color:'#fff'}}><Icon name="check" size={13} sw={2.4}/>Approve</button>;
+    return <button className="btn" onClick={stop} style={{background:'var(--cat-amber-fg)',color:'#fff'}}><Icon name="check" size={13} sw={2.4}/>Approve</button>;
   if(run.status==='ready')
     return <button className="btn" onClick={stop} style={{background:'var(--secondary-foreground)',color:'#fff'}}><Icon name="eye" size={13}/>Review</button>;
   if(run.status==='running')

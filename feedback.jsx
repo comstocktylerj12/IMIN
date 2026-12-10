@@ -60,24 +60,12 @@ function FeedbackModal({ onClose }) {
           {/* category */}
           <fieldset style={{ border: 0, margin: 0, padding: 0 }} aria-describedby={errCat ? 'fb-cat-err' : undefined}>
             <legend style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', marginBottom: 'var(--space-2)', padding: 0 }}>Feedback category<span aria-hidden="true" style={{ color: 'var(--destructive)' }}> *</span></legend>
-            <div role="radiogroup" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 'var(--space-2)' }}>
-              {FB_CATS.map((c, i) => {
-                const on = cat === c.id;
-                return (
-                  <label key={c.id} className={'fb-choice' + (on ? ' fb-choice--on' : '') + (errCat ? ' fb-choice--err' : '')}>
-                    <input ref={i === 0 ? firstRef : null} type="radio" name="fb-cat" value={c.id} checked={on} onChange={() => setCat(c.id)} />
-                    <span className="fb-choice__dot" aria-hidden="true"></span>
-                    <span style={{ minWidth: 0 }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>{c.label}</span>
-                      <span style={{ display: 'block', fontSize: 'var(--text-xs)', lineHeight: 1.45, color: 'var(--muted-foreground)', marginTop: 'var(--space-0-5)' }}>{c.sub}</span>
-                    </span>
-                  </label>);
-              })}
-            </div>
+            <RadioCards label="Feedback category" value={cat} onChange={setCat} columns={2} error={!!errCat} describedBy={errCat?'fb-cat-err':undefined}
+              options={FB_CATS.map(c=>({value:c.id, label:c.label, desc:c.sub}))}/>
             {errCat && err('fb-cat-err', 'Choose a category')}
           </fieldset>
 
-          <div style={{ height: 1, background: 'var(--border)', margin: '0 -20px' }}></div>
+          <div style={{ height: 1, background: 'var(--border)', margin: '0 calc(-1 * var(--space-5))' }}></div>
 
           {/* classification */}
           <div>

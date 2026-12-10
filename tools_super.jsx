@@ -1,18 +1,18 @@
 // tools_super.jsx — "Tools" catalog (SuperApp pattern): grid · categories · search · favorites · detail drawer
 
 const TOOL_CATS = {
-  language:     {label:'Language',     color:'var(--success)', tint:'var(--success-subtle)', icon:'translate'},
+  language:     {label:'Language',     color:'var(--success-foreground)', tint:'var(--success-subtle)', icon:'translate'},
   data:         {label:'Data',         color:'var(--primary)', tint:'var(--primary-tint)', icon:'database'},
-  identity:     {label:'Identity',     color:'var(--accent)', tint:'var(--accent-subtle)', icon:'fingerprint'},
-  financial:    {label:'Financial',    color:'var(--brand-gold)', tint:'#F8F0DA', icon:'chart'},
+  identity:     {label:'Identity',     color:'var(--accent-hover)', tint:'var(--accent-subtle)', icon:'fingerprint'},
+  financial:    {label:'Financial',    color:'var(--warning-foreground)', tint:'#F8F0DA', icon:'chart'},
   productivity: {label:'Productivity', color:'var(--secondary-foreground)', tint:'var(--secondary)', icon:'sparkle'},
 };
 const CAT_ORDER = ['productivity','data','identity','language','financial'];
 
 const BUMP = {
-  major:{label:'Major', color:'var(--destructive)', tint:'var(--destructive-subtle)'},
-  minor:{label:'Minor', color:'var(--accent)', tint:'var(--accent-subtle)'},
-  patch:{label:'Patch', color:'var(--muted-foreground)', tint:'var(--secondary)'},
+  major:{label:'Major', color:'var(--destructive-hover)', tint:'var(--destructive-subtle)'},
+  minor:{label:'Minor', color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
+  patch:{label:'Patch', color:'var(--secondary-foreground)', tint:'var(--secondary)'},
 };
 
 // party: 'first_party' (built in-house) | 'third_party' (external vendor)
@@ -176,7 +176,7 @@ function ToolsPage({ setPage, flash }){
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',margin:'0 var(--space-0-5) var(--space-3-5)'}}>
                 <span style={{width:26,height:26,borderRadius:8,background:c.tint,color:c.color,display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name={c.icon} size={15}/></span>
                 <span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',color:'var(--foreground)'}}>{c.label}</span>
-                <span className="badge" style={{background:'var(--secondary)',color:'var(--muted-foreground)'}}>{list.length}</span>
+                <span className="pill" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}>{list.length}</span>
               </div>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:'var(--space-3-5)'}}>
                 {list.map(t=><ToolCard key={t.id} t={t} fav={favs.has(t.id)} toggleFav={toggleFav} onOpen={()=>setSel(t.id)} onLaunch={launch} flash={flash}/>)}
@@ -195,8 +195,8 @@ function ToolsPage({ setPage, flash }){
 function PartyBadge({ party, sm }){
   const first = party==='first_party';
   return (
-    <span className="badge" style={{background:first?'var(--accent-subtle)':'var(--warning-subtle)',color:first?'var(--accent)':'var(--brand-gold)',height:sm?18:20,fontSize:sm?10:10.5,letterSpacing:'.02em',whiteSpace:'nowrap'}}>
-      <Icon name={first?'shield_check':'globe'} size={sm?10:11}/>{first?'1st\u2011party':'3rd\u2011party'}
+    <span className="attr" style={{whiteSpace:'nowrap'}}>
+      {first?'1st\u2011party':'3rd\u2011party'}
     </span>
   );
 }
@@ -226,7 +226,7 @@ function ToolCard({ t, fav, toggleFav, onOpen, onLaunch, flash }){
             : <span className="muted" style={{fontSize:'var(--text-xs)',display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)'}}><Icon name="user" size={12}/>{t.access}</span>}
         <div style={{flex:1}}></div>
         <button onClick={e=>{e.stopPropagation(); onLaunch ? onLaunch(t) : flash&&flash('Launching '+t.name);}} className="btn btn-secondary">
-          {t.launch==='external'?<Icon name="external" size={13}/>:<Icon name="arrow_right" size={13}/>}Open
+          {t.launch==='external'&&<Icon name="external" size={13}/>}Open{t.launch!=='external'&&<Icon name="arrow_right" size={13}/>}
         </button>
       </div>
     </div>
@@ -301,7 +301,7 @@ function ToolDrawer({ t, fav, toggleFav, onClose, setPage, flash, onLaunch }){
                     <div style={{flex:1,minWidth:0}}>
                       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginBottom:'var(--space-1)'}}>
                         <span style={{fontFamily:"ui-monospace,Menlo,monospace",fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>v{ch.version}</span>
-                        <span className="badge" style={{background:b.tint,color:b.color,height:18,fontSize:'var(--text-2xs)'}}>{b.label}</span>
+                        <span className="attr attr--sm attr--tone" style={{color:b.color}}>{b.label}</span>
                         <span className="muted" style={{fontSize:'var(--text-xs)'}}>{ch.date}</span>
                       </div>
                       <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5}}>{ch.notes}</div>
@@ -319,7 +319,7 @@ function ToolDrawer({ t, fav, toggleFav, onClose, setPage, flash, onLaunch }){
           <div style={{flex:1}}></div>
           {ag && labActive('agent_delegate') && <button className="btn btn-secondary" onClick={()=>{onClose();window.__openKickoff&&window.__openKickoff(t.agent);}}><Icon name="sparkle" size={15} style={{color:ag.color}}/>Delegate</button>}
           <button className="btn btn-primary" onClick={()=>onLaunch ? onLaunch(t) : flash&&flash('Launching '+t.name)}>
-            {t.launch==='external'?<Icon name="external" size={16}/>:<Icon name="arrow_right" size={16}/>}Open {t.name.split(' ')[0]}
+            {t.launch==='external'&&<Icon name="external" size={16}/>}Open {t.name.split(' ')[0]}{t.launch!=='external'&&<Icon name="arrow_right" size={16}/>}
           </button>
         </div>
       </Dialog>

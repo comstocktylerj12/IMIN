@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>IMIN · Design system style guide</title>
+<title>IMIN · Style guide</title>
 <!-- Live style guide: renders the app's REAL stylesheet (styles.css → tokens.css) and shared components
      (icons.jsx, shared.jsx, labs.jsx, querybuilder.jsx), so it can't drift from the app.
      Written spec: DESIGN_SYSTEM.md · decisions: ds-audit/DECISIONS.md · previous guide: ds-audit/style-guide-legacy.html -->
@@ -43,17 +43,74 @@
 <script type="text/babel" src="icons.jsx"></script>
 <script type="text/babel" src="data.jsx"></script>
 <script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="queue.jsx"></script>
 <script type="text/babel" src="labs.jsx"></script>
 <script type="text/babel" src="querybuilder.jsx"></script>
 <script type="text/babel">
 const SECTIONS = [
   ['overview','Overview'],['color','Colour'],['type','Typography'],['space','Spacing'],['shape','Radius, elevation & layers'],
-  ['icons','Icons'],['buttons','Buttons'],['forms','Form controls'],['seg','Segmented control'],['menu','Menu'],['shared','Stats, pills & drop zone'],['loading','Loading'],['badges','Badges & status'],
+  ['icons','Icons'],['buttons','Buttons'],['forms','Form controls'],['radios','Radio cards'],['datepicker','Date picker'],['listselect','Two-row select'],['seg','Segmented control'],['menu','Menu'],['shared','Stats, pills & drop zone'],['loading','Loading'],['badges','Pills & chips'],['queue','Queue'],
   ['avatars','Avatars'],['cards','Cards & list rows'],['table','Tables & queue rows'],['empty','Empty states'],['settings','Settings rows'],['header','Page header'],['dialog','Dialog'],['toast','Toast'],['tooltip','Tooltip'],
   ['nav','Navigation'],['qb','Query builder'],
 ];
 const css = (name)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const Code = ({children})=><code className="sg-code">{children}</code>;
+function SgDateDemo(){
+  const [v,setV] = React.useState('');
+  const t = new Date(); const min = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  return <div className="sg-demo" style={{maxWidth:320}}><label htmlFor="sg-date" className="field-label">Due date</label><DatePicker id="sg-date" value={v} onChange={setV} min={min}/></div>;
+}
+function SgListDemo(){
+  const [v,setV] = React.useState('');
+  const av = (i,c)=><span className="av" style={{width:28,height:28,fontSize:11,fontWeight:600,boxShadow:'none',background:c}}>{i}</span>;
+  return <div className="sg-demo" style={{maxWidth:360}}><label htmlFor="sg-ls" className="field-label">Translator</label>
+    <ListSelect id="sg-ls" label="Translator" value={v} onChange={setV} placeholder="Choose a translator…" options={[
+      {value:'a', label:'Amira H.', lead:av('AH'), sub:'Native · 2 active · 1 due in 24h'},
+      {value:'l', label:'Lucía F.', lead:av('LF'), sub:'Native · No active tasks'},
+      {value:'c', label:'Claire D.', lead:av('CD'), sub:'Professional · 3 active'},
+      {value:'y', label:'Yusuf R.', lead:av('YR'), sub:'Expert · On leave · Back Mon 15 Jun', disabled:true}]}/></div>;
+}
+function SgRadioDemo(){
+  const [scope,setScope] = React.useState('full'), [fmt,setFmt] = React.useState('none');
+  return <div className="sg-demo" style={{display:'flex',flexDirection:'column',gap:'var(--space-4)'}}>
+    <div><div id="sg-scope" className="field-label">Scope</div>
+      <RadioCards labelledBy="sg-scope" value={scope} onChange={setScope} columns={3} options={[{value:'gist',label:'Gist / Summary',desc:'The main points, fastest'},{value:'partial',label:'Partial',desc:'Only the parts you name'},{value:'full',label:'Full',desc:'Every word'}]}/></div>
+    <div><div id="sg-fmt" className="field-label">Formatting</div>
+      <RadioCards labelledBy="sg-fmt" value={fmt} onChange={setFmt} columns={2} options={[{value:'none',label:'No formatting',desc:'Plain text · quicker'},{value:'exact',label:'Exact match',desc:'Same layout as the original · takes longer'}]}/></div>
+  </div>;
+}
+function SgQueueDemo(){
+  const [q,setQ] = React.useState(''), [scope,setScope] = React.useState('open'), [dir,setDir] = React.useState(-1);
+  const all = [
+    {id:'F-101', name:'Finance Report 2024 Q3.pdf', icon:'file', kind:'PDF', type:'A', added:'Dec 7', ago:'1d ago', st:['Needs justification','var(--warning-subtle)','var(--warning-foreground)'], act:'Justify', t:2},
+    {id:'F-104', name:'RE: Q3 Close — final numbers', icon:'mail', kind:'Email', type:'A', added:'Dec 5', ago:'3d ago', st:['Draft saved','var(--accent-subtle)','var(--accent)'], act:'Continue', t:1},
+    {id:'F-108', name:'Board minutes.docx', icon:'file', kind:'Document', type:'B', added:'Dec 1', ago:'7d ago', st:['Ready to package','var(--success-subtle)','var(--success-foreground)'], act:'Add to package', t:0},
+  ];
+  const rows = all.filter(r=>!q || r.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(a.t-b.t)*dir);
+  return <div className="sg-demo" style={{background:'var(--background)'}}>
+    <QueueToolbar search={{value:q, onChange:setQ, placeholder:'Search files'}}>
+      <SegControl size="sm" label="Scope" value={scope} onChange={setScope} options={[['open','Open',null,3],['all','All',null,3]]}/>
+    </QueueToolbar>
+    <Queue label="Example queue" rows={rows} rowKey={r=>r.id} actionsWidth="190px"
+      columns={[{key:'file',label:'File',w:'minmax(0,2.6fr)'},{key:'type',label:'Type',w:'72px'},{key:'added',label:'Added',w:'100px',sort:{dir,active:true,onToggle:()=>setDir(d=>-d),label:'Sort by date added'},hide:560},{key:'status',label:'Status',w:'150px'}]}
+      empty={<div className="card"><EmptyState icon="inbox" title="No files match"/></div>}
+      cells={r=>({file:<QueueTitle lead={<QueueTile icon={r.icon} label={r.kind}/>} title={r.name} onOpen={()=>{}} meta={r.kind+' · '+r.id}/>,
+        type:<span className="attr">Type {r.type}</span>,
+        added:<QueueDate at={r.added} sub={r.ago}/>, status:<StatusPill m={{label:r.st[0],tint:r.st[1],color:r.st[2]}}/>})}
+      actions={r=><><QueueAction primary>{r.act}</QueueAction><button className="btn btn-ghost btn-icon" aria-label="More options"><Icon name="dots-vertical" size={16}/></button></>}/>
+  </div>;
+}
+function SgFilterDemo(){
+  const [v,setV] = React.useState({langs:['Arabic'], due:[]});
+  const groups=[{key:'langs',title:'Language',options:[['Arabic','Arabic',6],['French','French',3],['Spanish','Spanish',4]]},
+    {key:'due',title:'Due',options:[['overdue','Overdue',2],['soon','Due within 48 hours',5]]}];
+  const applied=groups.flatMap(g=>(v[g.key]||[]).map(x=>({g,x,l:g.options.find(o=>o[0]===x)[1]})));
+  return <div className="sg-demo" style={{display:'flex',alignItems:'center',gap:'var(--space-2)',flexWrap:'wrap',minHeight:120,alignContent:'flex-start'}}>
+    <FilterPopover title="Filter tasks" groups={groups} value={v} onChange={setV}/>
+    {applied.map(({g,x,l})=><span key={g.key+x} className="chip"><span className="muted">{g.title}:</span>&nbsp;{l}
+      <button type="button" className="chip__x" aria-label={'Remove '+l} onClick={()=>setV({...v,[g.key]:v[g.key].filter(y=>y!==x)})}><Icon name="x" size={12}/></button></span>)}
+  </div>;
+}
 function Sec({id, title, lead, children}){
   return <section id={id} className="sg-sec" aria-labelledby={id+'-h'}><h2 id={id+'-h'}>{title}</h2>{lead && <p className="lead">{lead}</p>}{children}</section>;
 }
@@ -115,17 +172,17 @@ function Guide(){
   return (
     <div className="sg">
       <nav className="sg-nav" aria-label="Style guide sections">
-        <div style={{display:'flex',alignItems:'center',gap:8,padding:'0 var(--space-2-5) var(--space-4)'}}><Brand size={24}/><span style={{fontWeight:600}}>Style guide</span></div>
+        <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:'0 var(--space-2-5) var(--space-4)'}}><Brand size={24}/><span style={{fontWeight:600}}>Style guide</span></div>
         {SECTIONS.map(([id,l])=><a key={id} href={'#'+id} className={active===id?'on':''} aria-current={active===id?'true':undefined}>{l}</a>)}
       </nav>
       <main className="sg-main">
-        <Sec id="overview" title="IMIN design system" lead="A live reference built from the app's own stylesheet and components, so what you see here is exactly what ships. The written rules live in DESIGN_SYSTEM.md and the approved decisions in ds-audit/DECISIONS.md.">
+        <Sec id="overview" title="IMIN style guide" lead="This is the style guide, not the design system: a live reference built from the app's own stylesheet and components, so what you see here is exactly what ships. The written rules live in DESIGN_SYSTEM.md and the approved decisions in ds-audit/DECISIONS.md.">
           <div className="sg-grid" style={{gridTemplateColumns:'repeat(auto-fill,minmax(230px,1fr))'}}>
             {[['Source of truth','tokens.css owns every token. styles.css and shared.jsx are the standard (D-007). Sass is generated.'],
               ['One typeface','Inter everywhere. Titles at 600, the welcome line at 700, body 400, labels 500 (D-023, D-024).'],
               ['Colour roles','Navy primary for actions. Accent blue for active/selected only. Links use --link (D-001).'],
               ['Accessible by default','Every icon-only control has a name; dialogs trap focus; toasts are announced.']].map(([t,d])=>(
-              <div key={t} className="sg-demo" style={{padding:'var(--space-4)'}}><div style={{fontWeight:600,marginBottom:4}}>{t}</div><div className="muted" style={{fontSize:'var(--text-sm)'}}>{d}</div></div>
+              <div key={t} className="sg-demo" style={{padding:'var(--space-4)'}}><div style={{fontWeight:600,marginBottom:'var(--space-1)'}}>{t}</div><div className="muted" style={{fontSize:'var(--text-sm)'}}>{d}</div></div>
             ))}
           </div>
         </Sec>
@@ -172,13 +229,13 @@ function Guide(){
           </div>
         </Sec>
 
-        <Sec id="buttons" title="Buttons" lead="Primary is navy and appears once per area. Secondary for alternatives, ghost for low-emphasis, danger for destructive. Accent buttons are not used for actions. One size: 32px, 14px text, padding 0 12px. The 26px .btn-sm is only for icon buttons inside dense rows.">
+        <Sec id="buttons" title="Buttons" lead="Primary is navy and appears once per area. Secondary for alternatives, ghost for low-emphasis, danger for destructive. Accent buttons are not used for actions. One size: 32px, 14px text, padding 0 12px. The 26px .btn-sm is only for icon buttons inside dense rows. Every primary, secondary and danger button has an icon before the text, picked by verb (Save = disc, Create = plus, Send = send, Delete = trash…); only Cancel is text-only (D-042).">
           <div className="sg-demo"><div className="sg-row">
             <button className="btn btn-primary"><Icon name="search" size={15}/>Primary</button>
-            <button className="btn btn-secondary">Secondary</button>
+            <button className="btn btn-secondary"><Icon name="download" size={15}/>Secondary</button>
             <button className="btn btn-ghost">Ghost</button>
-            <button className="btn btn-danger">Danger</button>
-            <button className="btn btn-primary" disabled>Disabled</button>
+            <button className="btn btn-danger"><Icon name="trash" size={15}/>Danger</button>
+            <button className="btn btn-primary" disabled><Icon name="send" size={15}/>Disabled</button>
             <button className="btn btn-ghost btn-icon" aria-label="Close" title="Close"><Icon name="x" size={17}/></button>
             <button className="btn btn-ghost btn-icon btn-sm" aria-label="More actions (dense row)" title="More actions (dense row)"><Icon name="dots-vertical" size={16}/></button>
           </div></div>
@@ -187,14 +244,26 @@ function Guide(){
 
         <Sec id="forms" title="Form controls">
           <div className="sg-demo" style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:'var(--space-4)'}}>
-            <label style={{display:'flex',flexDirection:'column',gap:6,fontSize:'var(--text-sm)',fontWeight:500}}>Text input<input className="tb-in" placeholder="Case number"/></label>
-            <label style={{display:'flex',flexDirection:'column',gap:6,fontSize:'var(--text-sm)',fontWeight:500}}>Select<select className="tb-in"><option>Newest first</option><option>Due date</option></select></label>
-            <label style={{display:'flex',flexDirection:'column',gap:6,fontSize:'var(--text-sm)',fontWeight:500}}>Textarea<textarea className="tb-in" rows={3} placeholder="Tell us more" style={{height:'auto',padding:'var(--space-2) var(--space-3)'}}/></label>
-            <div style={{display:'flex',flexDirection:'column',gap:10,fontSize:'var(--text-sm)'}}>
-              <label style={{display:'flex',alignItems:'center',gap:8}}><input type="checkbox" defaultChecked style={{width:16,height:16,accentColor:'var(--accent)'}}/>Checkbox</label>
-              <span style={{display:'flex',alignItems:'center',gap:10}}>{typeof LabToggle!=='undefined' && <LabToggle on={sw} onChange={setSw} aria-label="Example switch"/>}Switch (<Code>LabToggle</Code>)</span>
+            <label style={{display:'flex',flexDirection:'column',gap:'var(--space-1-5)',fontSize:'var(--text-sm)',fontWeight:500}}>Text input<input className="tb-in" placeholder="Case number"/></label>
+            <label style={{display:'flex',flexDirection:'column',gap:'var(--space-1-5)',fontSize:'var(--text-sm)',fontWeight:500}}>Select<select className="tb-in"><option>Newest first</option><option>Due date</option></select></label>
+            <label style={{display:'flex',flexDirection:'column',gap:'var(--space-1-5)',fontSize:'var(--text-sm)',fontWeight:500}}>Textarea<textarea className="tb-in" rows={3} placeholder="Tell us more" style={{height:'auto',padding:'var(--space-2) var(--space-3)'}}/></label>
+            <div style={{display:'flex',flexDirection:'column',gap:'var(--space-2-5)',fontSize:'var(--text-sm)'}}>
+              <label style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}><input type="checkbox" defaultChecked style={{width:16,height:16,accentColor:'var(--accent)'}}/>Checkbox</label>
+              <span style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}>{typeof LabToggle!=='undefined' && <LabToggle on={sw} onChange={setSw} aria-label="Example switch"/>}Switch (<Code>LabToggle</Code>)</span>
             </div>
           </div>
+        </Sec>
+
+        <Sec id="radios" title="Radio cards" lead="RadioCards is the one radio group in forms (D-050): bordered cards, accent when selected, no radio dot. Arrow keys move the selection.">
+          <SgRadioDemo/>
+        </Sec>
+
+        <Sec id="datepicker" title="Date picker" lead="DatePicker is the one date field (D-052): a calendar in a popover with a thin border and shadow. Native date inputs aren't used.">
+          <SgDateDemo/>
+        </Sec>
+
+        <Sec id="listselect" title="Two-row select" lead="ListSelect (D-062) is the dropdown for choices that need a second line, like people: name, then level · workload. Search appears over 6 options; ↑/↓, Enter and Esc work.">
+          <SgListDemo/>
         </Sec>
 
         <Sec id="seg" title="Segmented control" lead="SegControl is the only toggle style (D-002). Use it as a radiogroup for views/filters, or with tabs for panels.">
@@ -203,7 +272,7 @@ function Guide(){
             <div className="sg-row"><SegControl size="sm" label="Status" value="all" onChange={()=>{}} options={[['all','All',null,12],['open','Open',null,4],['closed','Closed',null,8]]}/><span className="muted" style={{fontSize:'var(--text-xs)'}}>sm with counts</span></div>
             <div className="sg-row"><SegControl iconOnly size="sm" label="Layout" value="grid" onChange={()=>{}} options={[['list','List view','list'],['grid','Grid view','grid']]}/><span className="muted" style={{fontSize:'var(--text-xs)'}}>iconOnly</span></div>
             <div style={{maxWidth:360}}><SegControl tabs fill iconOnly="auto" label="File details" value={tab} onChange={setTab} options={[['meta','Metadata','info'],['comments','Comments','comment',null,{dot:true}],['history','History','history']]}/>
-              <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:6}}>details-panel tabs: <Code>tabs fill iconOnly="auto"</Code>, red unread dot</div></div>
+              <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)'}}>details-panel tabs: <Code>tabs fill iconOnly="auto"</Code>, red unread dot</div></div>
           </div>
         </Sec>
 
@@ -246,17 +315,32 @@ function Guide(){
             <div className="card card-pad"><Loading phase={lphase} label="Loading answer" skeleton={<SkeletonText lines={4}/>}><div className="muted" style={{fontSize:'var(--text-sm)'}}>Loaded content appears here.</div></Loading></div>
           </div>
         </Sec>
-        <Sec id="badges" title="Badges & status">
+        <Sec id="badges" title="Pills & chips" lead="A pill shows something; a chip does something. Neither carries an icon (D-038).">
           <div className="sg-demo"><div className="sg-row">
-            {[['Neutral','var(--secondary)','var(--secondary-foreground)'],['Active','var(--accent-subtle)','var(--accent)'],['Success','var(--success-subtle)','var(--success-foreground)'],['Warning','var(--warning-subtle)','var(--warning-foreground)'],['Danger','var(--destructive-subtle)','var(--destructive-hover)'],['Info','var(--info-subtle)','var(--info)']].map(([l,b,c])=><span key={l} className="badge" style={{background:b,color:c}}>{l}</span>)}
-            <span className="st" style={{background:'var(--accent-subtle)',color:'var(--accent)'}}>In review</span>
+            {[['Neutral','var(--secondary)','var(--secondary-foreground)'],['Active','var(--accent-subtle)','var(--accent)'],['Success','var(--success-subtle)','var(--success-foreground)'],['Warning','var(--warning-subtle)','var(--warning-foreground)'],['Danger','var(--destructive-subtle)','var(--destructive-hover)'],['Info','var(--info-subtle)','var(--info)']].map(([l,b,c])=><StatusPill key={l} m={{label:l,tint:b,color:c}}/>)}
+            <StatusPill sm m={{label:'Type A',tint:'var(--primary-tint)',color:'var(--primary)'}}/>
             <span className="kbd">Ctrl K</span>
           </div></div>
-          <p className="muted" style={{fontSize:'var(--text-xs)'}}><Code>.badge</Code> (11px, <Code>--text-2xs</Code>) for labels and counts; <Code>.st</Code> for workflow status. Unread = red dot, no number.</p>
+          <div className="sg-demo"><div className="sg-row" style={{gap:'var(--space-6)'}}>
+            <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-3)'}}><span className="attr">Type A</span><span className="attr">Arabic → English</span><span className="attr">Routine</span><span className="attr attr--tone" style={{color:'var(--warning-foreground)'}}>Priority</span><span className="attr attr--tone" style={{color:'var(--destructive)'}}>Flash</span></span>
+            <StatusPill m={{label:'Needs justification',tint:'var(--warning-subtle)',color:'var(--warning-foreground)'}}/>
+          </div></div>
+          <p className="muted" style={{fontSize:'var(--text-xs)'}}><b>Pill or text? (D-039)</b> Ask: "Will this change while the item sits here, and does it change what I do next?" Yes → pill (status, stage, New, Returned). No → text: type, kind, language, priority, category, tags, ID. Use <Code>.attr</Code>; add <Code>.attr--tone</Code> and a colour only for an urgent value on a scale (Flash, High risk). One status pill per row.</p>
+          <p className="muted" style={{fontSize:'var(--text-xs)'}}><b>Pill</b> — <Code>StatusPill</Code> or <Code>.pill</Code>: static, fully rounded, 22px (<Code>.pill--sm</Code> 20px), 11px semibold. Deep text on a faint tint with a thin darker border. No dot, no icon, never clickable.</p>
+          <div className="sg-demo"><div className="sg-row">
+            <button className="chip on" aria-pressed="true">All languages</button><button className="chip" aria-pressed="false">Arabic</button><button className="chip" aria-pressed="false">French</button>
+            <span className="chip">Finance<button className="chip__x" aria-label="Remove Finance"><Icon name="x" size={12}/></button></span>
+          </div></div>
+          <p className="muted" style={{fontSize:'var(--text-xs)'}}><b>Chip</b> — <Code>.chip</Code>: interactive only (toggles, filters, removable tokens). 6px corners, 28px, 12px medium. Selected = accent. No icons; the remove × is the one exception. A control that opens a menu is a button, not a chip.</p>
+        </Sec>
+
+        <Sec id="queue" title="Queue" lead="The one work-queue layout, from Language Exploitation: toolbar with search on the right, then one card per row. Just enough columns to pick what to open.">
+          <SgQueueDemo/>
+          <p className="muted" style={{fontSize:'var(--text-xs)'}}><Code>Queue</Code>, <Code>QueueToolbar</Code>, <Code>QueueTitle</Code>, <Code>QueueTile</Code>, <Code>QueueDate</Code> in queue.jsx. One action per row (navy when it waits on you) plus a ⋮ menu. Columns with <Code>hide</Code> drop out as the queue narrows.</p>
         </Sec>
 
         <Sec id="avatars" title="Avatars" lead="Grey for everyone except the current user (accent). Names display as “First L.”. Hover shows the person card.">
-          <div className="sg-demo"><div className="sg-row">{['tyler','maya','diego','lena'].map(id=>typeof PEOPLE!=='undefined'&&PEOPLE[id] && <span key={id} style={{display:'inline-flex',alignItems:'center',gap:8}}><Avatar id={id} size={28}/>{shortName(PEOPLE[id].name)}</span>)}
+          <div className="sg-demo"><div className="sg-row">{['tyler','maya','diego','lena'].map(id=>typeof PEOPLE!=='undefined'&&PEOPLE[id] && <span key={id} style={{display:'inline-flex',alignItems:'center',gap:'var(--space-2)'}}><Avatar id={id} size={28}/>{shortName(PEOPLE[id].name)}</span>)}
             {typeof AvatarStack!=='undefined' && <AvatarStack ids={['maya','diego','lena','noah']} size={26}/>}</div></div>
         </Sec>
 
@@ -267,7 +351,7 @@ function Guide(){
               <div key={t} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-2) var(--space-0-5)',borderTop:i?'1px solid var(--border)':0}}>
                 <span style={{width:28,height:28,borderRadius:7,border:'1px solid var(--border)',background:'var(--background)',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--secondary-foreground)'}}><Icon name={ic} size={15}/></span>
                 <div style={{flex:1,minWidth:0}}><div style={{fontSize:'var(--text-sm)',fontWeight:500,lineHeight:1.35}}>{t}</div><div className="muted" style={{fontSize:'var(--text-xs)',lineHeight:1.35,marginTop:1}}>{d}</div></div>
-                <span className="muted" style={{fontSize:'var(--text-xs)'}}>{due}</span><button className="btn btn-secondary">Open</button>
+                <span className="muted" style={{fontSize:'var(--text-xs)'}}>{due}</span><button className="btn btn-secondary">Open<Icon name="arrow_right" size={15}/></button>
               </div>))}
           </div>
         </Sec>
@@ -279,7 +363,7 @@ function Guide(){
               <tbody>
                 {[['Chen · Projects / 2024','Folder to review','folder','lena','Needs review','var(--cat-amber-fg)','var(--cat-amber-subtle)',214],
                   ['PKG-0412 · Meridian transfers','Package · waiting for Ops','archive','diego','In review','var(--accent)','var(--accent-subtle)',6],
-                  ['Lyon_office_wire_instructions.eml','Justification · returned','edit','tyler','Returned','var(--destructive)','var(--destructive-subtle)',1]].map(([t,sub,ic,who,st,c,tint,n])=>(
+                  ['Lyon_office_wire_instructions.eml','Justification · returned','pen','tyler','Returned','var(--destructive)','var(--destructive-subtle)',1]].map(([t,sub,ic,who,st,c,tint,n])=>(
                   <tr key={t}>
                     <td><span style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}><span style={{width:28,height:28,borderRadius:8,background:'var(--secondary)',display:'inline-flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={ic} size={15}/></span>
                       <span><a href="#table" className="linkish" style={{display:'block',color:'var(--foreground)',fontWeight:'var(--weight-medium)'}}>{t}</a><span className="muted" style={{fontSize:'var(--text-xs)'}}>{sub}</span></span></span></td>
@@ -296,7 +380,7 @@ function Guide(){
 
         <Sec id="empty" title="Empty states" lead="Say what is empty and, where possible, what to do next. Medium (icon, title, one line, optional action) for a card body or page area; small (one muted line) for a short list inside a card.">
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-3)'}}>
-            <div className="card"><EmptyState icon="search" title="No files match these filters" action={<button className="btn btn-secondary">Clear filters</button>}>Try removing a filter or widening the date range.</EmptyState></div>
+            <div className="card"><EmptyState icon="search" title="No files match these filters" action={<button className="btn btn-secondary"><Icon name="x" size={15}/>Clear filters</button>}>Try removing a filter or widening the date range.</EmptyState></div>
             <div className="card card-pad"><SectionHead title="My tasks"/><EmptyState size="sm" title="Nothing here right now."/></div>
           </div>
         </Sec>
@@ -310,34 +394,45 @@ function Guide(){
           </div>
         </Sec>
 
+        <Sec id="filters" title="Filters" lead="FilterPopover (D-108): a secondary Filter button opens checkbox groups with counts and Clear all; it reads Filter · N when on. Applied filters show as removable chips under the toolbar. Options in a group are OR, groups are AND.">
+          <SgFilterDemo/>
+        </Sec>
+        <Sec id="width" title="Page width" lead="Two widths, chosen by how the page scrolls (D-097). Centered (.page, max 1320px, 32px gutters, PageHeader): pages that scroll as one column, such as dashboards, queues, the Tasks board, forms and settings. Full-width (edge to edge, 20px gutters, PageHeader wide or .tg-jhead): workspaces sized to the window with side-by-side panels that scroll on their own, such as Content Explorer results, the package viewer, a request and the task editor. Full-width heights subtract --app-top.">
+          <div className="sg-row" style={{alignItems:'stretch'}}>
+            <div className="sg-demo" style={{flex:1,padding:'var(--space-3)'}}><div className="eyebrow" style={{marginBottom:'var(--space-2)'}}>Centered</div>
+              <div style={{background:'var(--background)',borderRadius:6,padding:'var(--space-2) var(--space-8)',height:110}}><div style={{background:'#fff',border:'1px solid var(--border)',borderRadius:4,height:'100%'}}></div></div></div>
+            <div className="sg-demo" style={{flex:1,padding:'var(--space-3)'}}><div className="eyebrow" style={{marginBottom:'var(--space-2)'}}>Full-width</div>
+              <div style={{display:'flex',height:110,border:'1px solid var(--border)',borderRadius:6,overflow:'hidden'}}><div style={{width:'32%',borderRight:'1px solid var(--border)',background:'#fff'}}></div><div style={{flex:1,background:'var(--background)'}}></div><div style={{width:'24%',borderLeft:'1px solid var(--border)',background:'#fff'}}></div></div></div>
+          </div>
+        </Sec>
         <Sec id="header" title="Page header" lead="Breadcrumbs in one grey family: earlier crumbs are links (grey, underline on hover); the current page is darker grey at 500. Title 20/600.">
-          <div className="sg-demo" style={{padding:0,overflow:'hidden'}}><PageHeader setPage={()=>{}} crumbs={[{label:'My profile',page:'myprofile'},{label:'Preferences'}]} title="Preferences" action={<button className="btn btn-primary">Save</button>}/></div>
+          <div className="sg-demo" style={{padding:0,overflow:'hidden'}}><PageHeader setPage={()=>{}} crumbs={[{label:'My profile',page:'myprofile'},{label:'Preferences'}]} title="Preferences" action={<button className="btn btn-primary"><Icon name="save" size={15}/>Save</button>}/></div>
         </Sec>
 
         <Sec id="dialog" title="Dialog" lead="Every modal uses Dialog: sizes sm 440 · md 600 · lg 880 · full. Side panels use the drawer variant, side=&quot;right&quot; with a width. Focus moves in and is trapped; Escape closes the top dialog; outside click closes only while nothing is typed.">
-          <div className="sg-row">{['sm','md','lg'].map(s=><button key={s} className="btn btn-secondary" onClick={()=>setDlg(s)}>Open {s}</button>)}
-            <button className="btn btn-danger" onClick={()=>setDlg('alert')}>Destructive confirm</button>
-            <button className="btn btn-secondary" onClick={()=>setDlg('drawer')}>Open drawer</button></div>
+          <div className="sg-row">{['sm','md','lg'].map(s=><button key={s} className="btn btn-secondary" onClick={()=>setDlg(s)}>Open {s}<Icon name="arrow_right" size={15}/></button>)}
+            <button className="btn btn-danger" onClick={()=>setDlg('alert')}><Icon name="trash" size={15}/>Destructive confirm</button>
+            <button className="btn btn-secondary" onClick={()=>setDlg('drawer')}>Open drawer<Icon name="arrow_right" size={15}/></button></div>
           {dlg && <Dialog onClose={()=>setDlg(null)} side={dlg==='drawer'?'right':undefined} size={dlg==='alert'?'sm':dlg==='drawer'?480:dlg} role={dlg==='alert'?'alertdialog':'dialog'} labelledBy="sg-dlg-t" align={dlg==='alert'?'center':'top'}>
-            <div style={{display:'flex',alignItems:'center',gap:12,padding:'var(--space-4) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
+            <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-4) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
               <h2 id="sg-dlg-t" style={{margin:0,flex:1,fontSize:'var(--text-lg)',fontWeight:600,letterSpacing:'-0.02em'}}>{dlg==='alert'?'Remove Valuable from this file?':(dlg==='drawer'?'Drawer · 480':'Dialog · '+dlg)}</h2>
               <button className="btn btn-ghost btn-icon" aria-label="Close" title="Close" onClick={()=>setDlg(null)}><Icon name="x" size={17}/></button></div>
             <div style={{padding:'var(--space-5)',display:'flex',flexDirection:'column',gap:'var(--space-3)'}}><p style={{margin:0}} className="sec">Type in the field, then click outside: the dialog shakes and stays open.</p><input className="tb-in" placeholder="Type here"/></div>
-            <div style={{display:'flex',justifyContent:'flex-end',gap:8,padding:'var(--space-3) var(--space-5)',borderTop:'1px solid var(--border)',background:'var(--background)'}}>
-              <button className="btn btn-secondary" onClick={()=>setDlg(null)}>Cancel</button><button className={'btn '+(dlg==='alert'?'btn-danger':'btn-primary')} onClick={()=>setDlg(null)}>{dlg==='alert'?'Remove valuable':'Save'}</button></div>
+            <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)',padding:'var(--space-3) var(--space-5)',borderTop:'1px solid var(--border)',background:'var(--background)'}}>
+              <button className="btn btn-secondary" onClick={()=>setDlg(null)}>Cancel</button><button className={'btn '+(dlg==='alert'?'btn-danger':'btn-primary')} onClick={()=>setDlg(null)}><Icon name={dlg==='alert'?'trash':'save'} size={15}/>{dlg==='alert'?'Remove valuable':'Save'}</button></div>
           </Dialog>}
         </Sec>
 
         <Sec id="toast" title="Toast" lead="window.__flash(message, tone). Tones: success, info, warning, error. Announced through a live region; errors stay 4s.">
-          <div className="sg-row">{['success','info','warning','error'].map(t=><button key={t} className="btn btn-secondary" onClick={()=>window.__flash(t==='error'?'Files must be 250 MB or smaller':t==='info'?'Dark theme is coming soon':t==='warning'?'Two files still need approval':'Request sent · LX-2064',t)}>{t}</button>)}</div>
+          <div className="sg-row">{['success','info','warning','error'].map(t=><button key={t} className="btn btn-secondary" onClick={()=>window.__flash(t==='error'?'Files must be 250 MB or smaller':t==='info'?'Dark theme is coming soon':t==='warning'?'Two files still need approval':'Request sent · LX-2064',t)}><Icon name="bell" size={15}/>{t}</button>)}</div>
           <div role="status" aria-live="polite" style={{position:'fixed',bottom:26,left:'50%',transform:'translateX(-50%)',zIndex:'var(--z-toast)'}}>
-            {toast && <div className="pop" style={{background:'var(--foreground)',color:'#fff',padding:'11px 18px',borderRadius:11,fontSize:'var(--text-sm)',fontWeight:500,display:'flex',alignItems:'center',gap:9,boxShadow:'var(--shadow-lg)'}}>
+            {toast && <div className="pop" style={{background:'var(--foreground)',color:'#fff',padding:'var(--space-2-5) var(--space-4)',borderRadius:11,fontSize:'var(--text-sm)',fontWeight:500,display:'flex',alignItems:'center',gap:'var(--space-2)',boxShadow:'var(--shadow-lg)'}}>
               <span aria-hidden="true" style={{width:18,height:18,borderRadius:'50%',background:T[toast.tone][0],display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name={T[toast.tone][1]} size={12} sw={2.6} style={{color:'#fff'}}/></span>{toast.msg}</div>}
           </div>
         </Sec>
 
         <Sec id="tooltip" title="Tooltip" lead="Give any element a title: the global tooltip replaces the browser's. Dark (--foreground) with white text; 300ms on hover, instant on keyboard focus.">
-          <div className="sg-row"><button className="btn btn-secondary" title="Saved searches you follow">Hover me</button><button className="btn btn-ghost btn-icon" aria-label="Help" title="Help and tutorials"><Icon name="help" size={18}/></button></div>
+          <div className="sg-row"><button className="btn btn-secondary" title="Saved searches you follow"><Icon name="info" size={15}/>Hover me</button><button className="btn btn-ghost btn-icon" aria-label="Help" title="Help and tutorials"><Icon name="help" size={18}/></button></div>
         </Sec>
 
         <Sec id="nav" title="Navigation" lead="The bar collapses in two stages. Below 1280px, Term base, Help, Feedback and Apps move into the menu, Ask Donovan becomes an icon button, and a hamburger appears; the pages stay inline. Below 1024px the pages fold into the hamburger too at the far left that opens a full-height slide-out panel (Home, pages, Workspaces group, then Term base, Help, Feedback). Notifications and the avatar stay in the bar.">

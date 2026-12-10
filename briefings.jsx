@@ -10,14 +10,14 @@ const B_KIND = {
   tab:     {label:'Tab',      icon:'bookmark',color:'var(--info)'},
 };
 const B_STATUS = {
-  draft:{label:'Draft', color:'var(--brand-gold)', tint:'var(--warning-tint)'},
-  final:{label:'Final', color:'var(--success)', tint:'var(--success-subtle)'},
-  dist: {label:'Distributed', color:'var(--accent)', tint:'var(--accent-subtle)'},
+  draft:{label:'Draft', color:'var(--warning-foreground)', tint:'var(--warning-tint)'},
+  final:{label:'Final', color:'var(--success-foreground)', tint:'var(--success-subtle)'},
+  dist: {label:'Distributed', color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
 };
 // receiver feedback verdict
 const B_VERDICT = {
-  useful:   {label:'Highly useful',    color:'var(--success)', tint:'var(--success-subtle)'},
-  partial:  {label:'Partially useful', color:'var(--brand-gold)', tint:'var(--warning-tint)'},
+  useful:   {label:'Highly useful',    color:'var(--success-foreground)', tint:'var(--success-subtle)'},
+  partial:  {label:'Partially useful', color:'var(--warning-foreground)', tint:'var(--warning-tint)'},
   followup: {label:'Needs follow‑up',  color:'var(--cat-orange)', tint:'var(--cat-orange-subtle)'},
 };
 let _bsid=1; const bs=(kind,title,src)=>({id:'s'+(_bsid++),kind,title,src,pages:kind==='imagery'?2:kind==='map'?1:kind==='assess'?4:3});
@@ -154,7 +154,7 @@ function BriefingsWorkspace({setPage, flash}){
                   <div style={{flex:1,minWidth:0,padding:'var(--space-4) var(--space-4)'}}>
                     <div style={{display:'flex',justifyContent:'space-between',gap:'var(--space-2)',alignItems:'flex-start'}}>
                       <div className="muted" style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)'}}>{b.sub}</div>
-                      <span className="badge" style={{background:st.tint,color:st.color,height:19,flex:'none'}}>{st.label}</span>
+                      <span className="pill pill--sm" style={{background:st.tint,color:st.color,flex:'none'}}>{st.label}</span>
                     </div>
                     <div style={{fontFamily:B_SERIF,fontSize:'var(--text-lg)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em',lineHeight:1.2,margin:'var(--space-1-5) 0 0'}}>{b.title}</div>
                     <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)',display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}><Icon name="send" size={12}/>For {b.recipient}</div>
@@ -208,18 +208,18 @@ function HistoryTable({books, open}){
               {fb ? (
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                   <Stars value={fb.rating} size={13}/>
-                  <span className="badge" style={{background:v.tint,color:v.color,height:19,fontSize:'var(--text-2xs)'}}>{v.label}</span>
-                  {!fb.shared && <span className="badge" style={{background:'var(--destructive-subtle)',color:'var(--cat-orange)',height:19,fontSize:'var(--text-2xs)'}}>Not shared</span>}
+                  <span className="attr attr--sm attr--tone" style={{color:v.color}}>{v.label}</span>
+                  {!fb.shared && <span className="pill pill--sm" style={{background:'var(--destructive-subtle)',color:'var(--cat-orange)'}}>Not shared</span>}
                 </div>
               ) : (
-                <span className="badge" style={{background:'var(--warning-tint)',color:'var(--brand-gold)',height:19,fontSize:'var(--text-2xs)'}}><Icon name="clock" size={11}/>Awaiting</span>
+                <span className="pill pill--sm" style={{background:'var(--warning-tint)',color:'var(--warning-foreground)'}}>Awaiting</span>
               )}
             </div>
             <div style={{justifySelf:'start'}}><AvatarStack ids={b.contributors} size={21} max={3}/></div>
           </div>
         );
       })}
-      {!sorted.length && <div style={{textAlign:'center',padding:'var(--space-10)',color:'var(--muted-foreground)',fontSize:'var(--text-sm)'}}>No books distributed yet.</div>}
+      {!sorted.length && <EmptyState icon="book" title="No books distributed yet"/>}
     </div>
   );
 }
@@ -248,7 +248,7 @@ function BookBuilder({b, tab, setTab, onBack, update, flash}){
             <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{b.title}</div>
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>{b.sub} · For {b.recipient}{b.distributed?` · sent ${b.distributed}`:''}</div>
           </div>
-          <span className="badge" style={{background:st.tint,color:st.color,height:22}}>{st.label}</span>
+          <span className="pill" style={{background:st.tint,color:st.color}}>{st.label}</span>
           <button className="btn btn-secondary" onClick={()=>flash&&flash('Exported book as PDF')}><Icon name="download" size={14}/>Export</button>
           {b.status!=='dist'
             ? <button className="btn btn-primary" onClick={distribute}><Icon name="send" size={14}/>Distribute</button>
@@ -300,7 +300,7 @@ function BookContents({b, update, flash, secCount}){
                   <span style={{width:30,height:30,borderRadius:8,background:'var(--foreground)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="bookmark" size={15}/></span>
                   <input value={s.name} onChange={e=>renameSection(s.id,e.target.value)} placeholder="Section name"
                     style={{flex:1,minWidth:0,border:0,outline:'none',background:'transparent',fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em',fontFamily:'inherit'}}/>
-                  <span className="badge" style={{background:'#fff',color:'var(--muted-foreground)',border:'1px solid var(--border)',height:19,fontSize:'var(--text-2xs)',flex:'none'}}>Section</span>
+                  <span className="attr attr--sm" style={{flex:'none'}}>Section</span>
                   <div style={{display:'flex',alignItems:'center',gap:'var(--space-0-5)',flex:'none'}}>
                     <button className="btn btn-ghost btn-icon btn-sm" title="Move up" onClick={()=>move(i,-1)} disabled={i===0} style={{opacity:i===0?.35:1}}><Icon name="arrow_up" size={15}/></button>
                     <button className="btn btn-ghost btn-icon btn-sm" title="Move down" onClick={()=>move(i,1)} disabled={i===b.sections.length-1} style={{opacity:i===b.sections.length-1?.35:1}}><Icon name="arrow_down" size={15}/></button>
@@ -327,7 +327,7 @@ function BookContents({b, update, flash, secCount}){
               </div>
             );
           }); })()}
-          {!b.sections.length && <div style={{textAlign:'center',padding:'var(--space-8)',color:'var(--muted-foreground)',fontSize:'var(--text-sm)',border:'1.5px dashed var(--border-strong)',borderRadius:12}}>Empty book — add a section or materials from the library.</div>}
+          {!b.sections.length && <EmptyState icon="layout" title="This book is empty">Add a section, or drag materials in from the library.</EmptyState>}
         </div>
       </div>
 
@@ -352,7 +352,7 @@ function BookContents({b, update, flash, secCount}){
                 </div>
               );
             })}
-            {!lib.length && <div style={{textAlign:'center',padding:'var(--space-6)',color:'var(--muted-foreground)',fontSize:'var(--text-sm)'}}>No materials match.</div>}
+            {!lib.length && <EmptyState size="sm" title="No materials match."/>}
           </div>
         </div>
       </div>
@@ -401,7 +401,7 @@ function FeedbackView({b, fb, update, flash}){
               <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)'}}>{fb.rating}.0 / 5</div>
             </div>
           </div>
-          <span className="badge" style={{background:v.tint,color:v.color,height:22,marginBottom:'var(--space-3)'}}>{v.label}</span>
+          <span className="attr attr--tone" style={{color:v.color,marginBottom:'var(--space-3)'}}>{v.label}</span>
           <p style={{fontFamily:B_SERIF,fontSize:'var(--text-md)',lineHeight:1.55,color:'var(--foreground)',margin:0,fontStyle:'italic'}}>“{fb.summary}”</p>
         </div>
 
@@ -415,13 +415,13 @@ function FeedbackView({b, fb, update, flash}){
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',flexWrap:'wrap'}}>
                     <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{PEOPLE[nt.src].name}</span>
-                    <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',height:18,fontSize:'var(--text-2xs)',border:'1px solid var(--border)'}}>{nt.section}</span>
+                    <span className="attr attr--sm">{nt.section}</span>
                   </div>
                   <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5,marginTop:'var(--space-1-5)'}}>{nt.note}</div>
                 </div>
               </div>
             ))}
-            {!fb.notes.length && <div className="muted" style={{fontSize:'var(--text-sm)',padding:'var(--space-2) 0'}}>No per‑section notes — see the overall feedback above.</div>}
+            {!fb.notes.length && <EmptyState size="sm" title="No per‑section notes — see the overall feedback above."/>}
           </div>
         </div>
       </div>
@@ -438,7 +438,7 @@ function FeedbackView({b, fb, update, flash}){
           ) : (
             <>
               <div className="muted" style={{fontSize:'var(--text-sm)',lineHeight:1.5,marginBottom:'var(--space-3)'}}>This feedback hasn’t been routed yet. Share it so the team sees how their work landed.</div>
-              <button className="btn btn-primary" style={{width:'100%'}} onClick={share}><Icon name="send" size={14}/>Share with contributors</button>
+              <button className="btn btn-primary" style={{width:'100%'}} onClick={share}><Icon name="share-variant" size={14}/>Share with contributors</button>
             </>
           )}
           <div style={{marginTop:'var(--space-3-5)',paddingTop:'var(--space-3-5)',borderTop:'1px solid var(--border)'}}>
@@ -451,8 +451,8 @@ function FeedbackView({b, fb, update, flash}){
                     <Avatar id={id} size={26}/>
                     <span style={{flex:1,fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--foreground)'}}>{PEOPLE[id].name}</span>
                     {seen
-                      ? <span className="badge" style={{background:'var(--success-subtle)',color:'var(--success)',height:18,fontSize:'var(--text-2xs)'}}><Icon name="check" size={11}/>Notified</span>
-                      : <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',height:18,fontSize:'var(--text-2xs)',border:'1px solid var(--border)'}}>Pending</span>}
+                      ? <span className="pill pill--sm" style={{background:'var(--success-subtle)',color:'var(--success-foreground)'}}>Notified</span>
+                      : <span className="pill pill--sm" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)'}}>Pending</span>}
                   </div>
                 );
               })}
@@ -478,7 +478,7 @@ function FeedbackCapture({b, update, flash}){
     update(b.id, bk=>({...bk, feedback:{who:who.trim()||b.recipient, role:b.recipient, date:'Jun 6 · '+new Date().toTimeString().slice(0,5), rating, verdict, summary:summary.trim(), notes:kept, shared:false, acks:[]}}));
     flash&&flash('Feedback logged — share it with the team when ready');
   }
-  const inputStyle={width:'100%',border:'1px solid var(--border-strong)',borderRadius:9,padding:'9px 12px',fontSize:13,fontFamily:'inherit',outline:'none',background:'#fff',color:'var(--foreground)'};
+  const inputStyle={width:'100%',border:'1px solid var(--border-strong)',borderRadius:9,padding:'var(--space-2) var(--space-3)',fontSize:13,fontFamily:'inherit',outline:'none',background:'#fff',color:'var(--foreground)'};
 
   return (
     <div className="page" style={{paddingTop:'var(--space-6)',maxWidth:760,paddingBottom:'var(--space-12)'}}>

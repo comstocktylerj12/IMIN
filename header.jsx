@@ -79,6 +79,8 @@ function Header({page, setPage, onCreate, onSearch, openRun, dashRole, setDashRo
   const [navOpen, setNavOpen] = useState(false);
   const burgerRef = React.useRef(null);
   const [notifUnread, setNotifUnread] = useState(true);
+  const reqNotifs = typeof useReqNotifs!=='undefined' ? useReqNotifs() : [];   // requester notifications (D-064)
+  const reqUnread = reqNotifs.filter(n=>!n.read).length;
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifTab, setNotifTab] = useState('notifications');
   const fleetOn = useLab('agent_fleet');
@@ -166,12 +168,12 @@ function Header({page, setPage, onCreate, onSearch, openRun, dashRole, setDashRo
           onClose={()=>{ setNavOpen(false); setTimeout(()=>burgerRef.current&&burgerRef.current.focus(),0); }}
           onHelp={()=>window.dispatchEvent(new CustomEvent('mcaap-tour:open'))} onFeedback={()=>setFbOpen(true)}/>}
         <div ref={notifRef} data-tour="agents" style={{position:'relative'}}>
-          <button className="btn btn-ghost btn-icon" title={fleetOn?'Notifications & agent fleet':'Notifications'} aria-label={(fleetOn?'Notifications and agent fleet':'Notifications')+((notifUnread||needCount>0)?' — new activity':'')} aria-expanded={notifOpen}
+          <button className="btn btn-ghost btn-icon" title={fleetOn?'Notifications & agent fleet':'Notifications'} aria-label={(fleetOn?'Notifications and agent fleet':'Notifications')+((notifUnread||reqUnread>0||needCount>0)?' — new activity':'')} aria-expanded={notifOpen}
             onClick={()=>setNotifOpen(o=>!o)} style={{position:'relative'}}>
             <Icon name="bell" size={21}/>
-            {(notifUnread||needCount>0) && <span aria-hidden="true" style={{position:'absolute',top:6,right:7,width:7,height:7,borderRadius:'50%',background:'var(--destructive)',boxShadow:'0 0 0 2px rgba(255,255,255,.9)'}}></span>}
+            {(notifUnread||reqUnread>0||needCount>0) && <span aria-hidden="true" style={{position:'absolute',top:6,right:7,width:7,height:7,borderRadius:'50%',background:'var(--destructive)',boxShadow:'0 0 0 2px rgba(255,255,255,.9)'}}></span>}
           </button>
-          {notifOpen && <NotifPopover fleetOn={fleetOn} tab={notifTab} setTab={setNotifTab} unread={notifUnread} markRead={()=>setNotifUnread(false)}
+          {notifOpen && <NotifPopover fleetOn={fleetOn} tab={notifTab} setTab={setNotifTab} unread={notifUnread} markRead={()=>{ setNotifUnread(false); typeof reqNotifRead!=='undefined' && reqNotifRead(); }} reqNotifs={reqNotifs}
             runningCount={runningCount} needCount={needCount}
             setPage={setPage} openRun={openRun} close={()=>setNotifOpen(false)} glyph={glyph} flat={flat} framing={framing}/>}
         </div>
@@ -186,29 +188,52 @@ function Header({page, setPage, onCreate, onSearch, openRun, dashRole, setDashRo
       </div>
     </header>
     {guideOpen && (
-      <Dialog onClose={()=>setGuideOpen(false)} size="full" label="Design system style guide">
+      <Dialog onClose={()=>setGuideOpen(false)} size="full" label="IMIN style guide">
           <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-3) var(--space-4)',borderBottom:'1px solid var(--border)',flex:'none'}}>
             <Icon name="book" size={18} style={{color:'var(--muted-foreground)'}}/>
-            <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>Design System · Style Guide</span>
+            <span style={{display:'flex',flexDirection:'column',minWidth:0}}>
+              <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>Style guide</span>
+              <span className="muted" style={{fontSize:'var(--text-xs)'}}>Live examples of the components as they ship. The written rules are in the design system (DESIGN_SYSTEM.md), not here.</span>
+            </span>
             <div style={{flex:1}}></div>
             <button onClick={()=>setGuideOpen(false)} className="btn btn-ghost btn-icon" title="Close" aria-label="Close style guide" autoFocus><Icon name="x" size={20}/></button>
           </div>
-          <iframe src="style-guide.html" title="Design system style guide" style={{flex:1,width:'100%',border:0}}></iframe>
+          <iframe src="style-guide.html" title="IMIN style guide" style={{flex:1,width:'100%',border:0}}></iframe>
         </Dialog>
     )}
     </>
   );
 }
 
-function NotifList({unread, markRead}){
+function NotifList({unread, markRead, reqNotifs=[], close}){
   const items = ACTIVITY.slice(0,5);
+  const reqs = reqNotifs.slice(0,8), reqNew = reqs.filter(n=>!n.read).length;
+  const newCount = (unread?items.length:0) + reqNew;
+  const rowSt = {display:'flex',gap:'var(--space-3)',width:'100%',textAlign:'left',padding:'var(--space-3) var(--space-3-5)',border:0,borderTop:'1px solid var(--border)',background:'transparent',cursor:'pointer',fontFamily:'inherit'};
+  const hover = {onMouseEnter:e=>e.currentTarget.style.background='var(--background)', onMouseLeave:e=>e.currentTarget.style.background='transparent'};
+  const tile = (icon, dot)=>(
+    <span style={{width:30,height:30,borderRadius:8,background:'var(--secondary)',color:'var(--secondary-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none',position:'relative'}}>
+      <Icon name={icon} size={15}/>
+      {dot && <span aria-hidden="true" style={{position:'absolute',top:-2,right:-2,width:8,height:8,borderRadius:'50%',background:'var(--accent)',boxShadow:'0 0 0 2px #fff'}}></span>}
+    </span>);
   return (
     <div>
       <div style={{padding:'var(--space-2-5) var(--space-3-5) var(--space-2)',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-        <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)'}}>{unread?items.length+' new':'All caught up'}</span>
-        {unread && <button className="linkish" onClick={markRead} style={{fontSize:'var(--text-sm)',border:0,background:'transparent',padding:0,cursor:'pointer'}}>Mark all read</button>}
+        <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)'}}>{newCount?newCount+' new':'All caught up'}</span>
+        {newCount>0 && <button className="linkish" onClick={markRead} style={{fontSize:'var(--text-sm)',border:0,background:'transparent',padding:0,cursor:'pointer'}}>Mark all read</button>}
       </div>
-      <div style={{maxHeight:360,overflowY:'auto'}}>
+      <div style={{maxHeight:420,overflowY:'auto'}}>
+        {/* your requests first (D-064): each opens the request drawer */}
+        {reqs.length>0 && <div className="eyebrow" style={{padding:'var(--space-2) var(--space-3-5) var(--space-1-5)',borderTop:'1px solid var(--border)'}}>Your requests</div>}
+        {reqs.map(n=>(
+          <button key={n.id} style={rowSt} {...hover} onClick={()=>{ close&&close(); window.__openRequest && window.__openRequest(n.reqId); }}>
+            {tile((REQ_NOTIF_KIND[n.kind]||{}).icon||'bell', !n.read)}
+            <span style={{flex:1,fontSize:'var(--text-sm)',lineHeight:1.45,color:'var(--secondary-foreground)'}}>
+              <ReqNotifText n={n}/>
+              <span className="muted" style={{display:'block',fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)'}}>{n.reqId} · {reqNotifAgo(n.t)}</span>
+            </span>
+          </button>))}
+        {reqs.length>0 && <div className="eyebrow" style={{padding:'var(--space-3) var(--space-3-5) var(--space-1-5)',borderTop:'1px solid var(--border)'}}>Activity</div>}
         {items.map((a,i)=>{
           const k=ACT_KIND[a.kind];
           return (
@@ -243,18 +268,18 @@ function PopTab({id, tab, setTab, label, count, tone}){
   );
 }
 
-function NotifPopover({fleetOn, tab, setTab, unread, markRead, runningCount, needCount, setPage, openRun, close, glyph, flat, framing}){
+function NotifPopover({fleetOn, tab, setTab, unread, markRead, reqNotifs=[], runningCount, needCount, setPage, openRun, close, glyph, flat, framing}){
   return (
     <div className="pop card" style={{position:'absolute',top:44,right:0,width:360,padding:0,boxShadow:'var(--shadow-lg)',borderRadius:12,overflow:'hidden'}}>
       {fleetOn ? (
       <div role="tablist" aria-label="Notifications and agent fleet" style={{display:'flex',gap:'var(--space-1)',margin:'var(--space-2)',padding:'var(--space-1)',borderRadius:9,background:'var(--secondary)'}}>
-        <PopTab id="notifications" tab={tab} setTab={setTab} label="Notifications" count={unread?5:0}/>
+        <PopTab id="notifications" tab={tab} setTab={setTab} label="Notifications" count={(unread?5:0)+reqNotifs.filter(n=>!n.read).length}/>
         <PopTab id="fleet" tab={tab} setTab={setTab} label="Agent fleet" count={needCount} tone="var(--accent)"/>
       </div>) : (
       <div style={{padding:'var(--space-3) var(--space-3-5) var(--space-0-5)',fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>Notifications</div>)}
       {fleetOn && tab==='fleet'
         ? <div role="tabpanel" aria-label="Agent fleet"><FleetPanel setPage={setPage} openRun={openRun} close={close} glyph={glyph} flat={flat} framing={framing} runningCount={runningCount} needCount={needCount}/></div>
-        : <div role="tabpanel" aria-label="Notifications"><NotifList unread={unread} markRead={markRead}/></div>}
+        : <div role="tabpanel" aria-label="Notifications"><NotifList unread={unread} markRead={markRead} reqNotifs={reqNotifs} close={close}/></div>}
     </div>
   );
 }
@@ -263,7 +288,7 @@ function NotifPopover({fleetOn, tab, setTab, unread, markRead, runningCount, nee
 function AvatarMenu({trigger, setPage, openGuide, dashRole, setDashRole}){
   const me = PEOPLE.tyler;
   const roles = (typeof DASH_ROLES!=='undefined' && DASH_ROLES) || [];
-  const badge = (t)=><span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:18,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)'}}>{t}</span>;
+  const badge = (t)=><span className="attr attr--sm">{t}</span>;
   return (
     <Menu label="Account" width={290} trigger={trigger}
       header={
@@ -280,7 +305,7 @@ function AvatarMenu({trigger, setPage, openGuide, dashRole, setDashRole}){
         wsEnabled('requests') && {icon:'inbox', label:'My requests', meta:badge(12), onSelect:()=>setPage('requests')},
         {icon:'beaker', label:'Labs', meta:badge('Beta'), onSelect:()=>setPage('labs')},
         {icon:'settings', label:'Preferences', onSelect:()=>setPage('preferences')},
-        {icon:'book', label:'Design system', onSelect:()=>openGuide && openGuide()},
+        {icon:'book', label:'Style guide', onSelect:()=>openGuide && openGuide()},
         'sep',
         {icon:'external', label:'Sign out', danger:true, onSelect:()=>{}},
       ]}/>
@@ -302,7 +327,7 @@ function FleetPanel({ setPage, openRun, close, glyph, flat, framing, runningCoun
         </div>
         {r.status==='running'
           ? <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:a.color,fontFamily:"ui-monospace,Menlo,monospace"}}>{r.progress}%</span>
-          : <span className="badge" style={{background:s.tint,color:s.color}}>{r.status==='ready'?'Ready':'Approve'}</span>}
+          : <span className="pill" style={{background:s.tint,color:s.color}}>{r.status==='ready'?'Ready':'Approve'}</span>}
       </button>
     );
   };

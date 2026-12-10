@@ -15,14 +15,14 @@ const LAB_BORDER   = '#D8CFF3';
     @keyframes expGlow{0%,100%{box-shadow:0 0 0 0 rgba(109,92,198,.0);}50%{box-shadow:0 0 0 3px rgba(109,92,198,.10);}}
     .exp-wrap{position:relative;border:1px dashed ${LAB_BORDER};border-radius:var(--radius-xl);background:
       linear-gradient(180deg, rgba(239,236,251,.5), rgba(239,236,251,0) 120px);}
-    .exp-tag{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 6px;border-radius:999px;
+    .exp-tag{display:inline-flex;align-items:center;gap:var(--space-1);height:20px;padding:0 var(--space-2) 0 var(--space-1-5);border-radius:999px;
       background:${LAB_TINT};color:${LAB_PURPLE_D};border:1px solid ${LAB_BORDER};
       font-size:var(--text-2xs);font-weight:var(--weight-semibold);letter-spacing:.02em;white-space:nowrap;flex:none;}
     .exp-marker{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;
       background:${LAB_TINT};color:${LAB_PURPLE};border:1px solid ${LAB_BORDER};cursor:help;flex:none;transition:.14s;}
     .exp-marker:hover{background:#E6E1F8;color:${LAB_PURPLE_D};}
     .exp-pop{position:absolute;z-index:600;width:250px;background:#fff;border:1px solid var(--border);border-radius:12px;
-      box-shadow:var(--shadow-lg);padding:13px 14px;}
+      box-shadow:var(--shadow-lg);padding:var(--space-3) var(--space-3-5);}
     .cmdk-item.on{background:${LAB_TINT};}
   `;
   document.head.appendChild(s);
@@ -194,7 +194,7 @@ const CMDK_ITEMS = [
   {label:'Term base', icon:'termbase', hint:'Go', run:()=>window.__setPage&&window.__setPage('termbase')},
   {label:'Clearance', icon:'ws_clearance', hint:'Workspace', ws:'clearance', run:()=>window.__setPage&&window.__setPage('clearance')},
   {label:'Memos', icon:'ws_memos', hint:'Workspace', ws:'memos', run:()=>window.__setPage&&window.__setPage('memos')},
-  {label:'Triage', icon:'ws_triage', hint:'Workspace', ws:'review', run:()=>window.__setPage&&window.__setPage('review')},
+  {label:'File Triage', icon:'ws_triage', hint:'Workspace', ws:'review', run:()=>window.__setPage&&window.__setPage('review')},
   {label:'Labs', icon:'beaker', hint:'Beta', run:()=>window.__setPage&&window.__setPage('labs')},
   {label:'Ask Donovan', icon:'message', hint:'AI', run:()=>window.__openAskAI&&window.__openAskAI()},
   {label:'Delegate to agent', icon:'sparkle', hint:'AI', lab:'agent_delegate', run:()=>window.__openKickoff&&window.__openKickoff()},
@@ -228,14 +228,11 @@ function CommandPalette(){
   const run=(it)=>{ setOpen(false); it && it.run && it.run(); };
 
   return (
-    <div style={{position:'fixed',inset:0,zIndex:500,display:'flex',alignItems:'flex-start',justifyContent:'center',paddingTop:'12vh'}}
-      onMouseDown={()=>setOpen(false)}>
-      <div style={{position:'fixed',inset:0,background:'rgba(36,39,45,.34)',backdropFilter:'blur(2px)',animation:'fade .16s'}}></div>
-      <div className="pop card" style={{position:'relative',width:'min(600px,94vw)',borderRadius:14,overflow:'hidden',boxShadow:'var(--shadow-lg)'}}
-        onMouseDown={e=>e.stopPropagation()}>
+    <Dialog onClose={()=>setOpen(false)} size={600} label="Command palette" dirty={false} panelStyle={{overflow:'hidden'}}>
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3-5) var(--space-4)',borderBottom:'1px solid var(--border)'}}>
           <Icon name="search" size={18} style={{color:'var(--muted-foreground)',flex:'none'}}/>
-          <input ref={inputRef} value={q}
+          <input ref={inputRef} value={q} role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" aria-label="Jump to a page or run an action"
+            aria-activedescendant={list[sel] ? 'cmdk-'+sel : undefined}
             onChange={e=>{setQ(e.target.value);setSel(0);}}
             onKeyDown={e=>{
               if(e.key==='ArrowDown'){e.preventDefault();setSel(s=>Math.min(s+1,list.length-1));}
@@ -246,10 +243,10 @@ function CommandPalette(){
             style={{flex:1,border:0,outline:0,fontSize:'var(--text-md)',fontFamily:'inherit',background:'transparent',color:'var(--foreground)'}}/>
           <ExpTag id="command_palette"/>
         </div>
-        <div style={{maxHeight:340,overflowY:'auto',padding:'var(--space-1-5)'}}>
-          {list.length===0 && <div className="muted" style={{padding:'var(--space-6)',textAlign:'center',fontSize:'var(--text-sm)'}}>No matches</div>}
+        <div id="cmdk-list" role="listbox" aria-label="Pages and actions" style={{maxHeight:340,overflowY:'auto',padding:'var(--space-1-5)'}}>
+          {list.length===0 && <EmptyState size="sm" title="No matches"/>}
           {list.map((it,i)=>(
-            <button key={it.label} className={'cmdk-item'+(i===sel?' on':'')} onMouseEnter={()=>setSel(i)} onClick={()=>run(it)}
+            <button key={it.label} id={'cmdk-'+i} role="option" aria-selected={i===sel} tabIndex={-1} className={'cmdk-item'+(i===sel?' on':'')} onMouseEnter={()=>setSel(i)} onClick={()=>run(it)}
               style={{display:'flex',alignItems:'center',gap:'var(--space-3)',width:'100%',padding:'var(--space-2-5) var(--space-3)',border:0,background:i===sel?LAB_TINT:'transparent',borderRadius:9,textAlign:'left',cursor:'pointer'}}>
               <span style={{width:30,height:30,borderRadius:8,background:'var(--secondary)',color:'var(--secondary-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={it.icon} size={16}/></span>
               <span style={{flex:1,fontSize:'var(--text-base)',fontWeight:'var(--weight-medium)',color:'var(--foreground)'}}>{it.label}</span>
@@ -261,10 +258,9 @@ function CommandPalette(){
           <Icon name="beaker" size={14} style={{color:LAB_PURPLE}}/>
           <span style={{fontSize:'var(--text-xs)',color:LAB_PURPLE_D,fontWeight:'var(--weight-medium)'}}>Experimental Labs feature · may change or break</span>
           <div style={{flex:1}}></div>
-          <span className="linkish" style={{fontSize:'var(--text-xs)'}} onClick={()=>run({run:openLabs})}>Manage</span>
+          <button className="linkish" style={{fontSize:'var(--text-xs)',border:0,background:'transparent',padding:0,cursor:'pointer',fontFamily:'inherit'}} onClick={()=>run({run:openLabs})}>Manage</button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 

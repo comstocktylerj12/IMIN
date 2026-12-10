@@ -136,7 +136,7 @@ function FlagMenu({rid, flags, setFlags, fmap, setFmap, size='md'}){
             ))}
           </div>
           <div style={{display:'flex',gap:'var(--space-1-5)'}}>
-            <button className="btn btn-primary" onClick={create} disabled={!name.trim()}>Create</button>
+            <button className="btn btn-primary" onClick={create} disabled={!name.trim()}><Icon name="plus" size={15}/>Create</button>
             <button className="btn btn-ghost" onClick={()=>setCreating(false)}>Cancel</button>
           </div>
         </div>
@@ -210,6 +210,10 @@ function ResultsPage({query, setPage, onSearch}){
   const [bulk,setBulk]=React.useState(false);
   const [sel,setSel]=React.useState([]);
   const [status,setStatus]=React.useState(RX_INITIAL_STATUS);
+  // removed as valuable from the Triage queue → back to Unprocessed here
+  React.useEffect(()=>{ const h=e=>{ const ids=(e.detail&&e.detail.rx)||[]; setStatus(st=>{ const n={...st}; ids.forEach(id=>{ n[id]='unprocessed'; }); return n; });
+    setValMeta(m=>{ const n={...m}; ids.forEach(id=>delete n[id]); return n; }); };
+    window.addEventListener('triage:unvalued',h); return ()=>window.removeEventListener('triage:unvalued',h); },[]);
   const [history,setHistory]=React.useState([]);            // decisions this session, for Undo + History tab
   const [flags,setFlags]=React.useState(flagsLoad);
   const [fmap,setFmap]=React.useState(flagMapLoad);
@@ -219,7 +223,7 @@ function ResultsPage({query, setPage, onSearch}){
   const [kwDraft,setKwDraft]=React.useState('');
   // opened from a folder's details: start filtered to that folder (and topic, if one was picked)
   const [folders,setFolders]=React.useState(()=>{ const f=window.__searchFolder; window.__searchFolder=null; return [f||'Finance']; });
-  const [ftypes,setFtypes]=React.useState([]);
+  const [ftypes,setFtypes]=React.useState(()=>{ const t=window.__searchTypes; window.__searchTypes=null; return t||[]; });   // D-111: file kinds picked in folder details
   const [sources,setSources]=React.useState([]);
   const [date,setDate]=React.useState('Any time');
   const [review,setReview]=React.useState([]);
@@ -227,7 +231,7 @@ function ResultsPage({query, setPage, onSearch}){
   const [acc,setAcc]=React.useState({kw:true, date:false, ftype:false, folder:true, source:false, author:false, topic:false, review:false, typeSpec:false});
   const [showAllFolders,setShowAllFolders]=React.useState(false);
   // refinements from Overview
-  const [includes,setIncludes]=React.useState(()=>{ const t=window.__searchInclude; window.__searchInclude=null; return t?[t]:[]; });
+  const [includes,setIncludes]=React.useState(()=>{ const t=window.__searchInclude; window.__searchInclude=null; return !t ? [] : Array.isArray(t) ? t : [t]; });
   const [excludes,setExcludes]=React.useState([]);
   const [group,setGroup]=React.useState(null);
   // panels
@@ -254,6 +258,9 @@ function ResultsPage({query, setPage, onSearch}){
 
   let list = all;
   if(tab!=='all' && tab!=='overview') list = list.filter(r=>r.type===tab);
+  // file kinds from folder details (Documents, Videos…) narrow the list to those result types
+  const kindIds = ftypes.map(f=>(RESULT_TYPES.find(t=>t.label===f)||{}).id).filter(Boolean);
+  if(kindIds.length) list = list.filter(r=>kindIds.includes(r.type));
   const statusCounts = {all:total, unprocessed:Math.round(total*.93), valuable:Object.values(status).filter(s=>s==='valuable').length, not:Object.values(status).filter(s=>s==='not').length, blocked:Math.round(110*scale)};
   if(stab!=='all') list = list.filter(r=>(status[r.id]||'unprocessed')===stab);
   if(review.length) list = list.filter(r=>review.map(x=>x.toLowerCase().replace('not valuable','not')).includes(status[r.id]||'unprocessed'));
@@ -297,7 +304,7 @@ function ResultsPage({query, setPage, onSearch}){
     ...excludes.map(f=>({k:'exc:'+f, label:'Exclude', value:f, remove:()=>tg(excludes,setExcludes,f)})),
     ...(group?[{k:'grp', label:'Group', value:group, remove:()=>setGroup(null)}]:[]),
   ];
-  const chipSt = {display:'inline-flex',alignItems:'center',gap:6,height:28,padding:'0 6px 0 10px',borderRadius:14,border:'1px solid var(--border)',background:'#fff',fontSize:12.5,color:'var(--secondary-foreground)',whiteSpace:'nowrap',flex:'none'};
+  const chipSt = {display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',height:28,padding:'0 var(--space-1-5) 0 var(--space-2-5)',borderRadius:14,border:'1px solid var(--border)',background:'#fff',fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',whiteSpace:'nowrap',flex:'none'};
   const chipX = (label,fn)=><button onClick={fn} aria-label={'Remove '+label} style={{border:0,background:'transparent',cursor:'pointer',padding:'var(--space-0-5)',display:'flex',color:'var(--muted-foreground)',borderRadius:10}}><Icon name="x" size={13}/></button>;
   const extra = (
     <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',minWidth:0,overflow:'hidden'}}>
@@ -319,12 +326,12 @@ function ResultsPage({query, setPage, onSearch}){
     <React.Fragment>
       <button className="btn btn-secondary" aria-haspopup="dialog" onClick={()=>setQbOpen(true)}><Icon name="filter" size={14}/>Query builder</button>
       {qbOpen && <QueryBuilderModal initial={q} onClose={()=>setQbOpen(false)} onSearch={(nq)=>onSearch&&onSearch(nq)}/>}
-      <button className="btn btn-secondary" onClick={()=>flash('Saved and subscribed · “'+q+'”')}><Icon name="bookmark" size={14}/>Save / Subscribe</button>
+      <button className="btn btn-secondary" onClick={()=>flash('Saved and subscribed · “'+q+'”')}><Icon name="save" size={15}/>Save / Subscribe</button>
       <button className="btn btn-secondary" onClick={()=>setPage('explore')}><Icon name="history" size={14}/>History</button>
     </React.Fragment>
   );
 
-  const bodyH = 'calc(100vh - var(--header-h) - 62px - 45px)';
+  const bodyH = 'calc(100vh - var(--app-top) - 62px - 45px)';   // D-097: full-width pages fit the viewport under the notice + nav
   const TYPES = [{id:'overview',label:'Overview'}, ...RESULT_TYPES];
 
   return (
@@ -389,7 +396,7 @@ function ResultsPage({query, setPage, onSearch}){
                     <div role="radiogroup" aria-label="Date modified">{RX_DATES.map(d=>(
                       <label key={d} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-1-5) 0',cursor:'pointer',fontSize:'var(--text-sm)',color:date===d?'var(--foreground)':'var(--secondary-foreground)',fontWeight:date===d?600:400}}>
                         <input type="radio" name="rx-date" checked={date===d} onChange={()=>setDate(d)} style={{accentColor:'var(--accent)',margin:0}}/>{d}</label>))}</div>)},
-                  {id:'ftype', title:'File type', icon:'file', count:ftypes.length, body:SEARCH_FILETYPES.map(f=><CheckRow key={f.n} checked={ftypes.includes(f.n)} onChange={()=>tg(ftypes,setFtypes,f.n)} label={f.n} count={Math.round(f.count*scale)}/>)},
+                  {id:'ftype', title:'File type', icon:'file', count:ftypes.length, body:[...ftypes.filter(n=>!SEARCH_FILETYPES.some(f=>f.n===n)).map(n=>({n,count:0})), ...SEARCH_FILETYPES].map(f=><CheckRow key={f.n} checked={ftypes.includes(f.n)} onChange={()=>tg(ftypes,setFtypes,f.n)} label={f.n} count={Math.round(f.count*scale)}/>)},
                   {id:'folder', title:'Folder', icon:'folder', count:folders.length, body:(
                     <div>{folderOpts.slice(0,showAllFolders?99:Math.max(6,folders.length)).map(f=><CheckRow key={f.n} checked={folders.includes(f.n)} onChange={()=>tg(folders,setFolders,f.n)} label={f.n} count={folders.includes(f.n)?total:Math.round(f.count*scale*.1)}/>)}
                       {folderOpts.length>Math.max(6,folders.length) && <button className="linkish" onClick={()=>setShowAllFolders(v=>!v)} style={{border:0,background:'transparent',padding:'var(--space-1) 0',fontSize:'var(--text-sm)',fontFamily:'inherit'}}>{showAllFolders?'Show less':'Show '+(folderOpts.length-Math.max(6,folders.length))+' more'}</button>}</div>)},
@@ -415,7 +422,7 @@ function ResultsPage({query, setPage, onSearch}){
               {bulk && !open ? (
                 <BulkBar list={list} sel={sel} setSel={setSel} onCancel={()=>{ setBulk(false); setSel([]); }} bulkSet={bulkSet} flash={flash}/>
               ) : (
-              <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:open?'12px 16px':'12px 16px 2px'}}>
+              <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:open?'var(--space-3) var(--space-4)':'var(--space-3) var(--space-4) var(--space-0-5)'}}>
                 <span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',flex:1}}>Results</span>
                 {!open && <React.Fragment>
                   <button className="btn btn-secondary" aria-pressed={bulk} onClick={()=>{setBulk(b=>!b);setSel([]);}}
@@ -482,13 +489,13 @@ function ResultsPage({query, setPage, onSearch}){
            </div>
           </div>}
           {unvaluing && unvaluing.bulk && <RxUnvalueModal r={{title:unvaluing.ids.length+' valuable file'+(unvaluing.ids.length>1?'s':'')}} to={unvaluing.to} onClose={()=>setUnvaluing(null)}
-            onConfirm={()=>{ const {ids,to}=unvaluing; setValMeta(m=>{ const n={...m}; ids.forEach(id=>delete n[id]); return n; }); setUnvaluing(null); bulkSet(to, true); }}/>}
+            onConfirm={()=>{ const {ids,to}=unvaluing; setValMeta(m=>{ const n={...m}; ids.forEach(id=>delete n[id]); return n; }); ids.forEach(id=>tgRemoveByResult(id)); setUnvaluing(null); bulkSet(to, true); }}/>}
           {unvaluing && !unvaluing.bulk && <RxUnvalueModal r={all.find(x=>x.id===unvaluing.id)} to={unvaluing.to} val={valMeta[unvaluing.id]} onClose={()=>setUnvaluing(null)}
-            onConfirm={()=>{ const {id,to}=unvaluing; decide(id, to==='valuable'?'valuable':to); setValMeta(m=>{ const n={...m}; delete n[id]; return n; }); setUnvaluing(null);
+            onConfirm={()=>{ const {id,to}=unvaluing; decide(id, to==='valuable'?'valuable':to); setValMeta(m=>{ const n={...m}; delete n[id]; return n; }); tgRemoveByResult(id); setUnvaluing(null);
               flash(to==='not'?'Marked no value · removed from the review queue':'No longer marked valuable · removed from the review queue'); }}/>}
           {valuing && <ValuableModal r={all.find(x=>x.id===valuing)} onClose={()=>setValuing(null)}
-            onSubmit={(type,reasons)=>{ decide(valuing,'valuable'); setValMeta(m=>({...m,[valuing]:{type,reasons}})); setValuing(null);
-              flash('Marked valuable · Type '+type+' · sent to the review queue'); }}/>}
+            onSubmit={(type,reasons)=>{ decide(valuing,'valuable'); setValMeta(m=>({...m,[valuing]:{type,reasons}})); tgAddFromResult(all.find(x=>x.id===valuing), type, reasons); setValuing(null);
+              flash(type==='A'?'Marked valuable · Type A · needs a justification in File Triage':'Marked valuable · Type '+type+' · ready to package in File Triage'); }}/>}
         </div>
       )}
     </div>
@@ -559,8 +566,8 @@ function RxGrid({r, status, bulk, selected, onSelect, onOpen}){
   );
 }
 function RxTable({list, status, bulk, sel, toggleSel, onOpen}){
-  const th={textAlign:'left',fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)',color:'var(--muted-foreground)',padding:'9px 12px',borderBottom:'1px solid var(--border)'};
-  const td={padding:'10px 12px',borderBottom:'1px solid var(--border)',fontSize:13,color:'var(--secondary-foreground)',whiteSpace:'nowrap'};
+  const th={textAlign:'left',fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)',color:'var(--muted-foreground)',padding:'var(--space-2) var(--space-3)',borderBottom:'1px solid var(--border)'};
+  const td={padding:'var(--space-2-5) var(--space-3)',borderBottom:'1px solid var(--border)',fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',whiteSpace:'nowrap'};
   return (
     <div className="card" style={{padding:0,overflow:'auto'}}>
       <table style={{width:'100%',borderCollapse:'collapse'}}>
@@ -601,10 +608,27 @@ function RxFileHeader({r, status, decide, canUndo, undo, onClose, flags, setFlag
         </div>
         {decBtn('not','thumb-down-outline','No value')}
         {decBtn('valuable','thumb-up-outline','Valuable')}
+        {status==='valuable' && <RxTriageButton r={r}/>}
         <FlagMenu rid={r.id} flags={flags} setFlags={setFlags} fmap={fmap} setFmap={setFmap}/>
         <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close file" title="Close"><Icon name="x" size={17}/></button>
       </div>
   );
+}
+
+// in the viewer header: where this valuable file stands in Triage (D-037)
+function RxTriageButton({r}){
+  const s = useTriage();
+  const [adding,setAdding] = React.useState(false);
+  const f = tgFileByResult(s, r.id);
+  if(!f) return null;
+  const key = f.groupId ? 'g:'+f.groupId : 'f:'+f.id;
+  const st = (tgSubject(s,key)||{rec:f}).rec.status;
+  const pkg = f.packageId && s.packages.find(p=>p.id===f.packageId);
+  if(['needs','draft','rework','denied'].includes(st)) return <button className="btn btn-secondary" onClick={()=>openTriage(key)}><Icon name="pen" size={15}/>{st==='denied'?'View justification':'Add justification'}</button>;
+  if(st==='sent') return <button className="btn btn-secondary" onClick={()=>openTriage(key)} title="Sent to your manager"><Icon name="clock" size={15}/>Awaiting approval</button>;
+  if(st==='ready') return <React.Fragment><button className="btn btn-secondary" onClick={()=>setAdding(true)}><Icon name="plus" size={15}/>Add to package</button>
+    {adding && <TgAddToPackage s={s} subjectKey={key} onClose={()=>setAdding(false)} onDone={msg=>{ setAdding(false); window.__flash && window.__flash(msg); }}/>}</React.Fragment>;
+  return <span className="pill" title={pkg?pkg.name:''} style={{background:'var(--cat-teal-subtle)',color:'var(--cat-teal-fg)'}}>In package</span>;
 }
 
 // a page-by-page document viewer for the original file
@@ -681,7 +705,7 @@ function RxVersionMenu({label, button, children, width=300}){
     <span ref={btn} style={{display:'inline-flex'}}>
       {button({open:!!pos, toggle})}
       {pos && ReactDOM.createPortal(
-        <div ref={pop} role="dialog" aria-label={label} className="pop card" style={{position:'fixed',zIndex:450,...pos,width,borderRadius:10,boxShadow:'var(--shadow-lg)',overflow:'hidden'}}>
+        <div ref={pop} role="dialog" aria-label={label} className="pop card" style={{position:'fixed',zIndex:'var(--z-popover)',...pos,width,borderRadius:10,boxShadow:'var(--shadow-lg)',overflow:'hidden'}}>
           {children(()=>setPos(null))}
         </div>, document.body)}
     </span>
@@ -690,7 +714,7 @@ function RxVersionMenu({label, button, children, width=300}){
 
 const RX_ENGINES = [['google','Google Translate'],['deepl','DeepL'],['claude','Claude']];
 
-function RxViewer({r, q, showDetails, setShowDetails, req:reqProp, plainOriginal}){
+function RxViewer({r, q, showDetails, setShowDetails, req:reqProp, plainOriginal, noHuman, toolbarExtra}){   // toolbarExtra: controls after the version switch (package viewer: Create version)   // noHuman: hide the Human view (a task still producing it)
   const foreign = !!r.lang;
   const [lens,setLens] = React.useState('original');
   const [sending,setSending] = React.useState(null);
@@ -743,8 +767,8 @@ function RxViewer({r, q, showDetails, setShowDetails, req:reqProp, plainOriginal
       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:'var(--space-2) var(--space-3)',borderBottom:'1px solid var(--border)',background:'#fff'}}>
         {foreign ? (
           <SegControl label="Version" size="sm" value={lens} onChange={setLens}
-            options={[['original',plainOriginal?'Original':'Original'],['machine','Machine'],['human','Human']].map(([id,lb])=>[id, id==='human' ? <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)'}}>{lb}<span aria-label={humanText?'available':'not yet available'} style={{width:6,height:6,borderRadius:'50%',background:humanText?'var(--success)':'var(--border-strong)'}}></span></span> : lb])}/>
-        ) : <span className="muted" style={{fontSize:'var(--text-sm)'}}>Original · English</span>}
+            options={[['original',plainOriginal?'Original':'Original'],['machine','Machine'],['human','Human']].filter(([id])=>!(noHuman && id==='human')).map(([id,lb])=>[id, id==='human' ? <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)'}}>{lb}<span aria-label={humanText?'available':'not yet available'} style={{width:6,height:6,borderRadius:'50%',background:humanText?'var(--success)':'var(--border-strong)'}}></span></span> : lb])}/>
+        ) : null}
 
         {foreign && lens==='machine' && (
           <RxVersionMenu label="Translation versions" button={({open,toggle})=>verBtn(shownVersion.label, open, toggle, vStar===shownVersion.id)}>
@@ -802,9 +826,10 @@ function RxViewer({r, q, showDetails, setShowDetails, req:reqProp, plainOriginal
             )}
           </RxVersionMenu>
         )}
+        {toolbarExtra}
 
         <div style={{flex:1}}></div>
-        <IconBtn label={showDetails?'Hide details':'Show details'} active={showDetails} onClick={()=>setShowDetails(v=>!v)}><PanelIcon side="right"/></IconBtn>
+        {setShowDetails && <IconBtn label={showDetails?'Hide details':'Show details'} active={showDetails} onClick={()=>setShowDetails(v=>!v)}><PanelIcon side="right"/></IconBtn>}
       </div>
 
       <div style={{flex:1,overflowY:'auto',padding:'var(--space-5)',background:'var(--background)'}}>
@@ -836,7 +861,7 @@ function RxViewer({r, q, showDetails, setShowDetails, req:reqProp, plainOriginal
                 </div>
                 <div style={{borderTop:'1px solid var(--border)',marginTop:'var(--space-4)',paddingTop:'var(--space-3)'}}>
                   <div className="eyebrow">Tags</div>
-                  <div style={{display:'flex',gap:'var(--space-1-5)',marginTop:'var(--space-2)'}}><span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}>draft</span>{q && <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}>{q}</span>}</div>
+                  <div style={{display:'flex',gap:'var(--space-1-5)',marginTop:'var(--space-2)'}}><span className="pill" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}>draft</span>{q && <span className="pill" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}>{q}</span>}</div>
                 </div>
               </React.Fragment>
             )}
@@ -870,8 +895,8 @@ function DetailsRail({tab, onPick, extraTabs=[]}){
 // ---------- "What kind of valuable is this file?" ----------
 const VAL_TYPES = [
   {id:'A', title:'Type A', desc:'Needs a justification. Pick the reasons it’s valuable, then explain them in the review queue.', pill:'Goes through review'},
-  {id:'B', title:'Type B', desc:'No reasons needed. Skips the justification process and is ready to add to a package.', soon:true},
-  {id:'C', title:'Type C', desc:'No reasons needed. Skips the justification process and is ready to add to a package.', soon:true},
+  {id:'B', title:'Type B', desc:'No reasons needed. Skips the justification process and is ready to add to a package.', pill:'Auto-approved'},
+  {id:'C', title:'Type C', desc:'No reasons needed. Skips the justification process and is ready to add to a package.', pill:'Auto-approved'},
 ];
 const VAL_REASONS = [
   {id:'direct', label:'Direct evidence', desc:'Proves or disproves a key fact in the matter on its own.'},
@@ -884,12 +909,14 @@ const VAL_REASONS = [
   {id:'new-party', label:'Identifies a new person or entity', desc:'Names someone or something not yet in the matter.'},
   {id:'privileged', label:'Privileged or sensitive', desc:'May be privileged, confidential or need special handling.'},
   {id:'foreign', label:'Foreign-language content of interest', desc:'Needs translation before its value can be confirmed.'},
+  {id:'regulatory', label:'Regulatory relevance', desc:'Bears on a regulation, filing or compliance obligation.'},
+  {id:'unique', label:'Unique or irreplaceable', desc:'The only copy, or information that exists nowhere else.'},
 ];
 // confirm before a file stops being Valuable
 function RxUnvalueModal({r, to, val, onClose, onConfirm}){
   const toNot = to==='not';
   return (
-    <Dialog onClose={onClose} size="sm" align="center" panelStyle={{padding:'20px 22px'}} role="alertdialog" labelledBy="rx-unval-t" describedBy="rx-unval-d">
+    <Dialog onClose={onClose} size="sm" align="center" panelStyle={{padding:'var(--space-5) var(--space-5)'}} role="alertdialog" labelledBy="rx-unval-t" describedBy="rx-unval-d">
         <div style={{display:'flex',gap:'var(--space-3)',alignItems:'flex-start'}}>
           <span style={{width:36,height:36,borderRadius:9,background:'var(--warning-subtle)',color:'#B45309',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="alert" size={18}/></span>
           <div style={{minWidth:0}}>
@@ -901,8 +928,8 @@ function RxUnvalueModal({r, to, val, onClose, onConfirm}){
           </div>
         </div>
         <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)',marginTop:'var(--space-5)'}}>
-          <button className="btn btn-secondary" autoFocus onClick={onClose}>Keep as valuable</button>
-          <button className="btn btn-danger" onClick={onConfirm}>{toNot?'Mark no value':to==='blocked'?'Block':'Remove valuable'}</button>
+          <button className="btn btn-secondary" autoFocus onClick={onClose}><Icon name="check" size={15}/>Keep as valuable</button>
+          <button className="btn btn-danger" onClick={onConfirm}><Icon name={toNot?'x':to==='blocked'?'lock':'trash'} size={15}/>{toNot?'Mark no value':to==='blocked'?'Block':'Remove valuable'}</button>
         </div>
       </Dialog>
   );
@@ -932,29 +959,14 @@ function ValuableModal({r, onClose, onSubmit}){
         </div>
 
         <div style={{flex:1,overflowY:'auto',padding:'var(--space-5) var(--space-5)'}}>
-          <div role="radiogroup" aria-label="Valuable type" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'var(--space-3)'}}>
-            {VAL_TYPES.map(t=>{
-              const on = type===t.id;
-              return (
-                <button key={t.id} role="radio" aria-checked={on} aria-disabled={t.soon||undefined} disabled={t.soon} onClick={()=>!t.soon&&setType(t.id)}
-                  style={{display:'flex',flexDirection:'column',gap:'var(--space-2)',textAlign:'left',padding:'var(--space-3-5) var(--space-4)',borderRadius:12,fontFamily:'inherit',cursor:t.soon?'not-allowed':'pointer',
-                    border:'1.5px solid '+(on?'var(--accent)':'var(--border)'),background:on?'var(--accent-subtle)':t.soon?'var(--background)':'#fff',opacity:t.soon?.7:1}}>
-                  <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',width:'100%'}}>
-                    <span aria-hidden="true" style={{width:18,height:18,borderRadius:'50%',flex:'none',border:'2px solid '+(on?'var(--accent)':'var(--border-strong)'),display:'flex',alignItems:'center',justifyContent:'center',background:'#fff'}}>
-                      {on && <span style={{width:8,height:8,borderRadius:'50%',background:'var(--accent)'}}></span>}
-                    </span>
-                    <span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',flex:1}}>{t.title}</span>
-                    {t.soon
-                      ? <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)'}}>Coming soon</span>
-                      : <span className="badge" style={{background:'var(--warning-subtle)',color:'var(--warning-foreground)',height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)'}}>{t.pill}</span>}
-                  </div>
-                  <span style={{fontSize:'var(--text-sm)',lineHeight:1.5,color:'var(--secondary-foreground)'}}>{t.desc}</span>
-                </button>
-              );
-            })}
-          </div>
+          <RadioCards label="Valuable type" value={type} onChange={setType} columns={3}
+            options={VAL_TYPES.map(t=>({value:t.id, label:t.title, desc:t.desc, disabled:t.soon,
+              meta:t.soon ? <span className="pill pill--sm" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}>Coming soon</span>
+                          : <span className="pill pill--sm" style={{background:'var(--warning-subtle)',color:'var(--warning-foreground)'}}>{t.pill}</span>}))}/>
 
-          <div style={{marginTop:'var(--space-6)'}}>
+          {type!=='A' && <div className="tg-decision" style={{marginTop:'var(--space-5)',background:'var(--success-subtle)',borderColor:withAlpha('var(--success)','40')}}>
+            <Icon name="check_circle" size={16} style={{color:'var(--success-foreground)',flex:'none'}}/><div><b>No reasons needed.</b> Type {type} files skip justification and go straight to <b>Ready to package</b> in Triage.</div></div>}
+          {type==='A' && <div style={{marginTop:'var(--space-6)'}}>
             <div className="eyebrow">Reasons</div>
             <p className="muted" style={{fontSize:'var(--text-sm)',margin:'var(--space-1) 0 var(--space-2-5)'}}>Select every reason that applies. You’ll explain them in more detail from the review queue.</p>
             <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',height:38,padding:'0 var(--space-3)',borderRadius:9,border:'1px solid var(--border-strong)',background:'#fff'}}>
@@ -967,8 +979,8 @@ function ValuableModal({r, onClose, onSubmit}){
             {picked.length>0 && (
               <div style={{display:'flex',flexWrap:'wrap',gap:'var(--space-1-5)',marginTop:'var(--space-2-5)'}}>
                 {picked.map(id=>{ const x=VAL_REASONS.find(v=>v.id===id); return (
-                  <span key={id} className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',gap:'var(--space-1-5)',height:24,fontSize:'var(--text-xs)'}}>{x.label}
-                    <button aria-label={'Remove '+x.label} onClick={()=>toggle(id)} style={{border:0,background:'transparent',padding:0,cursor:'pointer',color:'inherit',display:'flex'}}><Icon name="x" size={12}/></button></span>); })}
+                  <span key={id} className="chip">{x.label}
+                    <button className="chip__x" aria-label={'Remove '+x.label} onClick={()=>toggle(id)} style={{border:0,background:'transparent',padding:0,cursor:'pointer',color:'inherit',display:'flex'}}><Icon name="x" size={12}/></button></span>); })}
               </div>
             )}
             <div id="val-reasons" role="listbox" aria-multiselectable="true" aria-label="Reasons" style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'var(--space-2)',marginTop:'var(--space-2-5)'}}>
@@ -984,20 +996,20 @@ function ValuableModal({r, onClose, onSubmit}){
                   </span>
                 </div>); })}
             </div>
-          </div>
+          </div>}
         </div>
 
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-3) var(--space-5)',borderTop:'1px solid var(--border)',background:'var(--background)'}}>
-          <span className="muted" style={{fontSize:'var(--text-sm)'}}>{picked.length} selected</span>
+          <span className="muted" style={{fontSize:'var(--text-sm)'}}>{type==='A'?picked.length+' selected':'Type '+type+' · auto-approved'}</span>
           <div style={{flex:1}}></div>
           <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" disabled={!picked.length} onClick={()=>onSubmit(type,picked)}>Submit to review queue</button>
+          <button className="btn btn-primary" disabled={type==='A' && !picked.length} onClick={()=>onSubmit(type,type==='A'?picked:[])}><Icon name={type==='A'?'send':'plus'} size={15}/>{type==='A'?'Send to File Triage':'Add to File Triage'}</button>
         </div>
       </Dialog>
   );
 }
 
-function RxDetails({r, q, status, val, history, flags, fmap, tab, setTab, extraTabs=[]}){
+function RxDetails({r, q, status, val, history, flags, fmap, tab, setTab, extraTabs=[], sheet}){   // sheet: fills a bottom sheet instead of a side panel (D-067)
   const [open,setOpen]=React.useState({file:true,people:true,cls:true,rel:true,tech:true});
   const [comments,setComments]=React.useState([{who:'maya',txt:'Matches the Q3 reconciliation — keep with the close set.',t:'Yesterday'}]);
   const [draft,setDraft]=React.useState('');
@@ -1015,7 +1027,7 @@ function RxDetails({r, q, status, val, history, flags, fmap, tab, setTab, extraT
   const ext = r.title.split('.').pop().toUpperCase();
   const myFlags = flags.filter(f=>(fmap[r.id]||[]).includes(f.id));
   return (
-    <aside aria-label="File details" style={{width:'clamp(300px, 24vw, 420px)',flex:'none',borderLeft:'1px solid var(--border)',background:'#fff',display:'flex',flexDirection:'column',minHeight:0}}>
+    <aside aria-label="File details" style={sheet ? {flex:1,background:'#fff',display:'flex',flexDirection:'column',minHeight:0} : {width:'clamp(300px, 24vw, 420px)',flex:'none',borderLeft:'1px solid var(--border)',background:'#fff',display:'flex',flexDirection:'column',minHeight:0}}>
       <div style={{borderBottom:'1px solid var(--border)',padding:'var(--space-2-5) var(--space-3)'}}>
         <SegControl tabs fill iconOnly="auto" label="File details" value={tab} onChange={setTab}
           options={[...RX_DETAIL_TABS, ...extraTabs.map(t=>[t.id,t.label,t.icon])].map(([id,lb,ic])=>[id,lb,ic,null,{dot:id==='comments'&&comments.length>0&&!seen}])}/>
@@ -1027,13 +1039,13 @@ function RxDetails({r, q, status, val, history, flags, fmap, tab, setTab, extraT
           {sec('people','People',<React.Fragment>{row('Author',PEOPLE[r.who].name)}{row('Modified',r.time)}</React.Fragment>)}
           {sec('cls','Classification',<React.Fragment>
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>Topics</div>
-            <div style={{display:'flex',gap:'var(--space-1-5)',margin:'var(--space-1-5) 0 var(--space-2-5)'}}><span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)'}}>Finance</span></div>
+            <div style={{display:'flex',gap:'var(--space-1-5)',margin:'var(--space-1-5) 0 var(--space-2-5)'}}><span className="attr">Finance</span></div>
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>Flags</div>
-            <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap',margin:'var(--space-1-5) 0 var(--space-2-5)'}}>{myFlags.length?myFlags.map(f=><span key={f.id} className="badge" style={{background:'#fff',border:'1px solid var(--border)',color:'var(--foreground)',gap:'var(--space-1-5)'}}><Icon name="flag" size={12} style={{color:f.color}}/>{f.name}</span>):<span className="muted" style={{fontSize:'var(--text-sm)'}}>None</span>}</div>
+            <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap',margin:'var(--space-1-5) 0 var(--space-2-5)'}}>{myFlags.length?myFlags.map(f=><span key={f.id} className="attr">{f.name}</span>):<span className="muted" style={{fontSize:'var(--text-sm)'}}>None</span>}</div>
             {row('Status',RX_STATUS[status].label+(status==='valuable'&&val?' · Type '+val.type:''))}
             {status==='valuable' && val && <React.Fragment>
               <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-2)'}}>Reasons</div>
-              <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap',margin:'var(--space-1-5) 0 var(--space-1)'}}>{val.reasons.map(id=><span key={id} className="badge" style={{background:'var(--success-subtle)',color:'var(--success-foreground)'}}>{(VAL_REASONS.find(x=>x.id===id)||{}).label}</span>)}</div>
+              <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap',margin:'var(--space-1-5) 0 var(--space-1)'}}>{val.reasons.map(id=><span key={id} className="attr">{(VAL_REASONS.find(x=>x.id===id)||{}).label}</span>)}</div>
               {row('Next step','In review queue · justification')}
             </React.Fragment>}
           </React.Fragment>)}
@@ -1053,7 +1065,7 @@ function RxDetails({r, q, status, val, history, flags, fmap, tab, setTab, extraT
             ))}
             <label htmlFor="rx-comment" style={{position:'absolute',width:1,height:1,overflow:'hidden',clip:'rect(0 0 0 0)'}}>Add a comment</label>
             <textarea id="rx-comment" value={draft} onChange={e=>setDraft(e.target.value)} rows={3} placeholder="Add a comment…" style={{borderRadius:8,border:'1px solid var(--border-strong)',padding:'var(--space-2) var(--space-2-5)',fontSize:'var(--text-sm)',fontFamily:'inherit',resize:'vertical'}}/>
-            <button className="btn btn-primary" style={{alignSelf:'flex-end'}} disabled={!draft.trim()} onClick={()=>{ setComments(c=>[...c,{who:'tyler',txt:draft.trim(),t:'Just now'}]); setDraft(''); }}>Comment</button>
+            <button className="btn btn-primary" style={{alignSelf:'flex-end'}} disabled={!draft.trim()} onClick={()=>{ setComments(c=>[...c,{who:'tyler',txt:draft.trim(),t:'Just now'}]); setDraft(''); }}><Icon name="send" size={15}/>Comment</button>
           </div>
         )}
         {tab==='history' && (
@@ -1161,8 +1173,8 @@ function ResultsOverview({q, total, setTab, includes, excludes, setIncludes, set
             </div>
             {(includes.length>0||excludes.length>0) && (
               <div style={{display:'flex',flexWrap:'wrap',gap:'var(--space-1-5)',marginTop:'var(--space-2-5)'}}>
-                {includes.map(t=><span key={'i'+t} className="badge" style={{background:'var(--success-subtle)',color:'var(--success-foreground)',gap:'var(--space-1-5)'}}>+ {t}<button aria-label={'Remove '+t} onClick={()=>setIncludes(x=>x.filter(y=>y!==t))} style={{border:0,background:'transparent',padding:0,cursor:'pointer',color:'inherit',display:'flex'}}><Icon name="x" size={12}/></button></span>)}
-                {excludes.map(t=><span key={'e'+t} className="badge" style={{background:'var(--destructive-subtle)',color:'var(--destructive-hover)',gap:'var(--space-1-5)'}}>− {t}<button aria-label={'Remove '+t} onClick={()=>setExcludes(x=>x.filter(y=>y!==t))} style={{border:0,background:'transparent',padding:0,cursor:'pointer',color:'inherit',display:'flex'}}><Icon name="x" size={12}/></button></span>)}
+                {includes.map(t=><span key={'i'+t} className="chip">+ {t}<button className="chip__x" aria-label={'Remove '+t} onClick={()=>setIncludes(x=>x.filter(y=>y!==t))} style={{border:0,background:'transparent',padding:0,cursor:'pointer',color:'inherit',display:'flex'}}><Icon name="x" size={12}/></button></span>)}
+                {excludes.map(t=><span key={'e'+t} className="chip">− {t}<button className="chip__x" aria-label={'Remove '+t} onClick={()=>setExcludes(x=>x.filter(y=>y!==t))} style={{border:0,background:'transparent',padding:0,cursor:'pointer',color:'inherit',display:'flex'}}><Icon name="x" size={12}/></button></span>)}
               </div>
             )}
             <div className="eyebrow" style={{margin:'var(--space-4) 0 var(--space-2)'}}>Suggestions</div>
@@ -1175,7 +1187,7 @@ function ResultsOverview({q, total, setTab, includes, excludes, setIncludes, set
                       <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)'}}>{s.kind==='include'?'Include':'Exclude'} “{s.term}” <span style={{color:s.delta>0?'var(--success-foreground)':'var(--destructive-hover)'}}>{s.delta>0?'+':''}{s.delta}</span></div>
                       <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1}}>{s.why}</div>
                     </div>
-                    <button className="btn btn-secondary" disabled={done} onClick={()=>{ (s.kind==='include'?setIncludes:setExcludes)(x=>[...x,s.term]); flash((s.kind==='include'?'Including':'Excluding')+' “'+s.term+'”'); }}>{done?'Applied':'Apply'}</button>
+                    <button className="btn btn-secondary" disabled={done} onClick={()=>{ (s.kind==='include'?setIncludes:setExcludes)(x=>[...x,s.term]); flash((s.kind==='include'?'Including':'Excluding')+' “'+s.term+'”'); }}><Icon name="check" size={15}/>{done?'Applied':'Apply'}</button>
                   </div>
                 );
               })}

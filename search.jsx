@@ -75,7 +75,7 @@ function SearchResults({query, setPage, onSearch}){
     <div className="rise" style={{display:'flex',alignItems:'flex-start',gap:0,maxWidth:1480,margin:'0 auto'}}>
       {/* Filters sidebar */}
       <aside style={{width:280,flex:'none',borderRight:'1px solid var(--border)',background:'rgba(255,255,255,.55)',
-        position:'sticky',top:'var(--header-h)',height:'calc(100vh - var(--header-h))',display:'flex',flexDirection:'column'}}>
+        position:'sticky',top:'var(--app-top)',height:'calc(100vh - var(--app-top))',display:'flex',flexDirection:'column'}}>
         <div style={{padding:'var(--space-5) var(--space-5) var(--space-3-5)',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
           <span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em'}}>Filters</span>
           {dirty ? <span className="linkish" style={{fontSize:'var(--text-sm)'}} onClick={clearAll}>Clear all</span> : null}
@@ -97,7 +97,7 @@ function SearchResults({query, setPage, onSearch}){
           <FacetSection title="Date range" icon="calendar">
             <div style={{display:'flex',gap:'var(--space-2)',flexWrap:'wrap'}}>
               {['Today','7 days','30 days','90 days','This year'].map(r=>(
-                <button key={r} className={'chip'+(range===r?' on':'')} onClick={()=>setRange(range===r?null:r)} style={{height:28,fontSize:'var(--text-xs)'}}>{r}</button>
+                <button key={r} className={'chip'+(range===r?' on':'')} onClick={()=>setRange(range===r?null:r)}>{r}</button>
               ))}
             </div>
           </FacetSection>
@@ -118,7 +118,7 @@ function SearchResults({query, setPage, onSearch}){
         <div style={{padding:'var(--space-3-5) var(--space-5)',borderTop:'1px solid var(--border)',background:'rgba(255,255,255,.7)'}}>
           <button className="btn btn-primary" disabled={!dirty}
             onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}
-            style={{width:'100%',opacity:dirty?1:.55,pointerEvents:dirty?'auto':'none'}}>
+            style={{width:'100%',opacity:dirty?1:.55,pointerEvents:dirty?'auto':'none'}}><Icon name="check" size={15}/>
             {dirty ? `Apply · ${count.toLocaleString()} results` : 'No changes'}
           </button>
         </div>
@@ -130,8 +130,8 @@ function SearchResults({query, setPage, onSearch}){
         <div style={{display:'flex',gap:'var(--space-3)',alignItems:'center',marginBottom:'var(--space-4)'}}>
           <div className="card" style={{flex:1,display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-2) var(--space-3)',boxShadow:'var(--shadow-sm)'}}>
             <Icon name="search" size={18} style={{color:'var(--muted-foreground)',flex:'none'}}/>
-            <span className="badge" style={{background:'var(--primary-tint)',color:'var(--primary)',height:26,gap:'var(--space-2)',fontSize:'var(--text-sm)'}}>
-              {q}<Icon name="x" size={13} style={{cursor:'pointer',opacity:.7}} onClick={()=>setPage('explore')}/>
+            <span className="chip">
+              {q}<button className="chip__x" aria-label="Clear search" onClick={()=>setPage('explore')}><Icon name="x" size={13}/></button>
             </span>
             <div style={{display:'flex',gap:'var(--space-0-5)',background:'#F2F5F9',padding:'var(--space-0-5)',borderRadius:7}}>
               {['AND','OR','NOT'].map((o,i)=>(
@@ -169,7 +169,7 @@ function SearchResults({query, setPage, onSearch}){
           <button className="btn btn-secondary">Relevance<Icon name="chevron_down" size={13}/></button>
           <SegControl iconOnly size="sm" label="Results layout" value={view} onChange={setView} options={[['list','List view','list'],['grid','Grid view','grid']]}/>
           <button className={'btn '+(bulk?'btn-primary':'btn-secondary')} onClick={()=>setBulk(b=>!b)}><Icon name="check_square" size={14}/>Bulk</button>
-          <button className="btn btn-secondary"><Icon name="bookmark" size={14}/>Save</button>
+          <button className="btn btn-secondary"><Icon name="save" size={15}/>Save</button>
         </div>
 
         {/* AI overview */}
@@ -366,7 +366,7 @@ function SearchOverview({q, count, analyzing, onClose, onOpen, onAsk}){
         <div style={{flex:1,minWidth:0}}>
           <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}>
             <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',color:'var(--foreground)'}}>AI overview</span>
-            <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:18,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.04em'}}>BETA</span>
+            <span className="pill pill--sm" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}>BETA</span>
           </div>
           <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1}}>
             {analyzing ? <span style={{animation:'blink 1.1s ease-in-out infinite'}}>Reading the top matches…</span>

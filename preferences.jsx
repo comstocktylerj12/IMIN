@@ -12,7 +12,7 @@ const PREF_DEFAULTS = {
   viewerVersion: 'original', detailsOpen: true, detailsTab: 'meta', leFilter: 'unassigned', triageNext: true, showSummaries: true,
   // notifications
   chInApp: true, chEmail: true, chDesktop: false, sound: false, digest: 'daily', quiet: false, quietFrom: '19:00', quietTo: '07:00',
-  ev: { assigned: [true, true], mention: [true, true], request: [true, false], justification: [true, true], package: [true, true], due: [true, false], agent: [true, false] },
+  ev: { assigned: [true, true], mention: [true, true], req_assigned: [true, false], req_delivered: [true, true], req_due: [true, true], req_hold: [true, true], justification: [true, true], package: [true, true], due: [true, false], agent: [true, false] },
   // accessibility
   textSize: '100', motion: 'system', underline: false, focus: false, contrast: false, shortcuts: true, announce: true, tipDelay: 'normal',
 };
@@ -38,7 +38,11 @@ const PREF_SECTIONS = [
 const PREF_EVENTS = [
   ['assigned', 'Assigned to me', 'Tasks, requests and reviews given to you'],
   ['mention', 'Mentions and comments', 'Someone @mentions you or replies to your comment'],
-  ['request', 'Request updates', 'A request you made changes status'],
+  // your requests (D-064): one switch per kind of update
+  ['req_assigned', 'Request picked up', 'Someone on the language team starts work on a request you made'],
+  ['req_delivered', 'Request delivered', 'Your translation is ready to review'],
+  ['req_due', 'Due date or priority changed', 'The language team moves your due date or priority'],
+  ['req_hold', 'Request on hold, cancelled or stopped', 'Includes the reason, and when it starts again'],
   ['justification', 'Justifications', 'Yours are confirmed or returned, or one waits for your decision'],
   ['package', 'Packages', 'Files in a package need approval, or a package is released'],
   ['due', 'Due soon', 'Reminders 24 hours before something is due'],
@@ -50,7 +54,7 @@ function PrefRow({ label, desc, htmlFor, children, soon }) {
     <div className="pref-row">
       <div style={{ minWidth: 0 }}>
         {htmlFor ? <label htmlFor={htmlFor} className="pref-row__label">{label}</label> : <div className="pref-row__label">{label}</div>}
-        {soon && <span className="badge" style={{ marginLeft: 'var(--space-2)', height: 18, fontSize: 'var(--text-2xs)', background: 'var(--background)', border: '1px solid var(--border)', color: 'var(--muted-foreground)' }}>Coming soon</span>}
+        {soon && <span className="pill pill--sm" style={{marginLeft: 'var(--space-2)', background: 'var(--background)', border: '1px solid var(--border)', color: 'var(--muted-foreground)'}}>Coming soon</span>}
         {desc && <div className="pref-row__desc">{desc}</div>}
       </div>
       <div className="pref-row__ctl">{children}</div>
@@ -158,7 +162,7 @@ function PreferencesPage({ setPage }) {
             <Sub t="Behavior" />
             <PrefRow label="Start page" desc="Where IMIN opens when you sign in." htmlFor="pf-start">
               <PrefSelect id="pf-start" value={p.startPage} onChange={(v) => set({ startPage: v })}
-                options={[['dashboard', 'Dashboard'], ['tasks', 'Tasks'], ['explore', 'Content Explorer'], ['review', 'Triage'], ['le2', 'Language Exploitation']]} />
+                options={[['dashboard', 'Dashboard'], ['tasks', 'Tasks'], ['explore', 'Content Explorer'], ['review', 'File Triage'], ['le2', 'Language Exploitation']]} />
             </PrefRow>
             <PrefRow label="Default sort order" desc="How lists and queues are sorted until you change it." htmlFor="pf-sort">
               <PrefSelect id="pf-sort" value={p.sort} onChange={(v) => set({ sort: v })}

@@ -11,7 +11,7 @@ function TaskDrawer({task, onClose, moveTask}){
         <div style={{padding:'var(--space-5) var(--space-6) var(--space-4)',borderBottom:'1px solid var(--border)'}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'var(--space-3-5)'}}>
             <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}>
-              <span className="badge" style={{background:'#F2F5F9',color:'var(--muted-foreground)'}}>{task.id}</span>
+              <span className="attr">{task.id}</span>
               <span className="muted" style={{fontSize:'var(--text-xs)'}}>{task.workspace} workspace</span>
             </div>
             <div style={{display:'flex',gap:'var(--space-1)'}}>
@@ -40,7 +40,7 @@ function TaskDrawer({task, onClose, moveTask}){
               </select>
             </Meta>
             <Meta label="Due date"><span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',color:['Jun 4','Jun 5'].includes(task.due)?'var(--destructive)':'var(--foreground)',display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}><Icon name="calendar" size={14}/>{task.due}, 2026</span></Meta>
-            <Meta label="Priority"><span className="badge" style={{background:withAlpha(PRIORITY[task.priority].color,'1a'),color:PRIORITY[task.priority].color}}><Icon name="flame" size={12} sw={2}/>{PRIORITY[task.priority].label}</span></Meta>
+            <Meta label="Priority"><span className="attr attr--tone" style={{color:PRIORITY[task.priority].color}}>{PRIORITY[task.priority].label}</span></Meta>
             <Meta label="Assignees">
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}>
                 {task.assignees.map(a=><div key={a} style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}><Avatar id={a} size={24}/><span style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)'}}>{PEOPLE[a].name}</span></div>)}
@@ -186,7 +186,7 @@ function RelatedWork(){
           <div key={id} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-2-5) var(--space-3)',border:'1px solid var(--border)',borderRadius:10,cursor:'pointer'}}>
             <span style={{width:7,height:7,borderRadius:'50%',background:c}}></span>
             <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--foreground)',flex:1}}>{n}</span>
-            <span className="badge" style={{background:'#F2F5F9',color:'var(--muted-foreground)'}}>{ty}</span>
+            <span className="attr">{ty}</span>
             <Icon name="external" size={14} style={{color:'var(--ink-4)'}}/>
           </div>
         ))}

@@ -236,7 +236,7 @@ function DeviceArtifacts({device, flash}){
               </div>
               <span style={{fontFamily:'ui-monospace,Menlo,monospace',fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',width:96,textAlign:'right',flex:'none',letterSpacing:shown?0:'1px'}}>{shown?p.pass:'•••••••'}</span>
               <button title={shown?'Hide':'Reveal'} onClick={()=>setReveal(r=>({...r,[i]:!r[i]}))} style={{border:0,background:'transparent',padding:'var(--space-1)',cursor:'pointer',color:'var(--ink-4)',flex:'none'}}><Icon name="eye" size={15}/></button>
-              <span className="badge" style={{background:withAlpha(st.c,'1a'),color:st.c,height:19,flex:'none'}}>{st.l}</span>
+              <span className="attr attr--sm attr--tone" style={{color:st.c,flex:'none'}}>{st.l}</span>
             </ArtRow>
           );})}
           <MoreFoot shown={data.passwords.rows.length} total={data.passwords.total} label="credentials" flash={flash}/>

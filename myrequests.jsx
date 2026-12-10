@@ -16,6 +16,8 @@ const MYREQ_TR = {new:'Submitted', in_progress:'In Review', delivered:'Completed
 
 function MyRequestsCard({ setPage }) {
   const tr = typeof useTranslations !== 'undefined' ? useTranslations() : [];
+  const local = typeof useReqLocal !== 'undefined' ? useReqLocal() : {};
+  const notifs = typeof useReqNotifs !== 'undefined' ? useReqNotifs() : [];
   const [q, setQ] = React.useState('');
   const [state, setState] = React.useState('all');
   const [type, setType] = React.useState('All');
@@ -28,7 +30,7 @@ function MyRequestsCard({ setPage }) {
     submitted: r.requested || 'Recently', status: MYREQ_TR[r.status] || 'Submitted', reviewer: null, due: r.due || '—', tr: true,
   }));
   const all = [...live, ...REQUESTS, ...MYREQ_HISTORY];
-  const isOpen = (r) => MYREQ_OPEN.includes(r.status);
+  const isOpen = (r) => { const m = typeof reqModel !== 'undefined' ? reqModel(r.id, tr, local) : null; return m ? !m.cancelled && !m.delivered : MYREQ_OPEN.includes(r.status); };
   const types = ['All', ...Object.keys(REQ_TYPE)];
   const rows = all
     .filter((r) => state === 'all' || (state === 'open' ? isOpen(r) : !isOpen(r)))
@@ -62,26 +64,29 @@ function MyRequestsCard({ setPage }) {
 
           <div style={{ overflowX: 'auto' }}>
             <table className="tbl" style={{ width: '100%' }}>
-              <thead><tr><th style={{ paddingLeft: 'var(--space-4)' }}>Request</th><th>Type</th><th>Submitted</th><th>Status</th><th>Reviewer</th><th>Due</th></tr></thead>
+              <thead><tr><th style={{ paddingLeft: 'var(--space-4)' }}>Request</th><th>Type</th><th>Submitted</th><th>Status</th><th>Due</th><th><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {shown.map((r) => {
-                  const sm = (typeof REQ_STATE !== 'undefined' && (REQ_STATE[r.status] || REQ_STATE._default)) || { bg: 'var(--secondary)', fg: 'var(--secondary-foreground)' };
+                  const m = typeof reqModel !== 'undefined' ? reqModel(r.id, tr, local) : null;
+                  const open = () => window.__openRequest && window.__openRequest(r.id);
                   return (
-                    <tr key={r.id} style={{ cursor: r.tr ? 'pointer' : 'default' }} onClick={r.tr ? () => setPage('le2') : undefined}>
+                    <tr key={r.id} className="tbl-row--click" onClick={open}>
                       <td style={{ paddingLeft: 'var(--space-4)', maxWidth: 360 }}>
-                        <div style={{ color: 'var(--foreground)', fontWeight: 'var(--weight-semibold)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', minWidth: 0 }}>
+                          <button className="tbl-link" onClick={(e) => { e.stopPropagation(); open(); }}>{r.name}</button>
+                          {typeof ReqUpdated !== 'undefined' && <ReqUpdated id={r.id} notifs={notifs} />}</div>
                         <div className="muted" style={{ fontSize: 'var(--text-xs)', marginTop: 'var(--space-0-5)' }}>{r.id}{r.sub ? ' · ' + r.sub : ''}</div>
                       </td>
-                      <td><span className="badge" style={{ background: 'var(--background)', border: '1px solid var(--border)', color: 'var(--secondary-foreground)', fontWeight: 'var(--weight-medium)' }}>{r.type}</span></td>
+                      <td><span className="attr">{r.type}</span></td>
                       <td>{r.submitted}</td>
-                      <td><span className="st" style={{ background: sm.bg, color: sm.fg, padding: '0 var(--space-2-5)' }}>{r.status}</span></td>
-                      <td>{r.reviewer ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}><Avatar id={r.reviewer} size={22} />{shortName(PEOPLE[r.reviewer].name)}</span> : <span className="muted">Language team</span>}</td>
-                      <td>{r.due}</td>
+                      <td>{m ? <ReqStatus m={m} /> : r.status}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{r.due}</td>
+                      <td style={{ textAlign: 'right', paddingRight: 'var(--space-3)' }} onClick={(e) => e.stopPropagation()}><ReqRowMenu m={m} /></td>
                     </tr>);
                 })}
               </tbody>
             </table>
-            {!rows.length && <div className="muted" style={{ textAlign: 'center', padding: 'var(--space-10) var(--space-4)', fontSize: 'var(--text-base)' }}>No requests match. Try another search or filter.</div>}
+            {!rows.length && <EmptyState icon="inbox" title="No requests match">Try another search or filter.</EmptyState>}
           </div>
           {rows.length > LIMIT && <div style={{ borderTop: '1px solid var(--border)', padding: 'var(--space-2)' }}>
             <button className="btn btn-ghost" style={{ width: '100%' }} onClick={() => setMore((m) => !m)}>{more ? 'Show fewer' : 'Show all ' + rows.length + ' requests'}<Icon name="chevron_down" size={14} style={{ transform: more ? 'rotate(180deg)' : 'none' }} /></button>

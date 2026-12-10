@@ -58,7 +58,7 @@ function DeviceDetail({id, setPage, openPerson, flash}){
               <div style={{minWidth:0}}>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                   <h1 style={{fontSize:'var(--text-xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.03em',margin:0,color:'var(--foreground)'}}>{d.name}</h1>
-                  <span className="badge" style={{background:stt.tint,color:stt.color,height:21,fontWeight:'var(--weight-semibold)'}}><span style={{width:5.5,height:5.5,borderRadius:'50%',background:stt.color}}></span>{stt.label}</span>
+                  <span className="pill" style={{background:stt.tint,color:stt.color}}>{stt.label}</span>
                 </div>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',marginTop:'var(--space-2)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',flexWrap:'wrap'}}>
                   <span style={{fontFamily:'ui-monospace,Menlo,monospace',fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)'}}>{d.ev}</span>
@@ -170,7 +170,7 @@ function DeviceDetail({id, setPage, openPerson, flash}){
                   <div style={{flex:1,paddingBottom:i<steps.length-1?16:0}}>
                     <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                       <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{s.label}</span>
-                      {!s.done && <span className="badge" style={{background:'var(--background)',color:'var(--ink-4)',height:18,fontSize:'var(--text-2xs)',border:'1px solid var(--border-strong)'}}>Pending</span>}
+                      {!s.done && <span className="pill pill--sm" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',border:'1px solid var(--border-strong)'}}>Pending</span>}
                       <span className="muted" style={{fontSize:'var(--text-xs)',marginLeft:'auto'}}>{s.when}</span>
                     </div>
                     <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)'}}>{s.note}</div>

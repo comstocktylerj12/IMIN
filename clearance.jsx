@@ -8,9 +8,9 @@ const INK_BTN = 'var(--primary)';
 
 // severity palette
 const SEV = {
-  high: { label: 'High', color: 'var(--cat-red)', tint: 'var(--cat-red-subtle)', mark: '#F4D7D3' },
-  med: { label: 'Medium', color: 'var(--brand-gold)', tint: 'var(--warning-tint)', mark: '#F2E2BD' },
-  low: { label: 'Low', color: 'var(--accent)', tint: 'var(--accent-subtle)', mark: '#D4E4F8' } };
+  high: { label: 'High', color: 'var(--cat-red-fg)', tint: 'var(--cat-red-subtle)', mark: '#F4D7D3' },
+  med: { label: 'Medium', color: 'var(--warning-foreground)', tint: 'var(--warning-tint)', mark: '#F2E2BD' },
+  low: { label: 'Low', color: 'var(--accent-hover)', tint: 'var(--accent-subtle)', mark: '#D4E4F8' } };
 
 
 // people for clearance
@@ -286,7 +286,7 @@ function ClStatementCard({ s, onOpen }) {
   const open = openCount(s);
   const author = CLP[s.author];
   let foot = null;
-  const footBase = { display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', flex: 'none' };
+  const footBase = { display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', fontWeight: 'var(--weight-semibold)', fontSize: 'var(--text-sm)', whiteSpace: 'nowrap', flex: 'none' };
   if (stage === 'flagged') foot = <span style={{ ...footBase, color: RED }}><Icon name="pen" size={14} sw={2} />{open} open finding{open === 1 ? '' : 's'}</span>;else
   if (stage === 'attorney') foot = <span style={{ ...footBase, color: 'var(--brand-gold)' }}><Icon name="pen" size={14} sw={2} />{open} open finding{open === 1 ? '' : 's'}</span>;else
   if (stage === 'ready') foot = <span style={{ ...footBase, color: GREEN }}><Icon name="check" size={14} sw={2.4} />All findings resolved</span>;else
@@ -446,7 +446,7 @@ function ClDoc({ s, active, setActive }) {
 
       <div style={{ fontFamily: SERIF, fontSize: 'var(--text-lg)', lineHeight: 1.72, color: '#2A2C30' }}>
         {s.body.map((p, pi) =>
-        <p key={pi} style={{ margin: pi ? '0 0 18px' : '0 0 18px', textWrap: 'pretty' }}>
+        <p key={pi} style={{ margin: pi ? '0 0 var(--space-4)' : '0 0 var(--space-4)', textWrap: 'pretty' }}>
             {p.runs.map((r, ri) => {
             if (typeof r === 'string') return <React.Fragment key={ri}>{r}</React.Fragment>;
             const f = byId[r.f];

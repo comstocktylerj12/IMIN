@@ -115,7 +115,14 @@ function donovanAnswer(ctx, text){
   return plain || 'I can help with what’s on '+kb.summary+'.';
 }
 
+// D-067: on the package viewer, Donovan reads the package's files and shows Chat · Drafting · History
+function useDonovanPkg(){
+  const [p,setP] = React.useState(()=>window.__donovanPkg||null);
+  React.useEffect(()=>{ const h=()=>setP(window.__donovanPkg||null); window.addEventListener('donovan:pkg',h); return ()=>window.removeEventListener('donovan:pkg',h); },[]);
+  return p;
+}
 function DonovanPanel({ctx, width, setWidth, onClose}){
+  const pkg = useDonovanPkg();
   const [msgs,setMsgs] = React.useState(()=>[
     {who:'ai', txt:'Hi Tyler — I’m Donovan. I can see the page you’re on, so ask me about anything here.'},
     {who:'ctx', label:ctx.label},
@@ -155,7 +162,7 @@ function DonovanPanel({ctx, width, setWidth, onClose}){
   }
 
   return (
-    <aside aria-label="Ask Donovan" style={{position:'sticky',top:'var(--header-h)',height:'calc(100vh - var(--header-h))',width,flex:'none',
+    <aside aria-label="Ask Donovan" style={{position:'sticky',top:'var(--app-top)',height:'calc(100vh - var(--app-top))',width,flex:'none',
       background:'#fff',borderLeft:'1px solid var(--border)',display:'flex',flexDirection:'column',zIndex:50}}>
       <div role="separator" aria-orientation="vertical" aria-label="Resize Ask Donovan panel" aria-valuenow={width} aria-valuemin={320} aria-valuemax={640}
         tabIndex={0} onMouseDown={startDrag} onKeyDown={keyResize}
@@ -170,6 +177,7 @@ function DonovanPanel({ctx, width, setWidth, onClose}){
         <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close Ask Donovan" title="Close"><Icon name="x" size={17}/></button>
       </div>
 
+      {pkg && typeof PkDonovan!=='undefined' ? <PkDonovan pkgId={pkg.id}/> : <React.Fragment>
       <div style={{padding:'var(--space-2-5) var(--space-3-5) 0'}}>
         <div title="Donovan can see this page" style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',maxWidth:'100%',height:26,padding:'0 var(--space-2-5)',borderRadius:13,
           background:'var(--secondary)',fontSize:'var(--text-xs)',color:'var(--secondary-foreground)'}}>
@@ -210,6 +218,7 @@ function DonovanPanel({ctx, width, setWidth, onClose}){
           style={{flex:1,resize:'none',minHeight:38,maxHeight:120,borderRadius:10,border:'1px solid var(--border-strong)',padding:'var(--space-2-5) var(--space-3)',fontSize:'var(--text-base)',fontFamily:'inherit',lineHeight:1.4}}/>
         <button type="submit" className="btn btn-primary btn-icon" aria-label="Send" disabled={!draft.trim()} style={{height:38,width:38}}><Icon name="send" size={16}/></button>
       </form>
+      </React.Fragment>}
     </aside>
   );
 }
@@ -218,12 +227,8 @@ function DonovanPanel({ctx, width, setWidth, onClose}){
 // responsive: in the top bar the label hides below 1280px and it becomes an icon button (D-027)
 function AskDonovanButton({open, onClick, responsive}){
   return (
-    <button onClick={onClick} aria-pressed={open} aria-label="Ask Donovan" title="Ask Donovan about this page" className={'ask-donovan'+(responsive?' ask-donovan--resp':'')}
-      style={{display:'flex',alignItems:'center',gap:'var(--space-2)',height:34,padding:'0 var(--space-3) 0 var(--space-1-5)',borderRadius:10,cursor:'pointer',fontFamily:'inherit',
-        fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',marginRight:'var(--space-1)',border:'1.5px solid transparent',
-        background:(open?'linear-gradient(180deg,var(--cat-blue-subtle),#F4F8FE)':'linear-gradient(180deg,#F7FAFE,#fff)')+' padding-box, linear-gradient(135deg,var(--accent),var(--purple),#E0648F,var(--brand-gold)) border-box',
-        boxShadow:'var(--shadow-sm)',transition:'box-shadow .15s'}}
-      onMouseEnter={e=>e.currentTarget.style.boxShadow='var(--shadow-md)'} onMouseLeave={e=>e.currentTarget.style.boxShadow='var(--shadow-sm)'}>
+    <button onClick={onClick} aria-pressed={open} aria-label="Ask Donovan" title="Ask Donovan about this page" className={'ask-donovan'+(open?' ask-donovan--open':'')+(responsive?' ask-donovan--resp':'')}
+>
       <FleetToken size={22}/><span className="ask-donovan__label">Ask Donovan</span>
     </button>
   );
@@ -234,7 +239,7 @@ function AiSearchSoon({setPage}){
   return (
     <div className="page rise" style={{paddingTop:'var(--space-16)',display:'flex',justifyContent:'center'}}>
       <div style={{maxWidth:620,width:'100%',textAlign:'center'}}>
-        <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:24,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)'}}>Coming soon</span>
+        <span className="pill" style={{background:'var(--accent-subtle)',color:'var(--accent-hover)'}}>Coming soon</span>
         <h2 style={{fontSize:'var(--text-2xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.03em',margin:'var(--space-3-5) 0 var(--space-2)'}}>AI Search</h2>
         <p className="sec" style={{fontSize:'var(--text-md)',lineHeight:1.6,margin:'0 auto',maxWidth:520}}>Ask a question across every file in plain language and get a written answer with its sources — in the style of Google’s AI search.</p>
         <div aria-hidden="true" style={{margin:'var(--space-8) auto 0',display:'flex',alignItems:'center',gap:'var(--space-2-5)',height:52,padding:'0 var(--space-5)',borderRadius:26,maxWidth:560,
@@ -242,8 +247,8 @@ function AiSearchSoon({setPage}){
           <Icon name="sparkle" size={18} style={{color:'var(--purple)'}}/>Which contracts changed after the last compliance audit?
         </div>
         <div style={{display:'flex',gap:'var(--space-2-5)',justifyContent:'center',marginTop:'var(--space-8)'}}>
-          <button className="btn btn-primary" onClick={()=>window.__toggleDonovan&&window.__toggleDonovan(true)}><FleetToken size={18}/>Ask Donovan about a page</button>
-          <button className="btn btn-secondary" onClick={()=>setPage('dashboard')}>Back to dashboard</button>
+          <button className="btn btn-primary" onClick={()=>window.__toggleDonovan&&window.__toggleDonovan(true)}><Icon name="sparkle" size={15}/><FleetToken size={18}/>Ask Donovan about a page</button>
+          <button className="btn btn-secondary" onClick={()=>setPage('dashboard')}><Icon name="chevron_left" size={15}/>Back to dashboard</button>
         </div>
       </div>
     </div>

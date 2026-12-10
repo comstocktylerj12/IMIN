@@ -65,7 +65,7 @@ function KnowledgeWorkspace({setPage, flash}){
               {K_ARTICLES.map((a,i)=>(
                 <div key={i} className="card card-hover card-pad" style={{cursor:'pointer',display:'flex',flexDirection:'column',gap:'var(--space-2-5)'}} onClick={()=>flash&&flash(`Opening “${a.title}”`)}>
                   <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>
-                    {a.tags.map(t=><span key={t} className="badge" style={{background:K_TAG.tint,color:K_TAG.color,height:20}}>{t}</span>)}
+                    {a.tags.map(t=><span key={t} className="attr attr--sm">{t}</span>)}
                   </div>
                   <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em',lineHeight:1.3}}>{a.title}</div>
                   <div className="sec" style={{fontSize:'var(--text-sm)',lineHeight:1.5}}>{a.excerpt}</div>
@@ -114,13 +114,13 @@ function KnowledgeWorkspace({setPage, flash}){
                     <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginBottom:'var(--space-2)'}}>
                       <Avatar id={c.who} size={20}/>
                       <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{PEOPLE[c.who].name.split(' ')[0]}</span>
-                      <span className="badge" style={{background:'#fff',border:'1px solid var(--border-strong)',color:'var(--muted-foreground)',height:18,fontWeight:'var(--weight-medium)'}}>{c.kind}</span>
+                      <span className="attr attr--sm">{c.kind}</span>
                       <div style={{flex:1}}></div>
                       <span className="muted" style={{fontSize:'var(--text-xs)',fontFamily:'ui-monospace,Menlo,monospace'}}>{c.where}</span>
                     </div>
                     <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5,marginBottom:'var(--space-2-5)'}}>{c.text}</div>
                     <div style={{display:'flex',gap:'var(--space-2)'}}>
-                      <button className="btn btn-primary" style={{flex:1}} onClick={()=>imp(i)}><Icon name="download" size={13}/>Import</button>
+                      <button className="btn btn-primary" style={{flex:1}} onClick={()=>imp(i)}><Icon name="upload" size={13}/>Import</button>
                       <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)'}} onClick={()=>setCapture(cc=>cc.filter((_,j)=>j!==i))}>Dismiss</button>
                     </div>
                   </div>

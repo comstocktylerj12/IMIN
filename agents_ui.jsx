@@ -87,8 +87,8 @@ function RunProgress({value, color, h=5, animated=false}){
 function AutonomyChip({mode, sm}){
   const m = AUTONOMY[mode]; if(!m) return null;
   return (
-    <span className="badge" style={{background:withAlpha(m.color,'14'), color:m.color, height:sm?20:22, fontSize:sm?10.5:11.5, gap:'var(--space-1-5)'}}>
-      <Icon name={m.icon} size={sm?11:12} sw={2}/>{m.label}
+    <span className="attr">
+      {m.label}
     </span>
   );
 }

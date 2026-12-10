@@ -73,6 +73,7 @@ const LE_NEED = {
 const LE_HOLD = {
   cancelled:{label:'Cancelled', color:'var(--destructive-hover)', tint:'var(--destructive-subtle)', icon:'x'},
   on_hold:  {label:'On hold',   color:'var(--warning-foreground)', tint:'var(--warning-subtle)', icon:'clock'},
+  stopped:  {label:'Stopped',   color:'var(--destructive-hover)', tint:'var(--destructive-subtle)', icon:'x'},
 };
 const LE_LEVELS = {5:'Native', 4:'Expert', 3:'Professional', 2:'Working', 1:'Elementary'};
 const LE_PRI_ORDER = {flash:0, priority:1, routine:2};
@@ -95,7 +96,7 @@ function leTaskOwner(t){
 }
 
 // ---------- file units: what a task's range is measured in ----------
-const LE_UNIT_BY_KIND = {Document:'pages', Email:'pages', Audio:'time', 'Voice note':'time', Video:'time', SMS:'messages', Chat:'messages'};
+const LE_UNIT_BY_KIND = {Document:'pages', Email:'pages', Audio:'time', 'Voice note':'time', Video:'time', SMS:'messages', Chat:'messages', Image:'regions'};
 function leUnits(r){ return r.units || {type:LE_UNIT_BY_KIND[r.kind]||'pages', total:1}; }
 function leClock(s){ s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=String(s%60).padStart(2,'0'); return h? h+':'+String(m).padStart(2,'0')+':'+x : m+':'+x; }
 function leParseClock(v){ const p=String(v).trim().split(':').map(Number); if(p.some(isNaN)) return NaN; return p.reduce((a,b)=>a*60+b,0); }
@@ -103,10 +104,11 @@ function leParseClock(v){ const p=String(v).trim().split(':').map(Number); if(p.
 function leRange(r, start, end){
   const u = leUnits(r);
   if(u.type==='time') return leClock(start)+'–'+leClock(end);
-  const word = u.type==='pages' ? 'Page' : 'Message';
+  const word = u.type==='pages' ? 'Page' : u.type==='regions' ? 'Region' : 'Message';
   return end-start===1 ? word+' '+(start+1) : word+'s '+(start+1)+'–'+end;
 }
-function leTotalLabel(r){ const u=leUnits(r); return u.type==='time' ? leClock(u.total) : u.total+' '+(u.type==='pages'?(u.total===1?'page':'pages'):(u.total===1?'message':'messages')); }
+function leTotalLabel(r){ const u=leUnits(r); const w={pages:['page','pages'], messages:['message','messages'], regions:['text region','text regions']}[u.type]||['page','pages'];
+  return u.type==='time' ? leClock(u.total) : u.total+' '+w[u.total===1?0:1]; }
 // parts of the file no task covers yet
 function leGaps(r){
   const total = leUnits(r).total;
@@ -156,10 +158,38 @@ const LE_TEAM = [
   {id:'emre',   name:'Emre Kaya',       initials:'EK', title:'Linguist',            base:22, cap:40, langs:[['Turkish',5],['German',3],['Arabic',2]]},
   {id:'claire', name:'Claire Dubois',   initials:'CD', title:'QC Lead',             base:20, cap:40, langs:[['French',5],['Spanish',3]]},
   {id:'hannah', name:'Hannah Weiss',    initials:'HW', title:'Linguist',            base:10, cap:40, langs:[['German',5],['Russian',3]]},
-  {id:'yusuf',  name:'Yusuf Rahman',    initials:'YR', title:'Linguist',            base:0,  cap:40, langs:[['Arabic',4],['Turkish',3]], leave:'Back Mon 15 Jun'},
+  {id:'yusuf',  name:'Yusuf Rahman',    initials:'YR', title:'Linguist',            base:0,  cap:40, langs:[['Arabic',4],['Turkish',3]]},
 ];
 LE_TEAM.forEach(m=>{ m.full=m.name; m.name=shortName(m.name); m.dept='Language Services'; m.role=m.title; });
+// contact and office for the member view in My team (D-062; offices are the request Team placeholders)
+const LE_OFFICE = {tyler:'HQ Language Services', amira:'Gulf Regional Office', dmitri:'HQ Language Services', lucia:'HQ Language Services',
+  emre:'Gulf Regional Office', claire:'Lyon Field Office', hannah:'Lyon Field Office', yusuf:'Rapid Response Cell'};
+LE_TEAM.forEach(m=>{ m.office = LE_OFFICE[m.id] || 'HQ Language Services';
+  m.email = m.full.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'.')+'@imin.example'; });
 const LE_TEAM_BY_ID = Object.fromEntries(LE_TEAM.map(m=>[m.id,m]));
+
+// ---------- leave (D-066): added on the Tasks calendar, applies straight away ----------
+// {id, who, from:'yyyy-mm-dd', to:'yyyy-mm-dd', type, note}. m.leave reads it: "Back Tue, Dec 15" while away today.
+const LE_LEAVE_KEY = 'imin_le_leave_v1';
+const LE_LEAVE_TYPES = {annual:{label:'Annual leave'}, sick:{label:'Sick leave'}, training:{label:'Training'}};
+const leIso = t=>{ const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const leIsoTime = iso=>new Date(iso+'T00:00').getTime();
+const leIsoLabel = iso=>new Date(iso+'T00:00').toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'});
+function leLeaveSeed(){ const n=Date.now(), DD=864e5; return [
+  {id:'lv-seed-1', who:'yusuf', from:leIso(n-3*DD), to:leIso(n+6*DD), type:'annual', note:''},
+  {id:'lv-seed-2', who:'amira', from:leIso(n+2*DD), to:leIso(n+4*DD), type:'training', note:'Interpreting course'}]; }
+let leLeaveCache = null;
+function leLeaveLoad(){ if(leLeaveCache) return leLeaveCache; try{ const v=JSON.parse(localStorage.getItem(LE_LEAVE_KEY)||'null'); leLeaveCache = Array.isArray(v) ? v : leLeaveSeed(); }catch(e){ leLeaveCache = leLeaveSeed(); } return leLeaveCache; }
+function leLeaveSave(list){ leLeaveCache = list; try{ localStorage.setItem(LE_LEAVE_KEY, JSON.stringify(list)); }catch(e){}
+  try{ window.dispatchEvent(new CustomEvent('leleave:change')); window.dispatchEvent(new CustomEvent('le2:change')); }catch(e){} }
+if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('storage', e=>{ if(e.key===LE_LEAVE_KEY) leLeaveCache=null; });
+function useLeLeave(){ const [v,setV] = React.useState(leLeaveLoad);
+  React.useEffect(()=>{ const h=()=>setV(leLeaveLoad()); window.addEventListener('leleave:change',h); return ()=>window.removeEventListener('leleave:change',h); },[]); return v; }
+// leave that covers today, or the next one coming up, for a person
+function leLeaveNow(id){ const t=leIso(Date.now()); return leLeaveLoad().find(l=>l.who===id && l.from<=t && l.to>=t) || null; }
+function leLeaveBetween(id, fromT, toT){ const a=leIso(fromT), b=leIso(toT); return leLeaveLoad().filter(l=>l.who===id && l.from<=b && l.to>=a).sort((x,y)=>x.from<y.from?-1:1)[0] || null; }
+const leLeaveRange = l=> l.from===l.to ? leIsoLabel(l.from) : leIsoLabel(l.from)+' – '+leIsoLabel(l.to);
+LE_TEAM.forEach(m=>Object.defineProperty(m, 'leave', {configurable:true, get(){ const l=leLeaveNow(m.id); return l ? 'Back '+leIsoLabel(leIso(leIsoTime(l.to)+864e5)) : null; }}));
 const LE_TASK_HOURS = 6;
 function leLevel(m, lang){ const l=m.langs.find(x=>x[0]===lang); return l?l[1]:0; }
 function leLoad(m, items){
@@ -169,6 +199,29 @@ function leLoad(m, items){
   const pct = m.leave ? 0 : hours/m.cap;
   const state = m.leave ? 'leave' : pct>=1 ? 'full' : pct>=.75 ? 'near' : 'open';
   return {active, hours, pct, state};
+}
+// tasks with this person now that are due within a day
+function leDueSoon(m, items){
+  const now = Date.now(); let n = 0;
+  items.forEach(i=>{ if(!i.hold && i.dueAt && i.dueAt>=now && i.dueAt-now<D) (i.tasks||[]).forEach(t=>{ if(t.stage!=='complete' && leTaskOwner(t)===m.id) n++; }); });
+  return n;
+}
+// what a person has across requests, for My team (D-062): assigned (not started or lined up), in work, completed
+function leMemberWork(m, items){
+  const out = {assigned:[], work:[], done:[]};
+  items.forEach(i=>{ if(i.hold) return; (i.tasks||[]).forEach(t=>{ leSteps(i.rtype).forEach(st=>{
+    if(t[st.field]!==m.id) return;
+    const entry = {i, t, st};
+    if(i.rtype==='interpretation'){ (t.stage==='complete' ? out.done : t.stage==='session'||t.stage==='notes' ? out.work : out.assigned).push(entry); return; }
+    const si = LE_STAGE_IDX[st.stage], ci = LE_STAGE_IDX[t.stage];
+    if(t.stage==='complete' || si<ci) out.done.push(entry);
+    else if(si>ci) out.assigned.push({...entry, later:true});
+    else (st.field==='assignee' ? (t.started || (t.progress||0)>0) : st.field==='qc' ? t.qcStarted : true) ? out.work.push(entry) : out.assigned.push(entry);
+  }); }); });
+  const due = e=>e.i.dueAt||9e15;
+  out.assigned.sort((a,b)=>(a.later?1:0)-(b.later?1:0) || due(a)-due(b)); out.work.sort((a,b)=>due(a)-due(b));
+  out.done.sort((a,b)=>(b.t.completedAt||b.i.createdAt)-(a.t.completedAt||a.i.createdAt));
+  return out;
 }
 const LE_CAP = {
   open:{label:'Has capacity',  color:'var(--success-foreground)', tint:'var(--success-subtle)'},
@@ -237,7 +290,7 @@ function leSeed(){
       machine:'Managing director: R. Hale. Shareholder: Meridian Holdings Ltd., Limassol (100%).',
       note:'Officers and ownership.'}),
     mk({id:'LX-2052', rtype:'translation', lang:'Russian', kind:'SMS', title:'Warehouse7_driver_sms_export.txt', priority:'priority', units:{type:'messages', total:18},
-      from:'Jonas R.', who:'maya', caseId:'22-1187', createdAt:now-26*H, dueAt:now+6*H,
+      from:'Jonas R.', who:'maya', caseId:'22-1187', createdAt:now-26*H, dueAt:now-2*D,
       text:'Груз забрали. Водитель говорит, что номера сменили в Одессе.',
       machine:'The cargo has been picked up. The driver says the plates were changed in Odessa.',
       tasks:whole(18,{stage:'translation', assignee:'dmitri', progress:40}), taskSeq:1,
@@ -297,7 +350,7 @@ function leSeed(){
       tasks:whole(2700,{stage:'scheduled', assignee:'amira'}), taskSeq:1,
       history:[{t:now-26*H, who:'tyler', what:'Assigned to Amira H. for interpretation'}]}),
     mk({id:'LX-2050', rtype:'translation', lang:'Arabic', kind:'Document', title:'MV_Selin_shipping_manifest.pdf', priority:'priority', units:{type:'pages', total:6},
-      from:'Kwame O.', who:'lena', caseId:'21-0934', createdAt:now-2*D, dueAt:now+10*H,
+      from:'Kwame O.', who:'lena', caseId:'21-0934', createdAt:now-2*D, dueAt:now-12*H,
       text:'الحمولة: قطع غيار آلات زراعية — ١٢ صندوقاً. المرسل إليه: شركة النور للتجارة، مرسين.',
       machine:'Cargo: agricultural machinery spare parts — 12 crates. Consignee: Al-Nour Trading Company, Mersin.',
       tasks:whole(6,{stage:'qc', assignee:'amira', qc:'claire', progress:100}), taskSeq:1,
@@ -336,8 +389,39 @@ function leSeed(){
   ];
 }
 const LE_KEY = 'imin_le2_items_v10';
-function leLoadOwn(){ try{ const s=JSON.parse(localStorage.getItem(LE_KEY)||'null'); if(Array.isArray(s)) return s; }catch(e){} return leSeed(); }
-function leSaveOwn(list){ try{ localStorage.setItem(LE_KEY, JSON.stringify(list)); }catch(e){} try{ window.dispatchEvent(new CustomEvent('le2:change')); }catch(e){} }
+function leExtraSeeds(){
+  const now = Date.now();
+  const base = {valuable:true, hold:null, from:'Maya O.', who:'maya', caseId:'22-1187', taskSeq:1};
+  return [
+    {...base, id:'LX-2071', rtype:'translation', lang:'French', kind:'Image', title:'Lyon_warehouse_sign_photo.jpg', priority:'priority', units:{type:'regions', total:5},
+      createdAt:now-6*H, dueAt:now+20*H, text:'ENTREPÔT 7 — ACCÈS RÉSERVÉ', machine:'WAREHOUSE 7 — RESTRICTED ACCESS', note:'Every sign in the photo, please. The caption matters most.',
+      tasks:[{n:1, start:0, end:5, stage:'translation', assignee:'tyler', qc:'claire'}], history:[{t:now-5*H, who:'lena', what:'Assigned to Tyler C. for translation'}]},
+    {...base, id:'LX-2072', rtype:'translation', lang:'Spanish', kind:'Chat', title:'Signal_Helios_backup_export.html', priority:'routine', units:{type:'messages', total:40}, segFail:true,
+      createdAt:now-1*D, dueAt:now+3*D, text:'Mañana movemos el dinero a la cuenta nueva.', machine:'Tomorrow we move the money to the new account.',
+      tasks:[{n:1, start:0, end:40, stage:'translation', assignee:'tyler', qc:'lucia'}], history:[{t:now-20*H, who:'lena', what:'Assigned to Tyler C. for translation'}]},
+    {...base, id:'LX-2073', rtype:'translation', lang:'Spanish', kind:'Document', title:'Helios_shareholder_letter.pdf', priority:'priority', units:{type:'pages', total:3},
+      createdAt:now-2*D, dueAt:now+30*H, text:'Los accionistas aprobaron la transferencia.', machine:'The shareholders approved the transfer.',
+      tasks:[{n:1, start:0, end:3, stage:'translation', assignee:'tyler', qc:'lucia', started:true, progress:89,
+        qcNote:{text:'Segment 4 drops “in Cyprus”. Please keep every place name.', by:'lucia', at:now-3*H}}],
+      history:[{t:now-2*D, who:'lena', what:'Assigned to Tyler C. for translation'},{t:now-3*H, who:'lucia', what:'Returned to the translator'}]},
+    // D-062: one completed and one in review, so the translator's In review and Completed tabs have something
+    {...base, id:'LX-2074', rtype:'translation', lang:'Spanish', kind:'Document', title:'Helios_board_minutes_March.pdf', priority:'routine', units:{type:'pages', total:4},
+      createdAt:now-9*D, dueAt:now-4*D, text:'La junta aprobó la venta.', machine:'The board approved the sale.',
+      tasks:[{n:1, start:0, end:4, stage:'complete', assignee:'tyler', qc:'lucia', fmt:'tyler', progress:100, started:true, completedAt:now-5*D}],
+      history:[{t:now-9*D, who:'lena', what:'Assigned to Tyler C. for translation'},{t:now-7*D, who:'tyler', what:'Translation complete'},{t:now-5*D, who:'lucia', what:'QC passed'}]},
+    {...base, id:'LX-2076', rtype:'transcription', lang:'Arabic', kind:'Audio', title:'Port_radio_channel_16_capture.wav', priority:'routine', units:{type:'time', total:420},
+      createdAt:now-6*D, dueAt:now+1*D, hold:'stopped', heldAt:now-2*D, heldBy:'tyler', holdReason:'Wrong file: this is the Mersin channel, not Latakia. Waiting on the right capture.',
+      tasks:[{n:1, start:0, end:420, stage:'translation', assignee:'amira', qc:'yusuf', progress:30, started:true}],
+      history:[{t:now-6*D, who:'lena', what:'Assigned to Amira H. for transcription'},{t:now-2*D, who:'tyler', what:'Stopped · Wrong file'}]},
+    {...base, id:'LX-2075', rtype:'translation', lang:'French', kind:'Document', title:'Meridian_invoice_batch_14.pdf', priority:'priority', units:{type:'pages', total:6},
+      createdAt:now-3*D, dueAt:now+2*D, text:'Facture n° 14 — virement reçu.', machine:'Invoice no. 14 — transfer received.',
+      tasks:[{n:1, start:0, end:6, stage:'qc', assignee:'tyler', qc:'claire', progress:100, started:true}],
+      history:[{t:now-3*D, who:'lena', what:'Assigned to Tyler C. for translation'},{t:now-8*H, who:'tyler', what:'Translation complete'}]},
+  ];
+}
+function leLoadOwn(){ try{ const s=demoFresh(LE_KEY); if(Array.isArray(s)){ const add = leExtraSeeds().filter(x=>!s.some(i=>i.id===x.id)); return add.length ? [...s, ...add] : s; } }catch(e){}
+  return [...leSeed(), ...leExtraSeeds()]; }
+function leSaveOwn(list){ try{ localStorage.setItem(LE_KEY, JSON.stringify(list)); localStorage.setItem(LE_KEY+'_at', String(Date.now())); }catch(e){} try{ window.dispatchEvent(new CustomEvent('le2:change')); }catch(e){} }
 
 // translation-store request → LE request
 const PRI_HOURS = {flash:4, priority:24, routine:72};
@@ -356,10 +440,53 @@ function leFromTr(r){
     from:r.from||'Investigator', who:'lena', caseId:r.caseId||'—', createdAt:created, valuable:true,
     dueAt:r.dueAt || (created ? created+PRI_HOURS[r.priority||'routine']*H : null), dueLabel:r.due,
     text:r.text, machine:r.machine, note:r.note, translation:r.translation, history:r.history||[], source:r.source,
+    formatting:r.formatting, knowledge:r.knowledge, scope:r.scope, parts:r.parts, team:r.team,
   };
 }
+// the signed-in manager (D-054)
+const LE_ME = 'tyler';
+const LE_NEED_FIELD = {translator:'assignee', interpreter:'assignee', qc:'qc', fmt:'fmt'};
+// Claim (managers only): put yourself on whatever the request needs next. Split requests are claimed task by task on the request page.
+function leClaim(item, flash){
+  const clean = ts=>ts.map(({rtype, ...x})=>x);
+  if(!item.tasks.length){
+    const f = item.rtype==='qc' ? 'qc' : 'assignee';
+    leUpdate(item, {tasks:[{n:1, start:0, end:leUnits(item).total, stage:leFirstStage(item.rtype), assignee:f==='assignee'?LE_ME:null, qc:f==='qc'?LE_ME:null, fmt:null, progress:0}]});
+  } else {
+    const k = item.tasks.findIndex(x=>leTaskNeeds(x)); if(k<0) return false;
+    const f = LE_NEED_FIELD[leTaskNeeds(item.tasks[k])]; if(!f) return false;
+    leUpdate(item, {tasks:clean(item.tasks.map((x,i)=>i===k?{...x, [f]:LE_ME}:x))});
+  }
+  flash && flash('Claimed · '+item.id+' is with you'); return true;
+}
+// D-064: tell the requester about changes to a request they made (picked up, delivered, due/priority, hold)
+function leNotifyRequester(item, patch){
+  if(typeof reqNotify!=='function' || item.from!=='Tyler C.') return;
+  const base = {reqId:item.id, title:item.title, who:'The language team'};
+  const before = leView(item), after = leView({...item, ...patch});
+  const has = v=>v.tasks.some(t=>t.assignee || t.qc);
+  if(patch.tasks && !has(before) && has(after)){ const t = after.tasks.find(x=>x.assignee||x.qc);
+    reqNotify({...base, kind:'assigned', who:LE_TEAM_BY_ID[t.assignee||t.qc].name, verb:'picked up'}); }
+  if(patch.tasks && before.stage!=='complete' && after.stage==='complete') reqNotify({...base, kind:'delivered', verb:'delivered', tail:' · ready to review'});
+  if('hold' in patch && patch.hold!==item.hold){
+    const why = patch.holdReason ? ' — '+patch.holdReason : '';
+    if(patch.hold==='on_hold') reqNotify({...base, kind:'hold', verb:'put', tail:' on hold'+why});
+    else if(patch.hold==='cancelled') reqNotify({...base, kind:'hold', verb:'cancelled', tail:why});
+    else if(patch.hold==='stopped') reqNotify({...base, kind:'hold', verb:'stopped work on', tail:why});
+    else if(!patch.hold) reqNotify({...base, kind:'hold', verb:item.hold==='on_hold'?'resumed':'reopened', tail:''});
+  }
+  if(('dueAt' in patch && patch.dueAt!==item.dueAt) || ('priority' in patch && patch.priority!==item.priority)){
+    const d = patch.dueAt || item.dueAt, pri = patch.priority || item.priority;
+    reqNotify({...base, kind:'due', verb:'moved the due date of', tail:' to '+LE_DATE(d)+(pri!==item.priority?' · now '+(TR_PRIORITY[pri]||{label:pri}).label:'')});
+  }
+}
 function leUpdate(item, patch){
+  // D-094: a task's board card shows when it reached its current step
+  if(patch.tasks){ const now=Date.now();
+    patch = {...patch, tasks:patch.tasks.map(t=>{ const o=(item.tasks||[]).find(x=>x.n===t.n);
+      return !o || leBoardCol(o)!==leBoardCol(t) ? {...t, stageAt:now} : t; })}; }
   if(item.live){
+    leNotifyRequester(item, patch);
     const p = {...patch};
     if(patch.tasks){
       const v = leView({...item, ...patch});
@@ -374,8 +501,8 @@ function leUpdate(item, patch){
 }
 // change one task; returns nothing — the store event re-renders everyone
 function leTaskUpdate(item, n, patch, what){
-  const tasks = item.tasks.map(t=>t.n===n?{...t, ...patch}:t);
-  leUpdate(item, {tasks, history:[...(item.history||[]), {t:Date.now(), who:'tyler', what}]});
+  const tasks = item.tasks.map(t=>t.n===n?{...t, ...patch}:t).map(({rtype, ...x})=>x);
+  leUpdate(item, what ? {tasks, history:[...(item.history||[]), {t:Date.now(), who:'tyler', what}]} : {tasks});
 }
 function useLeItems(){
   const tr = useTranslations();
@@ -432,11 +559,12 @@ function LeCapBar({load, m}){
 }
 
 // right-side slide-out
-function LeDrawer({title, sub, icon, onClose, width=560, children, head}){
+function LeDrawer({title, sub, icon, onClose, width=560, children, head, lead, onBack, backLabel}){
   return (
     <Dialog side="right" size={width} label={title} onClose={onClose}>
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-4) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
-          <span style={{width:36,height:36,borderRadius:9,background:'var(--primary-tint)',color:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={icon} size={18}/></span>
+          {onBack && <button className="btn btn-ghost btn-icon" onClick={onBack} aria-label={backLabel||'Back'}><Icon name="chevron_left" size={18}/></button>}
+          {lead || <span style={{width:36,height:36,borderRadius:9,background:'var(--primary-tint)',color:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={icon} size={18}/></span>}
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em'}}>{title}</div>
             {sub && <div className="muted" style={{fontSize:'var(--text-sm)'}}>{sub}</div>}
@@ -450,71 +578,139 @@ function LeDrawer({title, sub, icon, onClose, width=560, children, head}){
 }
 
 // queue tabs and archive tabs use the design-system Segmented Control
-function LeSeg({value, onChange, options, label}){
-  return <SegControl value={value} onChange={onChange} label={label} size="sm" options={options.map(([id,lb,count])=>[id,lb,null,count])}/>;
-}
 
 // ---------- Archive drawer ----------
-function LeArchive({items, onClose, onOpen, flash}){
+// D-063: Completed · Cancelled · Stopped, as Queue rows in the slide-out. Reopen puts a cancelled or stopped request back where it left off.
+function LeArchive({items, onClose, onOpen, flash, role}){
   const [tab,setTab] = React.useState('completed');
+  const [q,setQ] = React.useState('');
+  const doneAt = i=>Math.max(0,...i.tasks.map(t=>t.completedAt||0)) || i.completedAt || 0;
+  // translators see only requests they worked on (D-054)
+  if(role==='translator') items = items.filter(i=>i.tasks.some(t=>[t.assignee,t.qc,t.fmt].includes(LE_ME)));
   const lists = {
-    cancelled: items.filter(i=>i.hold==='cancelled'),
-    completed: items.filter(i=>!i.hold && i.stage==='complete').sort((a,b)=>(b.completedAt||0)-(a.completedAt||0)),
-    on_hold:   items.filter(i=>i.hold==='on_hold'),
+    completed: items.filter(i=>!i.hold && i.stage==='complete').sort((a,b)=>doneAt(b)-doneAt(a)),
+    cancelled: items.filter(i=>i.hold==='cancelled').sort((a,b)=>(b.heldAt||0)-(a.heldAt||0)),
+    stopped:   items.filter(i=>i.hold==='stopped').sort((a,b)=>(b.heldAt||0)-(a.heldAt||0)),
   };
-  const rows = lists[tab];
-  function reopen(i){ leUpdate(i, {hold:null, holdReason:null, history:[...(i.history||[]), {t:Date.now(), who:'tyler', what:'Reopened'}]}); flash&&flash('Reopened · '+i.id); }
+  const rows = lists[tab].filter(i=>!q.trim() || (i.title+' '+i.id+' '+i.lang+' '+i.from+' '+(i.holdReason||'')).toLowerCase().includes(q.trim().toLowerCase()));
+  const manager = role!=='translator';
+  const byWho = i=>{ const id = i.heldBy || ([...(i.history||[])].reverse().find(h=>/^(Cancelled|Stopped)/.test(h.what))||{}).who; return id && LE_TEAM_BY_ID[id] ? LE_TEAM_BY_ID[id].name : null; };
+  function reopen(i){ leUpdate(i, {hold:null, holdReason:null, heldBy:null, history:[...(i.history||[]), {t:Date.now(), who:LE_ME, what:'Reopened'}]}); flash&&flash('Reopened · '+i.id+' is back in the queue where it left off'); }
+  const people = i=>[...new Set(i.tasks.map(t=>t.assignee||t.qc).filter(Boolean))].map(id=>LE_TEAM_BY_ID[id].name).join(', ');
   return (
-    <LeDrawer title="Archive" sub="Translations that are finished or paused" icon="archive" onClose={onClose}
-      head={<div style={{padding:'var(--space-3) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
-        <LeSeg label="Archive" value={tab} onChange={setTab} options={[['completed','Completed',lists.completed.length],['on_hold','On hold',lists.on_hold.length],['cancelled','Cancelled',lists.cancelled.length]]}/>
-      </div>}>
-      {rows.length===0 ? (
-        <EmptyState icon="archive" title="Nothing here">{{completed:'Completed translations will show up here.',on_hold:'No translations are on hold.',cancelled:'No translations have been cancelled.'}[tab]}</EmptyState>
-      ) : rows.map(i=>(
-        <div key={i.id} style={{padding:'var(--space-3-5) var(--space-5)',borderBottom:'1px solid var(--border)',display:'flex',gap:'var(--space-3)',alignItems:'flex-start'}}>
-          <span style={{width:32,height:32,borderRadius:8,background:'var(--secondary)',color:'var(--secondary-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={LE_KIND_ICON[i.kind]||'file'} size={16}/></span>
-          <div style={{flex:1,minWidth:0}}>
-            <button className="linkish" onClick={()=>onOpen(i.id)} style={{border:0,background:'transparent',padding:0,cursor:'pointer',fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',textAlign:'left',fontFamily:'inherit'}}>{i.title}</button>
-            <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)'}}>{i.id} · {i.lang} → English{i.tasks.length>1?' · '+i.tasks.length+' tasks':''}{[...new Set(i.tasks.map(t=>t.assignee).filter(Boolean))].map(id=>' · '+LE_TEAM_BY_ID[id].name).join('')}</div>
-            <div style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)',color:'var(--secondary-foreground)'}}>
-              {tab==='completed' ? 'Completed '+leAgo(i.completedAt).toLowerCase() : (LE_HOLD[i.hold].label+' '+leAgo(i.heldAt).toLowerCase()+(i.holdReason?' — '+i.holdReason:''))}
-            </div>
-          </div>
-          {tab!=='completed' && <button className="btn btn-secondary" onClick={()=>reopen(i)}><Icon name="undo" size={13}/>Reopen</button>}
-        </div>
-      ))}
+    <LeDrawer title="Archive" sub="Requests that are complete, cancelled or stopped" icon="archive" onClose={onClose} width={680}>
+      <div style={{padding:'0 var(--space-5) var(--space-6)'}}>
+        <QueueToolbar search={{value:q, onChange:setQ, placeholder:'Search the archive', label:'Search the archive'}}>
+          <SegControl size="sm" label="Archive" value={tab} onChange={setTab}
+            options={[['completed','Completed',null,lists.completed.length],['cancelled','Cancelled',null,lists.cancelled.length],['stopped','Stopped',null,lists.stopped.length]]}/>
+        </QueueToolbar>
+        <Queue label={'Archive · '+{completed:'Completed',cancelled:'Cancelled',stopped:'Stopped'}[tab]} rows={rows} rowKey={i=>i.id} actionsWidth="120px"
+          columns={[{key:'file', label:'File', w:'minmax(0,1fr)'}, {key:'when', label:tab==='completed'?'Completed':tab==='cancelled'?'Cancelled':'Stopped', w:'124px'}]}
+          empty={<div className="card"><EmptyState icon="archive" title={q?'No requests match':'Nothing here'}>{q?'Try another search.':{completed:'Completed requests show here.', cancelled:'No requests have been cancelled.', stopped:'No work has been stopped.'}[tab]}</EmptyState></div>}
+          cells={i=>({
+            file:<QueueTitle lead={<LeTypeIcon rt={i.rtype} size={32}/>} title={<LeFileName name={i.title} file={i.rtype!=='interpretation'}/>} titleAttr={i.title} onOpen={()=>onOpen(i.id)}
+              meta={<>{i.id} · {leLangPair(i)}{i.tasks.length>1?' · '+i.tasks.length+' tasks':''}{people(i)?' · '+people(i):''}</>}/>,
+            when: tab==='completed'
+              ? <QueueDate at={doneAt(i)?LE_DATE(doneAt(i)):'—'} sub={doneAt(i)?leAgo(doneAt(i)):null}/>
+              : <QueueDate at={i.heldAt?LE_DATE(i.heldAt):'—'} sub={byWho(i)?'by '+byWho(i):i.heldAt?leAgo(i.heldAt):null}/>,
+          })}
+          actions={i=> tab!=='completed' && manager ? <QueueAction icon="undo" onClick={()=>reopen(i)}>Reopen</QueueAction> : <QueueAction onClick={()=>onOpen(i.id)}>View</QueueAction>}
+          below={i=> tab!=='completed' && <div className="queue__note" style={{background:LE_HOLD[i.hold].tint}} title={i.holdReason||''}>
+            <b style={{color:LE_HOLD[i.hold].color}}>Reason:</b> {i.holdReason||'No reason given.'}</div>}/>
+      </div>
     </LeDrawer>
   );
 }
 
+// ---------- Add or change leave (D-066) ----------
+// From/To date pickers, a type and an optional note. Applies straight away. Lists your work due in that time:
+// it also shows on the manager's Need attention card.
+function LeLeaveDialog({entry, initialFrom, who=LE_ME, onClose, flash}){
+  const today = leIso(Date.now());
+  const [from,setFrom] = React.useState(entry ? entry.from : initialFrom||'');
+  const [to,setTo] = React.useState(entry ? entry.to : initialFrom||'');
+  const [type,setType] = React.useState(entry ? entry.type : 'annual');
+  const [note,setNote] = React.useState(entry ? entry.note||'' : '');
+  const [tried,setTried] = React.useState(false);
+  const items = useLeItems();
+  const err = !from ? 'Choose the first day.' : !to ? 'Choose the last day.' : to<from ? 'The last day can’t be before the first.' : null;
+  const clash = !err && leLeaveLoad().find(l=>l.who===who && (!entry || l.id!==entry.id) && l.from<=to && l.to>=from);
+  const due = !err ? [] : null;
+  if(!err) items.forEach(i=>{ if(i.hold || !i.dueAt) return; const d=leIso(i.dueAt);
+    i.tasks.forEach(t=>{ if(leTaskOwner(t)===who && t.stage!=='complete' && d>=from && d<=to) due.push({i, t}); }); });
+  function save(){
+    setTried(true); if(err || clash) return;
+    const rec = {id:entry?entry.id:'lv-'+Date.now().toString(36), who, from, to, type, note:note.trim()};
+    leLeaveSave(entry ? leLeaveLoad().map(l=>l.id===entry.id?rec:l) : [...leLeaveLoad(), rec]);
+    flash && flash((entry?'Leave updated':'Leave added')+' · '+leLeaveRange(rec)+(due.length?' · '+due.length+' due then, flagged to your manager':''));
+    onClose();
+  }
+  function remove(){ leLeaveSave(leLeaveLoad().filter(l=>l.id!==entry.id)); flash && flash('Leave removed · '+leLeaveRange(entry)); onClose(); }
+  const m = LE_TEAM_BY_ID[who];
+  return (
+    <Dialog onClose={onClose} size="sm" labelledBy="lv-title">
+      <div className="dlg-head"><div><div id="lv-title" className="dlg-title">{entry?'Change leave':'Add leave'}</div>
+        <div className="muted" style={{fontSize:'var(--text-sm)'}}>{who===LE_ME?'Your team sees it on the calendar straight away.':m.full}</div></div>
+        <button className="btn btn-ghost btn-icon" aria-label="Close" onClick={onClose}><Icon name="x" size={17}/></button></div>
+      <div style={{padding:'var(--space-4) var(--space-5)',display:'flex',flexDirection:'column',gap:'var(--space-4)'}}>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-3)'}}>
+          <div><label htmlFor="lv-from" className="field-label">First day</label>
+            <DatePicker id="lv-from" value={from} min={entry?undefined:today} invalid={tried&&!from} onChange={v=>{ setFrom(v); if(!to || to<v) setTo(v); }}/></div>
+          <div><label htmlFor="lv-to" className="field-label">Last day</label>
+            <DatePicker id="lv-to" value={to} min={from||today} invalid={tried&&(!to||to<from)} onChange={setTo}/></div>
+        </div>
+        {tried && err && <div role="alert" style={{fontSize:'var(--text-sm)',color:'var(--destructive-hover)',marginTop:'calc(-1 * var(--space-2))'}}>{err}</div>}
+        {clash && <div role="alert" style={{fontSize:'var(--text-sm)',color:'var(--destructive-hover)',marginTop:'calc(-1 * var(--space-2))'}}>You already have leave on {leLeaveRange(clash)}. Change that one instead.</div>}
+        <div><div id="lv-type" className="field-label">Type</div>
+          <RadioCards labelledBy="lv-type" value={type} onChange={setType} columns={3} options={Object.entries(LE_LEAVE_TYPES).map(([k,v])=>({value:k, label:v.label}))}/></div>
+        <div><label htmlFor="lv-note" className="field-label">Note <span className="muted" style={{fontWeight:'var(--weight-regular)'}}>(optional)</span></label>
+          <input id="lv-note" className="tr-input" value={note} onChange={e=>setNote(e.target.value)} placeholder="e.g. Back on email in the afternoons"/></div>
+        {due && due.length>0 && (
+          <div className="tr-hint" role="note" style={{background:'var(--warning-subtle)',borderColor:'color-mix(in srgb, var(--warning-foreground) 25%, transparent)'}}>
+            <Icon name="alert" size={16} style={{color:'var(--warning-foreground)',flex:'none',marginTop:1}}/>
+            <div><div style={{fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1)'}}>{due.length} {due.length===1?'task is':'tasks are'} due while you’re away</div>
+              {due.map(({i,t})=><div key={i.id+t.n} style={{fontSize:'var(--text-sm)'}}>{i.title}{i.tasks.length>1?' · Task '+t.n:''} <span className="muted">· {LE_DATE(i.dueAt)}</span></div>)}
+              <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)'}}>Your translation manager will see these under Need attention.</div></div>
+          </div>)}
+      </div>
+      <div className="dlg-foot">
+        {entry && <button className="btn btn-danger" style={{marginRight:'auto'}} onClick={remove}><Icon name="trash" size={15}/>Remove leave</button>}
+        <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+        <button className="btn btn-primary" onClick={save}><Icon name="save" size={15}/>{entry?'Save changes':'Add leave'}</button></div>
+    </Dialog>
+  );
+}
+
 // ---------- Team drawer ----------
-function LeTeam({items, onClose}){
+// D-062: click a person to see them: workload, languages, contact, then Assigned / In work / Completed
+function LeTeam({items, onClose, onOpen, flash}){
   const [lang,setLang] = React.useState('All');
+  const [who,setWho] = React.useState(null);
   const members = LE_TEAM.map(m=>({m, load:leLoad(m, items)}))
     .filter(x=>lang==='All' || leLevel(x.m, lang)>0)
     .sort((a,b)=> lang!=='All' ? leLevel(b.m,lang)-leLevel(a.m,lang) || a.load.pct-b.load.pct : a.load.pct-b.load.pct);
   const avail = LE_TEAM.filter(m=>leLoad(m,items).state==='open').length;
+  if(who) return <LeMember m={LE_TEAM_BY_ID[who]} items={items} onClose={onClose} onBack={()=>setWho(null)} onOpen={onOpen} flash={flash}/>;
   return (
     <LeDrawer title="My team" sub={LE_TEAM.length+' linguists · '+avail+' with capacity'} icon="users" onClose={onClose} width={600}
       head={<div style={{padding:'var(--space-3) var(--space-5)',borderBottom:'1px solid var(--border)',display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}} role="group" aria-label="Filter by language">
         {['All',...TR_LANGS].map(l=>{
           const on=lang===l, n = l==='All'?LE_TEAM.length:LE_TEAM.filter(m=>leLevel(m,l)>0).length;
-          return <button key={l} aria-pressed={on} onClick={()=>setLang(l)} className="badge"
-            style={{height:26,padding:'0 var(--space-2-5)',border:'1px solid '+(on?'var(--accent)':'var(--border)'),background:on?'var(--accent-subtle)':'#fff',color:on?'var(--accent)':'var(--secondary-foreground)',cursor:'pointer',fontSize:'var(--text-xs)',fontWeight:on?600:500,fontFamily:'inherit'}}>
+          return <button key={l} aria-pressed={on} onClick={()=>setLang(l)} className={'chip'+(on?' on':'')}>
             {l==='All'?'All languages':l} <span style={{opacity:.7}}>{n}</span></button>;
         })}
       </div>}>
       {members.map(({m,load})=>(
         <div key={m.id} style={{padding:'var(--space-4) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
-          <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)'}}>
+          <button className="le-member-row" onClick={()=>setWho(m.id)} aria-label={'See '+m.full+'’s work and details'}>
             <LeAvatar id={m.id} size={38}/>
             <div style={{flex:1,minWidth:0}}>
-              <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)'}}>{m.name}{m.id==='tyler' && <span className="muted" style={{fontWeight:'var(--weight-regular)'}}> (you)</span>}</div>
-              <div className="muted" style={{fontSize:'var(--text-xs)'}}>{m.title}{m.leave?' · '+m.leave:''}</div>
+              <div className="le-member-row__name" style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)'}}>{m.name}{m.id==='tyler' && <span className="muted" style={{fontWeight:'var(--weight-regular)'}}> (you)</span>}</div>
+              <div className="muted" style={{fontSize:'var(--text-xs)'}}>{m.title} · {m.office}{m.leave?' · '+m.leave:''}</div>
             </div>
             <LePill m={LE_CAP[load.state]}/>
-          </div>
+            <Icon name="chevron_right" size={16} style={{color:'var(--muted-foreground)',flex:'none'}}/>
+          </button>
           <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1.3fr)',gap:'var(--space-5)',marginTop:'var(--space-3)',paddingLeft:'var(--space-12)'}}>
             <div>
               <div className="muted" style={{fontSize:'var(--text-xs)',marginBottom:'var(--space-1-5)'}}>Workload · {load.active} active</div>
@@ -537,6 +733,68 @@ function LeTeam({items, onClose}){
   );
 }
 
+// one person in My team (D-062)
+function LeMember({m, items, onClose, onBack, onOpen, flash}){
+  const [tab,setTab] = React.useState('assigned');
+  const load = leLoad(m, items), soon = leDueSoon(m, items), w = leMemberWork(m, items);
+  const list = w[tab==='work'?'work':tab==='done'?'done':'assigned'];
+  const stepName = st=>st.what==='QC' ? 'QC review' : st.what[0].toUpperCase()+st.what.slice(1);
+  return (
+    <LeDrawer title={m.full} sub={m.title+' · '+m.office} onClose={onClose} width={600} onBack={onBack} backLabel="Back to My team"
+      lead={<LeAvatar id={m.id} size={40}/>}
+      head={<div style={{padding:'var(--space-4) var(--space-5)',borderBottom:'1px solid var(--border)',display:'flex',flexDirection:'column',gap:'var(--space-4)'}}>
+        <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:'var(--space-5)'}}>
+          <div>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'var(--space-2)',marginBottom:'var(--space-2)'}}>
+              <h3 className="eyebrow" style={{margin:0}}>Workload</h3><LePill m={LE_CAP[load.state]}/>
+            </div>
+            <LeCapBar load={load} m={m}/>
+            <div style={{fontSize:'var(--text-sm)',marginTop:'var(--space-2)',color:'var(--secondary-foreground)'}}>
+              {m.leave ? 'On leave · '+m.leave : (load.active ? load.active+' active' : 'No active tasks')+(soon?' · '+soon+' due in 24h':'')}
+            </div>
+          </div>
+          <div>
+            <h3 className="eyebrow" style={{margin:'0 0 var(--space-2)'}}>Languages</h3>
+            <div style={{display:'flex',flexDirection:'column',gap:'var(--space-1-5)'}}>
+              {m.langs.slice().sort((a,b)=>b[1]-a[1]).map(([l,lv])=>(
+                <div key={l} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'var(--space-2-5)',fontSize:'var(--text-sm)'}}><span>{l}</span><LeLevel level={lv}/></div>))}
+            </div>
+          </div>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',flexWrap:'wrap'}}>
+          <div style={{flex:1,minWidth:200,fontSize:'var(--text-sm)',display:'flex',flexDirection:'column',gap:'var(--space-1)'}}>
+            <span style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}><Icon name="mail" size={14} style={{color:'var(--muted-foreground)'}}/><a className="linkish" href={'mailto:'+m.email}>{m.email}</a></span>
+            <span style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',color:'var(--secondary-foreground)'}}><Icon name="pin_loc" size={14} style={{color:'var(--muted-foreground)'}}/>{m.office}</span>
+          </div>
+          {m.id!==LE_ME && <button className="btn btn-secondary" onClick={()=>flash&&flash('Message to '+m.full+' started')}><Icon name="message" size={15}/>Message</button>}
+        </div>
+        <SegControl size="sm" label={m.name+'’s work'} value={tab} onChange={setTab} fill
+          options={[['assigned','Assigned',null,w.assigned.length],['work','In work',null,w.work.length],['done','Completed',null,w.done.length]]}/>
+      </div>}>
+      {list.length ? list.map(({i,t,st,later},k)=>{
+        const d = leDue(i);
+        return (
+          <button key={i.id+t.n+st.field+k} className="le-mwork" onClick={()=>onOpen(i.id)}>
+            <LeTypeIcon rt={i.rtype} size={32}/>
+            <span style={{flex:1,minWidth:0}}>
+              <span style={{display:'block',fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{i.title}</span>
+              <span className="muted" style={{display:'block',fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)'}}>
+                {stepName(st)}{i.tasks.length>1?' · Task '+t.n+' ('+leRange(i,t.start,t.end)+')':''} · {leLangPair(i)} · {i.id}{later?' · after '+(st.field==='fmt'?'QC':'translation'):''}</span>
+            </span>
+            <span style={{textAlign:'right',flex:'none',fontSize:'var(--text-xs)',lineHeight:1.4}}>
+              {tab==='done'
+                ? <span className="muted">{t.completedAt ? 'Completed '+leAgo(t.completedAt).toLowerCase() : 'Passed on'}</span>
+                : <><span style={{display:'block',color:d.tone,fontWeight:'var(--weight-medium)'}}>{d.label}</span>
+                    {tab==='work' && st.field==='assignee' && <span className="muted">{leTaskPct(t)}% confirmed</span>}</>}
+            </span>
+            <Icon name="chevron_right" size={15} style={{color:'var(--muted-foreground)',flex:'none'}}/>
+          </button>);
+      }) : <div style={{padding:'var(--space-8) var(--space-5)'}}><EmptyState icon="check_circle" title={{assigned:'Nothing assigned', work:'Nothing in work', done:'Nothing completed yet'}[tab]}>
+          {{assigned:'Tasks given to '+m.name+' that haven’t started show here.', work:'Tasks '+m.name+' has started show here.', done:'Steps '+m.name+' has finished show here.'}[tab]}</EmptyState></div>}
+    </LeDrawer>
+  );
+}
+
 // ⋮ more options on a queue row (portaled so the card's overflow doesn't clip it)
 function LeRowMenu({item, role, onOpen, flash}){
   const log = what=>[...(item.history||[]), {t:Date.now(), who:'tyler', what}];
@@ -547,13 +805,14 @@ function LeRowMenu({item, role, onOpen, flash}){
         style={{flex:'none',background:open?'var(--secondary)':undefined}}><Icon name="dots-vertical" size={18}/></button>}
       items={[
         {icon:'eye', label:'View details', onSelect:()=>onOpen(item.id)},
-        need && {icon:manager?'user_plus':'hand', label:manager?'Assign…':'Claim…', onSelect:()=>onOpen(item.id)},
+        need && manager && {icon:'user', label:'Assign…', onSelect:()=>onOpen(item.id)},
+        need && manager && {icon:'hand', label:'Claim', description:need==='several'?'Pick the task on the request page':'Assign it to yourself', onSelect:()=>{ if(need==='several' || !leClaim(item, flash)) onOpen(item.id); }},
         !need && manager && {icon:'user_plus', label:'Reassign…', onSelect:()=>onOpen(item.id)},
         {icon:'message', label:'Contact requestor', onSelect:()=>flash&&flash('Message to '+item.from+' about '+item.id+' started')},
         {icon:'link', label:'Copy link to request', onSelect:()=>{ try{ navigator.clipboard.writeText(location.href.split('#')[0]+'#'+item.id); }catch(e){} flash&&flash('Link copied · '+item.id); }},
         manager && 'sep',
-        manager && {icon:'clock', label:'Place on hold', onSelect:()=>{ leUpdate(item, {hold:'on_hold', heldAt:Date.now(), history:log('On hold')}); flash&&flash('On hold · '+item.id+' moved to Archive'); }},
-        manager && {icon:'x', label:'Cancel request', danger:true, onSelect:()=>{ leUpdate(item, {hold:'cancelled', heldAt:Date.now(), history:log('Cancelled')}); flash&&flash('Cancelled · '+item.id+' moved to Archive'); }},
+        manager && !item.hold && {icon:'clock', label:'Place on hold', onSelect:()=>{ leUpdate(item, {hold:'on_hold', heldAt:Date.now(), heldBy:LE_ME, history:log('On hold')}); flash&&flash('On hold · '+item.id+' stays in the queue'); }},
+        manager && {icon:'x', label:'Cancel request', danger:true, onSelect:()=>{ leUpdate(item, {hold:'cancelled', heldAt:Date.now(), heldBy:LE_ME, history:log('Cancelled')}); flash&&flash('Cancelled · '+item.id+' moved to Archive'); }},
       ]}/>
   );
 }
@@ -593,27 +852,29 @@ function leTaskStat(t){
   if(t.stage==='unassigned') return 'unassigned';
   // the translator was removed mid-translation: the task is still in Translation, waiting for someone
   if(t.rtype!=='qc' && !t.assignee) return t.rtype==='transcription' ? 'awaittranscr' : 'awaittrans';
-  if(t.stage==='translation') return (t.progress||0)>0 ? (t.rtype==='transcription'?'transcription':'translation') : 'assigned';
+  if(t.stage==='translation') return ((t.progress||0)>0 || t.started) ? (t.rtype==='transcription'?'transcription':'translation') : 'assigned';
   if(t.stage==='qc') return t.qc ? 'qc' : 'needqc';
   if(t.stage==='format') return t.fmt ? 'format' : 'needfmt';
   return 'complete';
 }
 function leReqStat(r){
   if(!r.tasks.length) return r.rtype==='interpretation' ? 'preevent' : 'unassigned';
-  const order = ['unassigned','awaittrans','awaittranscr','needqc','needfmt','preevent','assigned','translation','transcription','session','notes','qc','format','complete'];
+  // the request takes its least-advanced task's status: a task still in translation keeps the request in translation even if another is in QC
+  const order = ['unassigned','awaittrans','awaittranscr','preevent','assigned','translation','transcription','session','notes','needqc','qc','needfmt','format','complete'];
   return r.tasks.map(leTaskStat).sort((a,b)=>order.indexOf(a)-order.indexOf(b))[0];
 }
 function LeQStat({k, sub}){
   const m = LE_QSTAT[k];
   return (
     <div style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:'var(--space-1)'}}>
-      <span className="badge" style={{background:m.tint,color:m.color,height:22,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',whiteSpace:'nowrap',
-        border:'1px solid '+(m.ring?withAlpha(m.color,'55'):m.tint),padding:'0 var(--space-2-5)'}}>{m.label}</span>
+      <StatusPill m={m}/>
       {sub && <span className="muted" style={{fontSize:'var(--text-xs)',paddingLeft:'var(--space-0-5)'}}>{sub}</span>}
     </div>
   );
 }
 function LeDueCell({r}){
+  if(r.stage==='complete'){ const c = Math.max(0,...r.tasks.map(t=>t.completedAt||0));
+    return <div style={{lineHeight:1.3}}><div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)'}}>{c?LE_DATE(c):'—'}</div><div className="muted" style={{fontSize:'var(--text-xs)'}}>completed</div></div>; }
   if(!r.dueAt) return <span className="muted" style={{fontSize:'var(--text-sm)'}}>{r.dueLabel||'—'}</span>;
   const d = r.dueAt-Date.now(), today = new Date().toDateString()===new Date(r.dueAt).toDateString();
   const sub = d<0 ? leAgo(r.dueAt).replace(' ago','').replace('Yesterday','1 day')+' overdue' : today ? 'due today' : 'in '+Math.max(1,Math.round(d/D))+'d';
@@ -685,100 +946,104 @@ function LeStatCard({id, open, setOpen, icon, tone, tint, value, label, title, i
   );
 }
 
-// filter popover: language, priority, file type
+// filter popover: language, priority, file type (D-108: the shared FilterPopover)
 function LeFilter({value, onChange}){
-  const [open,setOpen] = React.useState(false);
-  const ref = React.useRef(null);
-  React.useEffect(()=>{
-    if(!open) return;
-    const down = e=>{ if(!ref.current?.contains(e.target)) setOpen(false); };
-    const key = e=>{ if(e.key==='Escape') setOpen(false); };
-    document.addEventListener('mousedown',down); window.addEventListener('keydown',key);
-    return ()=>{ document.removeEventListener('mousedown',down); window.removeEventListener('keydown',key); };
-  },[open]);
-  const count = value.langs.length + value.pris.length + value.kinds.length;
-  const toggle = (k,v)=>onChange({...value, [k]: value[k].includes(v) ? value[k].filter(x=>x!==v) : [...value[k], v]});
-  const group = (title, k, opts)=>(
-    <fieldset style={{border:0,margin:0,padding:'var(--space-2-5) var(--space-3-5)',borderTop:'1px solid var(--border)'}}>
-      <legend className="muted" style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',padding:0,marginBottom:'var(--space-1-5)',float:'left',width:'100%'}}>{title}</legend>
-      <div style={{clear:'both',display:'flex',flexDirection:'column',gap:'var(--space-1-5)'}}>
-        {opts.map(([v,l])=>(
-          <label key={v} style={{display:'flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-sm)',cursor:'pointer'}}>
-            <input type="checkbox" checked={value[k].includes(v)} onChange={()=>toggle(k,v)} style={{width:15,height:15,accentColor:'var(--accent)'}}/>{l}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-  return (
-    <div ref={ref} style={{position:'relative'}}>
-      <button className="btn btn-secondary" aria-expanded={open} onClick={()=>setOpen(o=>!o)}
-        style={count?{borderColor:'var(--accent)',color:'var(--accent)',background:'var(--accent-subtle)'}:undefined}>
-        <Icon name="filter" size={15}/>Filter{count?' · '+count:''}</button>
-      {open && (
-        <div className="pop card" style={{position:'absolute',top:'calc(100% + 6px)',left:0,width:260,zIndex:60,boxShadow:'var(--shadow-lg)',borderRadius:10,overflow:'hidden'}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'var(--space-2-5) var(--space-3-5)'}}>
-            <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)'}}>Filter requests</span>
-            {count>0 && <button className="linkish" onClick={()=>onChange({langs:[],pris:[],kinds:[]})} style={{border:0,background:'transparent',cursor:'pointer',fontSize:'var(--text-sm)',fontFamily:'inherit'}}>Clear all</button>}
-          </div>
-          <div style={{maxHeight:360,overflowY:'auto'}}>
-            {group('Language','langs',TR_LANGS.map(l=>[l,l]))}
-            {group('Priority','pris',[['flash','Flash'],['priority','Priority'],['routine','Routine']])}
-            {group('File type','kinds',[['Document','Document'],['Email','Email'],['Audio','Audio & voice notes'],['Video','Video'],['SMS','SMS & chat']])}
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  return <FilterPopover title="Filter requests" value={value} onChange={onChange} groups={[
+    {key:'langs', title:'Language', options:TR_LANGS.map(l=>[l,l])},
+    {key:'pris', title:'Priority', options:[['flash','Flash'],['priority','Priority'],['routine','Routine']]},
+    {key:'kinds', title:'File type', options:[['Document','Document'],['Email','Email'],['Audio','Audio & voice notes'],['Video','Video'],['SMS','SMS & chat']]}]}/>;
 }
 const LE_KIND_GROUP = {'Voice note':'Audio', Chat:'SMS'};
 
 function LeQueue({items, role, onOpen, seenAt, markSeen, flash}){
-  const [tab,setTab] = React.useState('unassigned');
+  // D-054: translators see only requests they're part of (any task where they translate, QC or format), and can't claim
+  const isTranslator = role==='translator';
+  const [tab,setTab] = React.useState(isTranslator?'withme':'unassigned');
+  React.useEffect(()=>{ setTab(isTranslator?'withme':'unassigned'); },[isTranslator]);
   const [filt,setFilt] = React.useState({langs:[], pris:[], kinds:[]});
   const [q,setQ] = React.useState('');
   const [sortDir,setSortDir] = React.useState(1);    // due date: 1 soonest first
   const [open,setOpen] = React.useState({});         // request id → tasks expanded
   const [card,setCard] = React.useState(null);       // which summary card is open
   const now = Date.now();
-  const active = items.filter(i=>!i.hold && i.stage!=='complete');
+  const inMine = i=>i.tasks.some(t=>[t.assignee,t.qc,t.fmt].includes(LE_ME));
+  const withMe = i=>i.tasks.some(t=>leTaskOwner(t)===LE_ME && t.stage!=='complete');
+  const pool = isTranslator ? items.filter(inMine) : items;
+  // D-063: on-hold requests stay in the queue (In progress / All, or With me); cancelled, stopped and complete are in the Archive
+  const live = pool.filter(i=>(!i.hold || i.hold==='on_hold') && i.stage!=='complete');
+  const active = live.filter(i=>!i.hold);
+  // D-062: With me (yours to do now) · In review (you finished your part; QC or formatting has it) · Completed (last 30 days)
+  const mineNow = live.filter(withMe), mineReview = active.filter(i=>!withMe(i));
+  const mineDone = pool.filter(i=>!i.hold && i.stage==='complete' && Math.max(0,...i.tasks.map(t=>t.completedAt||0))>now-30*D)
+    .sort((a,b)=>Math.max(0,...b.tasks.map(t=>t.completedAt||0))-Math.max(0,...a.tasks.map(t=>t.completedAt||0)));
   const unassigned = active.filter(i=>i.need);
-  const inProgress = active.filter(i=>!i.need);
+  const inProgress = live.filter(i=>i.hold || !i.need);
   const fresh = active.filter(i=>i.createdAt>seenAt).sort((a,b)=>b.createdAt-a.createdAt);
-  const due24 = active.filter(i=>i.dueAt && i.dueAt-now<D).sort((a,b)=>a.dueAt-b.dueAt);
+  const due24 = active.filter(i=>i.dueAt && i.dueAt>=now && i.dueAt-now<D).sort((a,b)=>a.dueAt-b.dueAt);
   const qcWait = []; active.forEach(i=>i.tasks.forEach(t=>{ if(t.stage==='qc' && !t.qc) qcWait.push({r:i,t}); }));
   // needs attention: overdue, flash requests nobody has, and work sitting with someone on leave
   const attention = [];
   active.forEach(i=>{
     if(i.dueAt && i.dueAt<now) attention.push({r:i, why:'Overdue by '+leAgo(i.dueAt).replace(' ago','').replace('Yesterday','1 day')});
     else if(i.priority==='flash' && i.need) attention.push({r:i, why:'Flash request with no one assigned'});
-    i.tasks.forEach(t=>{ const o=leTaskOwner(t); if(o && LE_TEAM_BY_ID[o].leave) attention.push({r:i, why:(i.tasks.length>1?'Task '+t.n+' is':'It’s')+' with '+LE_TEAM_BY_ID[o].name+', who is on leave'}); });
+    i.tasks.forEach(t=>{ const o=leTaskOwner(t); if(!o) return;
+      if(LE_TEAM_BY_ID[o].leave) attention.push({r:i, why:(i.tasks.length>1?'Task '+t.n+' is':'It’s')+' with '+LE_TEAM_BY_ID[o].name+', who is on leave'});
+      else if(i.dueAt){ const l=leLeaveBetween(o, Date.now(), i.dueAt); if(l) attention.push({r:i, why:'Due while '+LE_TEAM_BY_ID[o].name+' is away ('+leLeaveRange(l)+')'}); } });
   });
 
-  const base = tab==='unassigned'?unassigned : tab==='progress'?inProgress : active;
+  const base = isTranslator ? (tab==='withme'?mineNow : tab==='review'?mineReview : mineDone)
+    : tab==='unassigned'?unassigned : tab==='progress'?inProgress : live;
   const rows = base
     .filter(i=>!filt.langs.length || filt.langs.includes(i.lang))
     .filter(i=>!filt.pris.length || filt.pris.includes(i.priority))
     .filter(i=>!filt.kinds.length || filt.kinds.includes(LE_KIND_GROUP[i.kind]||i.kind))
     .filter(i=>!q.trim() || (i.title+' '+i.id+' '+i.from+' '+i.lang+' '+i.tasks.map(t=>t.assignee?LE_TEAM_BY_ID[t.assignee].name:'').join(' ')).toLowerCase().includes(q.trim().toLowerCase()))
-    .sort((a,b)=>((a.dueAt||9e15)-(b.dueAt||9e15))*sortDir || LE_PRI_ORDER[a.priority]-LE_PRI_ORDER[b.priority]);
-  const isTranslator = role==='translator';
+    .sort((a,b)=>isTranslator&&tab==='done' ? 0 : ((a.dueAt||9e15)-(b.dueAt||9e15))*sortDir || LE_PRI_ORDER[a.priority]-LE_PRI_ORDER[b.priority]);
   const go = id=>{ setCard(null); onOpen(id); };
+  const work = (id, n)=>{ setCard(null); window.__leWork && window.__leWork(id, n); };
   const link = (r)=> <button className="linkish" onClick={()=>go(r.id)} style={{border:0,background:'transparent',padding:0,cursor:'pointer',fontFamily:'inherit',fontSize:'inherit',fontWeight:'var(--weight-medium)',textAlign:'left'}}>{r.title}</button>;
   const names = ids=>ids.map(id=>LE_TEAM_BY_ID[id].name).join(', ');
 
   // the one button a row needs
   function action(r, t){
+    if(r.hold==='on_hold') return isTranslator ? <QueueAction onClick={()=>go(r.id)}>View</QueueAction>
+      : <QueueAction icon="play" onClick={()=>{ leUpdate(r, {hold:null, holdReason:null, heldBy:null, history:[...(r.history||[]), {t:Date.now(), who:LE_ME, what:'Resumed'}]}); flash&&flash('Resumed · '+r.id); }}>Resume</QueueAction>;
     const st = t ? leTaskStat(t) : leReqStat(r);
+    // the task this row stands for: the sub-row's, or the request's only (or my) task
+    const tt = t || (r.tasks.length===1 ? r.tasks[0] : r.tasks.find(x=>leTaskOwner(x)===LE_ME));
+    if(isTranslator){   // no claiming: preview, continue or review your own task, or view the request
+      if(t && ![t.assignee,t.qc,t.fmt].includes(LE_ME)) return null;
+      if(tt && tt.stage==='translation' && tt.assignee===LE_ME)
+        return <QueueAction primary onClick={()=>work(r.id, tt.n)}>{tt.started||(tt.progress||0)>0?'Continue':'Preview'}</QueueAction>;
+      if(tt && tt.stage==='qc' && tt.qc===LE_ME) return <QueueAction primary onClick={()=>work(r.id, tt.n)}>Review</QueueAction>;
+      return <QueueAction onClick={()=>go(r.id)}>View</QueueAction>;
+    }
+    if(tt && st==='qc') return <QueueAction primary onClick={()=>work(r.id, tt.n)}>Review</QueueAction>;
+    if(tt && tt.stage==='translation' && tt.assignee===LE_ME) return <QueueAction primary onClick={()=>work(r.id, tt.n)}>{tt.started||(tt.progress||0)>0?'Continue':'Preview'}</QueueAction>;
     const needsTranslator = t ? (st==='unassigned' || st==='awaittrans' || st==='awaittranscr') : (r.need==='translator' || r.need==='interpreter' || (r.rtype==='qc' && !r.tasks.length));
-    if(needsTranslator) return <button className="btn btn-primary" onClick={()=>go(r.id)}><Icon name={isTranslator?'hand':'user_plus'} size={13}/>{isTranslator?'Claim':'Assign'}</button>;
-    if(st==='needqc') return <button className="btn btn-primary" onClick={()=>go(r.id)}>{isTranslator?'Claim QC':'Assign QC'}</button>;
-    if(st==='needfmt') return <button className="btn btn-primary" onClick={()=>go(r.id)}>{isTranslator?'Claim':'Assign formatter'}</button>;
-    return <button className="btn btn-secondary" onClick={()=>go(r.id)}>View</button>;
+    if(needsTranslator || st==='needqc' || st==='needfmt') return <QueueAction primary icon="user" onClick={()=>go(r.id)}>Assign</QueueAction>;
+    return <QueueAction onClick={()=>go(r.id)}>View</QueueAction>;
   }
 
   return (
     <div className="page" style={{paddingTop:'var(--space-6)',paddingBottom:'var(--space-16)'}}>
+      {isTranslator ? (()=>{   // the translator's own cards (D-061)
+        const mine = []; active.forEach(r=>r.tasks.forEach(x=>{ if(x.assignee===LE_ME && x.stage==='translation') mine.push({r, x}); }));
+        const fresh = mine.filter(({x})=>!x.started && !(x.progress>0));
+        const returned = mine.filter(({x})=>x.qcNote);
+        const soon = mine.filter(({r})=>r.dueAt && r.dueAt>=now && r.dueAt-now<D);
+        const fail = mine.filter(({r, x})=>r.segFail && !x.segOk && !x.free);
+        const row = ({r, x}, meta)=>({key:r.id+x.n, body:<span><button className="linkish" onClick={()=>work(r.id, x.n)} style={{border:0,background:'transparent',padding:0,cursor:'pointer',fontFamily:'inherit',fontSize:'inherit',fontWeight:'var(--weight-medium)',textAlign:'left'}}>{r.title}</button>{r.tasks.length>1?' · Task '+x.n:''}</span>, meta});
+        return <div className="le-cards">
+          <LeStatCard id="tnew" open={card} setOpen={setCard} icon="inbox" tone="var(--accent)" tint="var(--accent-subtle)" value={fresh.length} label="New tasks"
+            empty="No new tasks." items={fresh.map(o=>row(o, leRange(o.r, o.x.start, o.x.end)+' · '+leDue(o.r).label))}/>
+          <LeStatCard id="tret" open={card} setOpen={setCard} icon="undo" tone="var(--cat-orange)" tint="var(--cat-orange-subtle)" value={returned.length} label="Returned from QC"
+            empty="Nothing was sent back." items={returned.map(o=>row(o, <span style={{color:'var(--cat-orange)'}}>{o.x.qcNote.text}</span>))}/>
+          <LeStatCard id="tsoon" open={card} setOpen={setCard} icon="clock" tone="var(--warning-foreground)" tint="var(--warning-subtle)" value={soon.length} label="Due soon"
+            empty="Nothing is due in the next 24 hours." items={soon.map(o=>row(o, <span style={{color:leDue(o.r).tone}}>{leDue(o.r).label}</span>))}/>
+          <LeStatCard id="tfail" open={card} setOpen={setCard} icon="alert" tone="var(--destructive-hover)" tint="var(--destructive-subtle)" value={fail.length} label="Can’t segment"
+            empty="Every file split into segments." items={fail.map(o=>row(o, 'Retry, or translate without segments'))}/>
+        </div>; })() : (
       <div className="le-cards">
         <LeStatCard id="new" open={card} setOpen={setCard} icon="inbox" tone="var(--accent)" tint="var(--accent-subtle)"
           value={fresh.length} label="New requests" title={'Since your last visit '+leAgo(seenAt).toLowerCase()} empty="Nothing new since you were last here."
@@ -795,91 +1060,60 @@ function LeQueue({items, role, onOpen, seenAt, markSeen, flash}){
         <LeStatCard id="attn" open={card} setOpen={setCard} icon="alert" tone="var(--destructive-hover)" tint="var(--destructive-subtle)"
           value={attention.length} label="Need attention" empty="Nothing needs your attention."
           items={attention.map((a,n)=>({key:a.r.id+n, body:<span>{link(a.r)}</span>, meta:<span style={{color:'var(--destructive-hover)'}}>{a.why}</span>}))}/>
-      </div>
+      </div>)}
 
-      <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',margin:'var(--space-6) 0 var(--space-3)',flexWrap:'wrap'}}>
-        <LeSeg label="Queue" value={tab} onChange={setTab}
-          options={[['unassigned','Unassigned',unassigned.length],['progress','In progress',inProgress.length],['all','All',active.length]]}/>
+      <QueueToolbar search={{value:q, onChange:setQ, placeholder:'Search by file, language, person or ID', label:'Search the queue'}}>
+        <SegControl size="sm" label="Queue" value={tab} onChange={setTab}
+          options={(isTranslator ? [['withme','With me',mineNow.length],['review','In review',mineReview.length],['done','Completed',mineDone.length]]
+            : [['unassigned','Unassigned',unassigned.length],['progress','In progress',inProgress.length],['all','All',live.length]]).map(([id,lb,n])=>[id,lb,null,n])}/>
         <LeFilter value={filt} onChange={setFilt}/>
-        <div style={{flex:1}}></div>
-        <div style={{position:'relative'}}>
-          <Icon name="search" size={15} style={{position:'absolute',left:10,top:9,color:'var(--muted-foreground)'}}/>
-          <input aria-label="Search the queue" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search by file, language, person or ID"
-            style={{height:32,width:280,maxWidth:'100%',borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5) 0 var(--space-8)',fontSize:'var(--text-sm)',fontFamily:'inherit',background:'#fff'}}/>
-        </div>
-      </div>
+      </QueueToolbar>
 
-      <div className="le-grid le-head" role="row">
-        <span>File</span><span className="le-c-lang">Language</span><span>Priority</span><span className="le-c-who">Assignees</span>
-        <button onClick={()=>setSortDir(d=>-d)} aria-label={'Sort by due date, '+(sortDir>0?'soonest':'latest')+' first'}
-          style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1)',border:0,background:'transparent',padding:0,cursor:'pointer',font:'inherit',color:'var(--foreground)',letterSpacing:'inherit',textTransform:'inherit'}}>
-          Due<Icon name="chevron_down" size={13} style={{transform:sortDir>0?'rotate(180deg)':'none'}}/></button>
-        <span>Status</span><span></span>
-      </div>
-
-      {rows.length===0 ? (
-        <div className="card" style={{padding:'var(--space-10) var(--space-5)',textAlign:'center'}}>
-          <Icon name="check_circle" size={26} style={{color:'var(--success)'}}/>
-          <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',marginTop:'var(--space-2)'}}>{tab==='unassigned'&&!q&&!filt.langs.length?'Everything is assigned':'No requests match'}</div>
-          <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1)'}}>{tab==='unassigned'&&!q?'New translation requests from investigators will land here.':'Try another filter or clear your search.'}</div>
-        </div>
-      ) : (
-        <div style={{display:'flex',flexDirection:'column',gap:'var(--space-2)'}}>
-          {rows.map(r=>{
-            const isNew = r.createdAt>seenAt, split = r.tasks.length>1, expanded = split && open[r.id];
-            const st = leReqStat(r), pct = leConfirmed(r);
-            const sub = ['translation','transcription','qc','assigned'].includes(st) && r.tasks.length && r.rtype!=='interpretation' ? pct+'% confirmed' : null;
-            return (
-              <div key={r.id} className="le-rowcard">
-                <div className="le-grid" role="row">
-                  <div style={{display:'flex',gap:'var(--space-3)',alignItems:'center',minWidth:0}}>
-                    <LeTypeIcon rt={r.rtype}/>
-                    <div style={{minWidth:0}}>
-                      <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',minWidth:0}}>
-                        <button className="le-title" onClick={()=>go(r.id)} title={r.title}><LeFileName name={r.title} file={r.rtype!=='interpretation'}/></button>
-                        {isNew && <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:18,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}>New</span>}
-                      </div>
-                      <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
-                        {TR_TYPES[r.rtype].label} · {r.rtype==='interpretation' && r.session ? r.session.mode+' · '+LE_DATE(r.session.when)+', '+new Date(r.session.when).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · '+r.session.duration+' min'
-                          : r.kind+' · '+(leUnits(r).type==='time'?leClock(leUnits(r).total):leTotalLabel(r))} · {r.id}{split?' · '+r.tasks.length+' tasks':''}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="le-c-lang" style={{fontSize:'var(--text-sm)'}}>{leLangPair(r)}</div>
-                  <div><TrPill map={TR_PRIORITY} k={r.priority}/></div>
-                  <div className="le-c-who" style={{fontSize:'var(--text-sm)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={names(r.owners)}>{names(r.owners)||<span className="muted">—</span>}</div>
-                  <LeDueCell r={r}/>
-                  <LeQStat k={st} sub={sub}/>
-                  <div style={{display:'flex',alignItems:'center',justifyContent:'flex-end',gap:'var(--space-2)'}}>
-                    {split && <button className="btn btn-secondary" aria-expanded={!!expanded} onClick={()=>setOpen(o=>({...o,[r.id]:!o[r.id]}))}>
-                      {r.tasks.length} tasks<Icon name="chevron_down" size={13} style={{transition:'transform .15s',transform:expanded?'rotate(180deg)':'none'}}/></button>}
-                    {(!split || r.need) && action(r)}
-                    <LeRowMenu item={r} role={role} onOpen={go} flash={flash}/>
-                  </div>
-                </div>
-                {expanded && (
-                  <div style={{borderTop:'1px solid var(--border)',background:'var(--background)',borderRadius:'0 0 10px 10px'}}>
-                    {r.tasks.slice().sort((a,b)=>a.start-b.start).map(t=>{
-                      const ts = leTaskStat(t), owner = leTaskOwner(t);
-                      return (
-                        <div key={t.n} className="le-grid le-subrow" role="row">
-                          <div style={{paddingLeft:'var(--space-12)',fontSize:'var(--text-sm)',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
-                            <b style={{fontWeight:'var(--weight-semibold)'}}>Task {t.n}</b><span className="muted"> · {leRange(r,t.start,t.end)}{t.note?' · '+t.note:''}</span></div>
-                          <div className="le-c-lang"></div><div></div>
-                          <div className="le-c-who" style={{fontSize:'var(--text-sm)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{owner?LE_TEAM_BY_ID[owner].name:<span className="muted">—</span>}</div>
-                          <div></div>
-                          <LeQStat k={ts} sub={ts==='translation'||ts==='transcription'||ts==='qc'||ts==='assigned'?leTaskPct(t)+'% confirmed':null}/>
-                          <div style={{display:'flex',alignItems:'center',justifyContent:'flex-end',gap:'var(--space-2)'}}>{action(r,t)}<span style={{width:26,flex:'none'}}></span></div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <Queue label="Language requests" rows={rows} rowKey={r=>r.id} actionsWidth="230px"
+        columns={[
+          {key:'file', label:'File', w:'minmax(0,2.4fr)'},
+          {key:'lang', label:'Language', w:'minmax(0,1fr)', hide:760},
+          {key:'pri', label:'Priority', w:'92px'},
+          {key:'due', label:'Due', w:'108px', sort:{dir:sortDir, onToggle:()=>setSortDir(d=>-d), label:'Sort by due date, '+(sortDir>0?'soonest':'latest')+' first'}},
+          {key:'status', label:'Status', w:'150px'},
+          {key:'who', label:'Assignees', w:'minmax(0,1fr)', hide:980},
+        ]}
+        empty={<div className="card"><EmptyState icon="check_circle" title={isTranslator&&!q ? ({withme:'Nothing is with you right now', review:'Nothing is in review', done:'Nothing completed in the last 30 days'}[tab]) : tab==='unassigned'&&!q&&!filt.langs.length?'Everything is assigned':'No requests match'}>
+          {isTranslator&&!q ? {withme:'Tasks that are yours to translate, review or format show here.', review:'Work you’ve handed on shows here while QC or formatting has it.', done:'Requests you worked on show here for 30 days after they’re complete.'}[tab] : tab==='unassigned'&&!q?'New translation requests from investigators will land here.':'Try another filter or clear your search.'}</EmptyState></div>}
+        cells={r=>{
+          const split = r.tasks.length>1;
+          const st = leReqStat(r), pct = leConfirmed(r);
+          const sub = ['translation','transcription','qc','assigned'].includes(st) && r.tasks.length && r.rtype!=='interpretation' ? pct+'% confirmed' : null;
+          return {
+            file:<QueueTitle lead={<LeTypeIcon rt={r.rtype}/>} title={<LeFileName name={r.title} file={r.rtype!=='interpretation'}/>} titleAttr={r.title} onOpen={()=>go(r.id)}
+              meta={<>{TR_TYPES[r.rtype].label} · {r.rtype==='interpretation' && r.session ? r.session.mode+' · '+LE_DATE(r.session.when)+', '+new Date(r.session.when).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · '+r.session.duration+' min'
+                : r.kind+' · '+(leUnits(r).type==='time'?leClock(leUnits(r).total):leTotalLabel(r))} · {r.id}{split?' · '+r.tasks.length+' tasks':''}</>}/>,
+            lang:<span style={{fontSize:'var(--text-sm)'}}>{leLangPair(r)}</span>,
+            pri:<TrPriority k={r.priority}/>,
+            who:<div style={{fontSize:'var(--text-sm)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={names(r.owners)}>{names(r.owners)||<span className="muted">—</span>}</div>,
+            due:<LeDueCell r={r}/>,
+            status:r.hold ? <div style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:'var(--space-1)'}}><LePill m={LE_HOLD.on_hold}/>
+                <span className="muted" style={{fontSize:'var(--text-xs)',paddingLeft:'var(--space-0-5)'}}>{leAgo(r.heldAt)}</span></div> : <LeQStat k={st} sub={sub}/>,
+          };
+        }}
+        actions={r=>{
+          // split requests are assigned task by task, so the request row has no Assign; tasks start expanded
+          const split = r.tasks.length>1, expanded = split && open[r.id]!==false;
+          return <>
+            {split && !r.hold && <button className="btn btn-secondary" aria-expanded={!!expanded} onClick={()=>setOpen(o=>({...o,[r.id]:!expanded}))}>
+              {r.tasks.length} tasks<Icon name="chevron_down" size={13} style={{transition:'transform .15s',transform:expanded?'rotate(180deg)':'none'}}/></button>}
+            {(!split || r.hold) && action(r)}
+            <LeRowMenu item={r} role={role} onOpen={go} flash={flash}/>
+          </>;
+        }}
+        below={(r, SubRow)=> r.tasks.length>1 && !r.hold && open[r.id]!==false && r.tasks.slice().sort((a,b)=>a.start-b.start).map(t=>{
+          const ts = leTaskStat(t), owner = leTaskOwner(t);
+          return <SubRow key={t.n} cells={{
+            file:<div style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}><b style={{fontWeight:'var(--weight-semibold)'}}>Task {t.n}</b><span className="muted"> · {leRange(r,t.start,t.end)}{t.note?' · '+t.note:''}</span></div>,
+            who:<div style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{owner?LE_TEAM_BY_ID[owner].name:<span className="muted">—</span>}</div>,
+            status:<LeQStat k={ts} sub={ts==='translation'||ts==='transcription'||ts==='qc'||ts==='assigned'?leTaskPct(t)+'% confirmed':null}/>,
+          }} actions={<>{action(r,t)}<span style={{width:32,flex:'none'}}></span></>}/>;
+        })}/>
     </div>
   );
 }
@@ -894,7 +1128,7 @@ function LeStatus({r}){
 function LeTaskStatus({t}){ return <LePill m={leStatPill(leTaskStat(t))}/>; }
 
 // ---------- assignment: tasks on the request page ----------
-const leSelSt = {width:'100%',height:32,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 10px',fontSize:13,fontFamily:'inherit',background:'#fff'};
+const leSelSt = {width:'100%',height:32,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)',fontSize:13,fontFamily:'inherit',background:'#fff'};
 
 // range inputs in the file's own units (1-based pages/messages, m:ss for time)
 function LeRangeInputs({item, value, onChange, idp}){
@@ -908,7 +1142,7 @@ function LeRangeInputs({item, value, onChange, idp}){
     onChange([s, e]);
   }
   const unit = time ? 'Time' : u.type==='pages' ? 'Pages' : 'Messages';
-  const inp = {height:32,width:time?76:64,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 8px',fontSize:13,fontFamily:'inherit',fontVariantNumeric:'tabular-nums'};
+  const inp = {height:32,width:time?76:64,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 var(--space-2)',fontSize:13,fontFamily:'inherit',fontVariantNumeric:'tabular-nums'};
   return (
     <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',flexWrap:'wrap'}}>
       <label htmlFor={idp+'-a'} className="field-label" style={{marginBottom:0}}>{unit}</label>
@@ -951,6 +1185,14 @@ function LeCoverage({item}){
 }
 
 // people for one task: three steps, each set on its own (saves on change)
+// options for the two-row people picker (D-062): name, then level · active tasks · due within a day
+function leWhoOption({m, lv, load}, items, note, item){
+  const soon = leDueSoon(m, items);
+  const away = !m.leave && item && item.dueAt ? leLeaveBetween(m.id, Date.now(), item.dueAt) : null;   // D-066
+  return {value:m.id, label:m.name, note:[m.id===LE_ME?'(me)':null, note].filter(Boolean).join(' '),
+    lead:<LeAvatar id={m.id} size={28}/>, disabled:load.state==='leave',
+    sub:LE_LEVELS[lv]+' · '+(m.leave ? 'On leave · '+m.leave : (load.active ? load.active+' active' : 'No active tasks')+(soon ? ' · '+soon+' due in 24h' : '')+(away ? ' · away '+leLeaveRange(away) : ''))};
+}
 function LeTaskPeople({item, t, items, role, flash, onBack}){
   const isTranslator = role==='translator';
   const sIdx = LE_STAGE_IDX[t.stage];
@@ -1011,22 +1253,27 @@ function LeTaskPeople({item, t, items, role, flash, onBack}){
             </label>
             {isTranslator ? (
               who ? <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-sm)'}}><LeAvatar id={who} size={24}/>{LE_TEAM_BY_ID[who].name}</div>
-              : (needsThis || (field==='assignee' && !who)) ? (()=>{ const blk=claimBlock(field); return (
-                  <button className="btn btn-primary" disabled={!!blk} onClick={()=>set(field,'tyler')}><Icon name="hand" size={13}/>{blk?'Can’t claim — '+blk:'Claim '+st.what}</button>); })()
-              : <span className="muted" style={{fontSize:'var(--text-sm)'}}>Not assigned yet</span>
+              : <span className="muted" style={{fontSize:'var(--text-sm)'}}>{needsThis?'Waiting for a translation manager to assign':'Not assigned yet'}</span>
             ) : (
-              <select id={id} value={who||''} disabled={past} onChange={e=>set(field, e.target.value)}
-                style={{...leSelSt, borderColor:needsThis?LE_NEED[need].color:'var(--border-strong)', color:who?'var(--foreground)':'var(--muted-foreground)'}}>
-                {(!who || field!=='assignee') && <option value="">{needsThis?'Choose a '+st.label.toLowerCase()+'…':'Not assigned yet'}</option>}
-                {list.map(({m,lv,load})=><option key={m.id} value={m.id} disabled={load.state==='leave' && m.id!==who}>
-                  {m.name}{m.id==='tyler'?' (me)':''} — {LE_LEVELS[lv]} · {m.leave?'on leave':LE_CAP[load.state].label.toLowerCase()}{best&&best.m.id===m.id&&field!=='fmt'?' · best match':''}{field==='fmt'&&m.id===t.assignee?' · translator':''}</option>)}
-              </select>
+              // two-row picker (D-062): name, then level for this language · active tasks · due within a day
+              <ListSelect id={id} value={who||''} disabled={past} onChange={v=>set(field, v)} label={st.label+' for '+label}
+                placeholder={needsThis?'Choose a '+st.label.toLowerCase()+'…':'Not assigned yet'} tone={needsThis?LE_NEED[need].color:null}
+                options={[
+                  ...(who && field!=='assignee' ? [{value:'', label:'Not assigned', sub:'Take '+LE_TEAM_BY_ID[who].name+' off this step'}] : []),
+                  ...list.map(c=>({...leWhoOption(c, items, field==='fmt'&&c.m.id===t.assignee?'· translator':null, item), disabled:c.load.state==='leave' && c.m.id!==who}))]}/>
             )}
           </div>
         );
       })}
-      {!need && leNext(t.stage, item.rtype) && (
-        <button className="btn btn-primary" style={{width:'100%',marginTop:'var(--space-2)'}} onClick={advance}><Icon name="arrow_right" size={15}/>{leNext(t.stage, item.rtype)[1]}</button>
+      {/* D-060: translation and QC finish in the task editor (Submit for QC, Approve QC), not here; formatting and interpretation steps still advance here */}
+      {item.rtype!=='interpretation' && (t.stage==='translation' || t.stage==='qc') && (t.assignee || t.qc) && (()=>{
+        const mine = t.stage==='translation' ? t.assignee===LE_ME : (t.qc===LE_ME || role!=='translator');
+        if(leTaskOwner(t)===LE_ME) return null;   // D-062: your own task's button is on the Your task card at the top
+        const label = t.stage==='qc' ? (mine?'Review QC':'Open task') : !mine ? 'Open task' : (t.started||(t.progress||0)>0) ? 'Continue translating' : 'Preview and start';
+        return <button className={'btn '+(mine?'btn-primary':'btn-secondary')} style={{width:'100%',marginTop:'var(--space-2)'}} onClick={()=>window.__leWork && window.__leWork(item.id, t.n)}>{label}<Icon name="arrow_right" size={15}/></button>;
+      })()}
+      {!need && leNext(t.stage, item.rtype) && !(item.rtype!=='interpretation' && (t.stage==='translation' || t.stage==='qc')) && (
+        <button className="btn btn-primary" style={{width:'100%',marginTop:'var(--space-2)'}} onClick={advance}>{leNext(t.stage, item.rtype)[1]}<Icon name="arrow_right" size={15}/></button>
       )}
       {t.stage==='complete' && <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:'var(--text-sm)',color:'var(--success-foreground)',marginTop:'var(--space-1-5)'}}><Icon name="check_circle" size={15}/>Complete {t.completedAt?leAgo(t.completedAt).toLowerCase():''}</div>}
     </div>
@@ -1090,7 +1337,7 @@ function LeTaskCard({item, t, items, role, flash, onBack, defaultOpen}){
               {endErr && <div role="alert" style={{fontSize:'var(--text-xs)',color:'var(--destructive-hover)',marginTop:'var(--space-1-5)'}}>{endErr}</div>}
               <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)',marginTop:'var(--space-2-5)'}}>
                 <button className="btn btn-ghost" onClick={()=>{ setEditing(false); setEnd(t.end); }}>Cancel</button>
-                <button className="btn btn-primary" disabled={!!endErr} onClick={saveBoundary}>Move split</button>
+                <button className="btn btn-primary" disabled={!!endErr} onClick={saveBoundary}><Icon name="split" size={15}/>Move split</button>
               </div>
             </div>
           ) : splitting ? (
@@ -1101,7 +1348,7 @@ function LeTaskCard({item, t, items, role, flash, onBack, defaultOpen}){
               <span style={{fontSize:'var(--text-sm)'}}>equal parts, same people</span>
               <span style={{flex:1}}></span>
               <button className="btn btn-ghost" onClick={()=>setSplitting(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={splitTask}>Split</button>
+              <button className="btn btn-primary" onClick={splitTask}><Icon name="split" size={15}/>Split</button>
             </div>
           ) : (
             <React.Fragment>
@@ -1183,13 +1430,9 @@ function LeAssignPlan({item, items, flash}){
     const r = rows[k], list = cands(field, r), best = list.find(c=>c.load.state==='open'||c.load.state==='near');
     const err = tried && required && !r[field];
     return (
-      <select aria-label={label+(rows.length>1?' for task '+(k+1):'')} value={r[field]} required={required} aria-invalid={err||undefined}
-        onChange={e=>setRow(k,{[field]:e.target.value})}
-        style={{...leSelSt, height:34, borderColor:err?'var(--destructive)':'var(--border-strong)', color:r[field]?'var(--foreground)':'var(--muted-foreground)'}}>
-        <option value="">{required?'Choose…':field==='fmt'?'Same as '+steps[0].label.toLowerCase():'Assign later'}</option>
-        {list.map(({m,lv,load})=><option key={m.id} value={m.id} disabled={load.state==='leave'}>
-          {m.name}{m.id==='tyler'?' (me)':''} — {LE_LEVELS[lv]} · {m.leave?'on leave':LE_CAP[load.state].label.toLowerCase()}{best&&best.m.id===m.id&&required?' · best match':''}</option>)}
-      </select>
+      <ListSelect value={r[field]||''} invalid={err} label={label+(rows.length>1?' for task '+(k+1):'')} onChange={v=>setRow(k,{[field]:v})}
+        placeholder={required?'Choose…':field==='fmt'?'Same as '+steps[0].label.toLowerCase():'Assign later'}
+        options={[...(!required && r[field] ? [{value:'', label:field==='fmt'?'Same as '+steps[0].label.toLowerCase():'Assign later'}] : []), ...list.map(c=>leWhoOption(c, items, null, item))]}/>
     );
   };
   const rangeCell = (r,k)=>(
@@ -1258,7 +1501,7 @@ function LeAssignPlan({item, items, flash}){
             <label htmlFor={'le-even-'+item.id}>Split evenly into</label>
             <select id={'le-even-'+item.id} value={parts} onChange={e=>setParts(+e.target.value)} style={{...leSelSt,width:60,height:28}}>
               {[2,3,4,5,6,8,10].filter(n=>n<=total).map(n=><option key={n} value={n}>{n}</option>)}</select>
-            <button className="btn btn-secondary" onClick={()=>splitEven(parts)}>Split</button>
+            <button className="btn btn-secondary" onClick={()=>splitEven(parts)}><Icon name="split" size={15}/>Split</button>
             <button className="btn btn-ghost" onClick={()=>setSplitting(false)}>Cancel</button>
           </span>
         ) : <button className="linkish" onClick={()=>setSplitting(true)} style={{border:0,background:'transparent',padding:0,cursor:'pointer',fontFamily:'inherit',fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)'}}>Split evenly…</button>)}
@@ -1267,8 +1510,8 @@ function LeAssignPlan({item, items, flash}){
       </div>
 
       <div style={{display:'flex',gap:'var(--space-2)',marginTop:'var(--space-4)',flexWrap:'wrap'}}>
-        <button className="btn btn-primary" onClick={submit}><Icon name="user_plus" size={15}/>{rows.length===1?'Assign':'Assign '+rows.length+' tasks'}</button>
-        {canClaim && <button className="btn btn-secondary" onClick={takeAll}>Assign to me</button>}
+        <button className="btn btn-primary" onClick={submit}><Icon name="user" size={15}/>{rows.length===1?'Assign':'Assign '+rows.length+' tasks'}</button>
+        {canClaim && <button className="btn btn-secondary" onClick={takeAll}><Icon name="user" size={15}/>Assign to me</button>}
       </div>
       <p className="muted" style={{fontSize:'var(--text-xs)',margin:'var(--space-2) 0 0'}}>{LE_TEAM.filter(m=>leLevel(m,item.lang)>0).length} people on your team know {item.lang}.</p>
     </div>
@@ -1364,7 +1607,7 @@ function LeTermPanel({item, flash}){
     setForm({src:'',tgt:'',note:''}); setAdding(false);
     flash&&flash('Term proposed for the '+item.lang+' term base');
   }
-  const inSt = {width:'100%',height:32,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 10px',fontSize:13,fontFamily:'inherit',background:'#fff'};
+  const inSt = {width:'100%',height:32,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)',fontSize:13,fontFamily:'inherit',background:'#fff'};
   return (
     <div style={{padding:'var(--space-3) var(--space-4)'}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'var(--space-2)',marginBottom:'var(--space-2-5)'}}>
@@ -1385,7 +1628,7 @@ function LeTermPanel({item, flash}){
           <input id="le-tb-note" value={form.note} onChange={e=>setForm(f=>({...f,note:e.target.value}))} placeholder="Note for linguists (optional)" style={inSt}/>
           <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-1-5)'}}>
             <button className="btn btn-ghost" onClick={()=>setAdding(false)}>Cancel</button>
-            <button className="btn btn-primary" disabled={!form.src.trim()||!form.tgt.trim()} onClick={save}>Propose term</button>
+            <button className="btn btn-primary" disabled={!form.src.trim()||!form.tgt.trim()} onClick={save}><Icon name="plus" size={15}/>Propose term</button>
           </div>
         </div>
       ) : <button className="btn btn-secondary" style={{width:'100%',marginBottom:'var(--space-3)'}} onClick={()=>setAdding(true)}><Icon name="plus" size={13}/>Propose a term</button>}
@@ -1400,9 +1643,9 @@ function LeTermPanel({item, flash}){
             </div>
             {t.note && <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)',lineHeight:1.45}}>{t.note}</div>}
             <div style={{display:'flex',gap:'var(--space-1-5)',marginTop:'var(--space-1-5)',flexWrap:'wrap'}}>
-              {inFile(t) && <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:18,fontSize:'var(--text-2xs)'}}>In this file</span>}
-              <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:18,fontSize:'var(--text-2xs)'}}>{t.type}</span>
-              <span className="badge" style={{background:t.status==='approved'?'var(--success-subtle)':'var(--warning-subtle)',color:t.status==='approved'?'var(--success-foreground)':'var(--warning-foreground)',height:18,fontSize:'var(--text-2xs)'}}>{t.status==='approved'?'Approved':'Proposed'}</span>
+              {inFile(t) && <span className="attr attr--sm">In this file</span>}
+              <span className="attr attr--sm">{t.type}</span>
+              <span className="pill pill--sm" style={{background:t.status==='approved'?'var(--success-subtle)':'var(--warning-subtle)',color:t.status==='approved'?'var(--success-foreground)':'var(--warning-foreground)'}}>{t.status==='approved'?'Approved':'Proposed'}</span>
             </div>
           </div>
         ))}
@@ -1449,6 +1692,32 @@ function LeSessionPanel({item, showList, setShowList}){
 }
 
 // ---------- request detail: details + assignment on the left, file viewer on the right ----------
+// D-062: the task that is yours, first on the request panel — what it is, how far along, when it's due, and the one button
+function LeMyTask({item, t}){
+  const qc = t.stage==='qc', pct = leTaskPct(t), due = leDue(item), multi = item.tasks.length>1;
+  const started = qc ? t.qcStarted : (t.started || (t.progress||0)>0);
+  const label = qc ? (started?'Continue review':'Review QC') : started ? 'Continue translating' : 'Preview and start';
+  return (
+    <div className="le-mytask">
+      <div className="le-mytask__title">{qc ? 'QC review' : TR_TYPES[item.rtype].label}{multi ? ' · Task '+t.n : ''}</div>
+      <div className="le-mytask__meta">{multi ? leRange(item, t.start, t.end) : 'Whole file · '+leTotalLabel(item)} · {leLangPair(item)}{qc && t.assignee ? ' · translated by '+LE_TEAM_BY_ID[t.assignee].name : ''}</div>
+      {!qc && <>
+        <div className="le-mytask__bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Segments confirmed"><span style={{width:pct+'%'}}></span></div>
+        <div style={{fontSize:'var(--text-xs)',color:'var(--secondary-foreground)'}}>{pct}% confirmed</div>
+      </>}
+      <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:'var(--text-sm)',marginTop:'var(--space-2-5)'}}>
+        <Icon name="clock" size={14} style={{color:due.tone||'var(--muted-foreground)'}}/>
+        <span style={{color:due.tone,fontWeight:'var(--weight-medium)'}}>{item.dueAt ? LE_DATE(item.dueAt)+' · '+due.label.replace('Due ','') : due.label}</span>
+      </div>
+      {t.qcNote && !qc && (
+        <div className="le-note" style={{marginTop:'var(--space-3)',background:'var(--cat-orange-subtle)',borderColor:'transparent'}}>
+          <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--cat-orange)',marginBottom:'var(--space-1)'}}>Returned from QC by {(LE_TEAM_BY_ID[t.qcNote.by]||{}).name||'the reviewer'}</div>
+          <div style={{fontSize:'var(--text-sm)',lineHeight:1.5}}>{t.qcNote.text}</div>
+        </div>)}
+      <button className="btn btn-primary" style={{width:'100%',marginTop:'var(--space-3)'}} onClick={()=>window.__leWork && window.__leWork(item.id, t.n)}>{label}<Icon name="arrow_right" size={15}/></button>
+    </div>
+  );
+}
 function LeDetail({item, items, role, onBack, flash}){
   const [showList,setShowList] = React.useState(true);
   const [showDetails,setShowDetails] = React.useState(false);
@@ -1460,11 +1729,12 @@ function LeDetail({item, items, role, onBack, flash}){
   const due = leDue(item);
   const log = (what)=>[...(item.history||[]), {t:Date.now(), who:'tyler', what}];
   function hold(){
-    leUpdate(item, {hold:holding, heldAt:Date.now(), holdReason:reason.trim()||null, history:log(LE_HOLD[holding].label)});
-    flash&&flash((holding==='cancelled'?'Cancelled':'Placed on hold')+' · moved to Archive');
-    onBack();
+    leUpdate(item, {hold:holding, heldAt:Date.now(), heldBy:LE_ME, holdReason:reason.trim()||null, history:log(LE_HOLD[holding].label)});
+    // D-063: on hold stays in the queue; cancelled goes to the Archive
+    if(holding==='cancelled'){ flash&&flash('Cancelled · moved to Archive'); onBack(); }
+    else { flash&&flash('On hold · it stays in the queue'); setHolding(null); setReason(''); }
   }
-  function reopen(){ leUpdate(item, {hold:null, holdReason:null, history:log('Reopened')}); flash&&flash('Reopened · '+item.id); }
+  function reopen(){ const was=item.hold; leUpdate(item, {hold:null, holdReason:null, heldBy:null, history:log(was==='on_hold'?'Resumed':'Reopened')}); flash&&flash((was==='on_hold'?'Resumed':'Reopened')+' · '+item.id); }
 
   // the file viewer from the results page, fed with this request's text
   const r = {id:item.id, title:item.title, lang:item.lang, snippet:item.text, machine:item.machine||'Machine translation unavailable for this file.',
@@ -1481,74 +1751,21 @@ function LeDetail({item, items, role, onBack, flash}){
   );
   const row = (k,v)=><div style={{display:'flex',gap:'var(--space-3)',fontSize:'var(--text-sm)',padding:'var(--space-1) 0'}}><span className="muted" style={{width:96,flex:'none'}}>{k}</span><span style={{flex:1,color:'var(--foreground)',minWidth:0}}>{v}</span></div>;
   const stageIdx = LE_STAGE_IDX[item.stage];
+  // tasks that are yours to work on in the editor now (translation or QC)
+  const mine = item.rtype==='interpretation' || item.hold ? [] : item.tasks.filter(t=>leTaskOwner(t)===LE_ME && (t.stage==='translation' || t.stage==='qc'));
 
   return (
     // full-height work area: request panel flush on the left, the file viewer (as on search results) on the right
-    <div style={{height:'calc(100vh - var(--header-h) - 22px - 63px)',display:'flex',minHeight:420,borderTop:'1px solid var(--border)'}}>
+    <div style={{height:'calc(100vh - var(--app-top) - 63px)',display:'flex',minHeight:420,borderTop:'1px solid var(--border)'}}>
         {showList && (
           <aside aria-label="Request details" style={{width:'clamp(460px, 46%, 660px)',flex:'none',borderRight:'1px solid var(--border)',display:'flex',flexDirection:'column',minHeight:0,background:'#fff'}}>
             <div style={{flex:1,overflowY:'auto',minHeight:0}}>
-              {/* 1 · the request and its notes come first */}
-              <section className="le-psec">
-                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'var(--space-2-5)',marginBottom:'var(--space-3)'}}>
-                  <h3 className="eyebrow" style={{margin:0}}>Request {item.id}</h3>
-                  <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)'}}>
-                    {item.hold ? <LePill m={LE_HOLD[item.hold]}/> : <LeStatus r={item}/>}
-                    {!item.hold && item.stage!=='complete' && !isTranslator && (
-                      <LeMenu label="Request actions" width={220}
-                        button={({props})=><button {...props} className="btn btn-ghost btn-icon" aria-label="More actions for this request"><Icon name="dots-vertical" size={17}/></button>}
-                        items={[['clock','Place on hold…',null,()=>setHolding('on_hold')], ['x','Cancel request…',null,()=>setHolding('cancelled'),true]]}/>
-                    )}
-                  </span>
-                </div>
-                {holding && (
-                  <div className="le-note" style={{marginTop:0,marginBottom:'var(--space-4)',background:holding==='cancelled'?'var(--destructive-subtle)':'var(--warning-subtle)',borderColor:'transparent'}}>
-                    <label htmlFor="le-reason" style={{display:'block',fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1-5)'}}>{holding==='cancelled'?'Why cancel this request?':'Why put this on hold?'} <span className="muted" style={{fontWeight:'var(--weight-regular)'}}>(optional)</span></label>
-                    <input id="le-reason" autoFocus value={reason} onChange={e=>setReason(e.target.value)} placeholder={holding==='cancelled'?'e.g. duplicate request':'e.g. waiting on cleaner audio'}
-                      style={{width:'100%',height:32,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)',fontSize:'var(--text-sm)',fontFamily:'inherit',marginBottom:'var(--space-2-5)',background:'#fff'}}/>
-                    <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)'}}>
-                      <button className="btn btn-secondary" onClick={()=>{setHolding(null);setReason('');}}>Keep request</button>
-                      <button className={'btn '+(holding==='cancelled'?'btn-danger':'btn-primary')} onClick={hold}>{holding==='cancelled'?'Cancel request':'Place on hold'}</button>
-                    </div>
-                  </div>
-                )}
-                <dl className="le-rows">
-                  <dt>Type</dt><dd>{TR_TYPES[item.rtype].label}{item.rtype!=='interpretation'?' · '+item.kind:''}</dd>
-                  <dt>Languages</dt><dd><b>{leLangPair(item)}</b></dd>
-                  <dt>Team</dt><dd>{item.lang} team</dd>
-                  <dt>Priority</dt><dd><span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-2)',flexWrap:'wrap'}}><TrPill map={TR_PRIORITY} k={item.priority}/>
-                    {item.dueAt && <span>due <b>{LE_DATE(item.dueAt)}</b> <span style={{color:due.tone}}>{due.label.replace('Due ','').replace('in ','in ')}</span></span>}</span></dd>
-                  {item.rtype==='interpretation' && item.session ? (
-                    <React.Fragment>
-                      <dt>Session</dt><dd>{item.session.mode} · {LE_DATE(item.session.when)}, {new Date(item.session.when).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})} · {item.session.duration} min</dd>
-                      <dt>Where</dt><dd>{item.session.where||'Not set yet'}</dd>
-                    </React.Fragment>
-                  ) : (
-                    <React.Fragment><dt>Scope</dt><dd>{leUnits(item).type==='time'?'Whole file ('+leClock(leUnits(item).total)+')':'All '+leTotalLabel(item)}</dd></React.Fragment>
-                  )}
-                  {item.rtype!=='interpretation' && <React.Fragment><dt>Marked</dt><dd style={{color:'var(--success-foreground)'}}>Valuable</dd></React.Fragment>}
-                  <dt>Case</dt><dd>{item.caseId}</dd>
-                  <dt>Requested</dt><dd>{item.from} · {leAgo(item.createdAt)}</dd>
-                </dl>
-                {item.note && (
-                  <div className="le-note">
-                    <div className="muted" style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1)'}}>Note from {item.from}</div>
-                    <div style={{fontSize:'var(--text-base)',lineHeight:1.5}}>{item.note}</div>
-                  </div>
-                )}
-                {item.hold && (
-                  <div className="le-note" style={{background:LE_HOLD[item.hold].tint,borderColor:'transparent'}}>
-                    <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1)',color:LE_HOLD[item.hold].color}}>{LE_HOLD[item.hold].label} {leAgo(item.heldAt).toLowerCase()}</div>
-                    <div style={{fontSize:'var(--text-base)',lineHeight:1.5,marginBottom:'var(--space-2-5)'}}>{item.holdReason||'No reason given.'}</div>
-                    <button className="btn btn-secondary" onClick={reopen}><Icon name="undo" size={13}/>Reopen</button>
-                  </div>
-                )}
-              </section>
-
-              {/* 2 · then assignment */}
+              {/* 1 · D-062: your task (or the assignment) comes first, highlighted */}
               {!item.hold && item.stage!=='complete' && (
-                <section className="le-psec">
-                  <h3 className="eyebrow" style={{margin:'0 0 var(--space-1)'}}>{item.tasks.length ? (item.tasks.length>1?'Tasks':'Assignment') : leAssignTitle(item.rtype)}</h3>
+                <section className="le-psec le-psec--task" aria-label={mine.length?"Your task":"Assignment"}>
+                  <h3 className="eyebrow" style={{margin:'0 0 var(--space-2-5)'}}>{mine.length ? 'Your task' : item.tasks.length ? (item.tasks.length>1?'Tasks':'Assignment') : leAssignTitle(item.rtype)}</h3>
+                  {mine.map(t=><LeMyTask key={t.n} item={item} t={t}/>)}
+                  {mine.length>0 && <h4 className="eyebrow" style={{margin:'var(--space-4) 0 var(--space-1)',fontSize:'var(--text-xs)'}}>{item.tasks.length>1?'All tasks':'People'}</h4>}
                   {!item.tasks.length && <p className="muted" style={{fontSize:'var(--text-sm)',margin:'0 0 var(--space-3-5)',lineHeight:1.5}}>{leAssignHelp(item)}</p>}
                   {item.tasks.length===1 && (
                     <ol aria-label="Workflow stages" style={{display:'flex',listStyle:'none',margin:'var(--space-3) 0 var(--space-4)',padding:0}}>
@@ -1572,6 +1789,76 @@ function LeDetail({item, items, role, onBack, flash}){
                   <LeAssignment item={item} items={items} role={role} flash={flash} onBack={onBack}/>
                 </section>
               )}
+              {/* 2 · then the request and its notes */}
+              <section className="le-psec">
+                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'var(--space-2-5)',marginBottom:'var(--space-3)'}}>
+                  <h3 className="eyebrow" style={{margin:0}}>Request {item.id}</h3>
+                  <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)'}}>
+                    {item.hold ? <LePill m={LE_HOLD[item.hold]}/> : <LeStatus r={item}/>}
+                    {!item.hold && item.stage!=='complete' && !isTranslator && (
+                      <LeMenu label="Request actions" width={220}
+                        button={({props})=><button {...props} className="btn btn-ghost btn-icon" aria-label="More actions for this request"><Icon name="dots-vertical" size={17}/></button>}
+                        items={[['calendar','Change due date…',null,()=>{ setHolding('due'); setReason(item.dueAt?dpIso(new Date(item.dueAt)):''); }], ['clock','Place on hold…',null,()=>setHolding('on_hold')], ['x','Cancel request…',null,()=>setHolding('cancelled'),true]]}/>
+                    )}
+                  </span>
+                </div>
+                {holding==='due' && (
+                  <div className="le-note" style={{marginTop:0,marginBottom:'var(--space-4)'}}>
+                    <label htmlFor="le-due" style={{display:'block',fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1-5)'}}>New due date</label>
+                    <DatePicker id="le-due" value={reason} onChange={setReason} min={dpIso(new Date())}/>
+                    <div className="muted" style={{fontSize:'var(--text-xs)',margin:'var(--space-1-5) 0 var(--space-2-5)'}}>Priority follows the date. {item.from} is told about the change.</div>
+                    <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)'}}>
+                      <button className="btn btn-ghost" onClick={()=>{setHolding(null);setReason('');}}>Cancel</button>
+                      <button className="btn btn-primary" disabled={!reason} onClick={()=>{ const at=trDueAt(reason), pri=trPriorityFor(at)||item.priority;
+                        leUpdate(item, {dueAt:at, due:LE_DATE(at), priority:pri, history:log('Due date moved to '+LE_DATE(at))});
+                        flash&&flash('Due date moved to '+LE_DATE(at)+' · '+item.from+' was told'); setHolding(null); setReason(''); }}><Icon name="save" size={15}/>Save due date</button>
+                    </div>
+                  </div>
+                )}
+                {holding && holding!=='due' && (
+                  <div className="le-note" style={{marginTop:0,marginBottom:'var(--space-4)',background:holding==='cancelled'?'var(--destructive-subtle)':'var(--warning-subtle)',borderColor:'transparent'}}>
+                    <label htmlFor="le-reason" style={{display:'block',fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1-5)'}}>{holding==='cancelled'?'Why cancel this request?':'Why put this on hold?'} <span className="muted" style={{fontWeight:'var(--weight-regular)'}}>(optional)</span></label>
+                    <input id="le-reason" autoFocus value={reason} onChange={e=>setReason(e.target.value)} placeholder={holding==='cancelled'?'e.g. duplicate request':'e.g. waiting on cleaner audio'}
+                      style={{width:'100%',height:32,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)',fontSize:'var(--text-sm)',fontFamily:'inherit',marginBottom:'var(--space-2-5)',background:'#fff'}}/>
+                    <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)'}}>
+                      <button className="btn btn-secondary" onClick={()=>{setHolding(null);setReason('');}}><Icon name="check" size={15}/>Keep request</button>
+                      <button className={'btn '+(holding==='cancelled'?'btn-danger':'btn-primary')} onClick={hold}><Icon name={holding==='cancelled'?'x':'clock'} size={15}/>{holding==='cancelled'?'Cancel request':'Place on hold'}</button>
+                    </div>
+                  </div>
+                )}
+                <dl className="le-rows">
+                  <dt>Type</dt><dd>{TR_TYPES[item.rtype].label}{item.rtype!=='interpretation'?' · '+item.kind:''}</dd>
+                  <dt>Languages</dt><dd><b>{leLangPair(item)}</b></dd>
+                  <dt>Team</dt><dd>{item.lang} team</dd>
+                  {item.dueAt && <><dt>Due</dt><dd><b>{LE_DATE(item.dueAt)}</b> <span style={{color:due.tone}}>{due.label.replace('Due ','')}</span></dd></>}
+                  <dt>Priority</dt><dd><TrPriority k={item.priority}/></dd>
+                  {item.rtype==='interpretation' && item.session ? (
+                    <React.Fragment>
+                      <dt>Session</dt><dd>{item.session.mode} · {LE_DATE(item.session.when)}, {new Date(item.session.when).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})} · {item.session.duration} min</dd>
+                      <dt>Where</dt><dd>{item.session.where||'Not set yet'}</dd>
+                    </React.Fragment>
+                  ) : (
+                    <React.Fragment><dt>Scope</dt><dd>{leUnits(item).type==='time'?'Whole file ('+leClock(leUnits(item).total)+')':'All '+leTotalLabel(item)}</dd></React.Fragment>
+                  )}
+                  {item.rtype!=='interpretation' && <React.Fragment><dt>Marked</dt><dd style={{color:'var(--success-foreground)'}}>Valuable</dd></React.Fragment>}
+                  <dt>Case</dt><dd>{item.caseId}</dd>
+                  <dt>Requested</dt><dd>{item.from} · {leAgo(item.createdAt)}</dd>
+                </dl>
+                {item.note && (
+                  <div className="le-note">
+                    <div className="muted" style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1)'}}>Note from {item.from}</div>
+                    <div style={{fontSize:'var(--text-base)',lineHeight:1.5}}>{item.note}</div>
+                  </div>
+                )}
+                {item.hold && (
+                  <div className="le-note" style={{background:LE_HOLD[item.hold].tint,borderColor:'transparent'}}>
+                    <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1)',color:LE_HOLD[item.hold].color}}>{LE_HOLD[item.hold].label} {leAgo(item.heldAt).toLowerCase()}</div>
+                    <div style={{fontSize:'var(--text-base)',lineHeight:1.5,marginBottom:'var(--space-2-5)'}}>{item.holdReason||'No reason given.'}</div>
+                    {!isTranslator && <button className="btn btn-secondary" onClick={reopen}><Icon name={item.hold==='on_hold'?'play':'undo'} size={15}/>{item.hold==='on_hold'?'Resume':'Reopen'}</button>}
+                  </div>
+                )}
+              </section>
+
               {item.stage==='complete' && item.tasks.length>0 && (
                 <section className="le-psec">
                   <h3 className="eyebrow" style={{margin:'0 0 var(--space-2-5)'}}>{item.tasks.length>1?'Tasks':'Done by'}</h3>
@@ -1645,25 +1932,31 @@ function LE2Workspace({setPage, flash, role}){
   const [openId,setOpenId] = React.useState(()=>{ const v=window.__le2Open; window.__le2Open=null; return v||null; });
   const [drawer,setDrawer] = React.useState(null);  // 'archive' | 'team'
   const [creating,setCreating] = React.useState(false);
+  const [work,setWork] = React.useState(()=>{ const v=window.__le2Work; window.__le2Work=null; return v||null; });   // {id, n, back}: a task open in preview, the editor or QC review (D-058)
+  window.__leWork = (id, n)=>setWork({id, n});
   const [tool,setTool] = React.useState(null);   // a language tool opened from here
   const [seenAt,setSeenAt] = React.useState(()=>{ try{ return +localStorage.getItem(LE_SEEN_KEY) || Date.now()-30*H; }catch(e){ return Date.now()-30*H; } });
   React.useEffect(()=>{
     const t=()=>setDrawer('team'); window.addEventListener('le2:team',t);
     const o=()=>{ if(window.__le2Open){ setOpenId(window.__le2Open); window.__le2Open=null; } }; window.addEventListener('le2:open',o);
+    const w=()=>{ if(window.__le2Work){ setWork(window.__le2Work); window.__le2Work=null; } }; window.addEventListener('le2:work',w);
     // leaving the page counts as a visit
-    return ()=>{ window.removeEventListener('le2:team',t); window.removeEventListener('le2:open',o); try{ localStorage.setItem(LE_SEEN_KEY, String(Date.now())); }catch(e){} };
+    return ()=>{ window.removeEventListener('le2:team',t); window.removeEventListener('le2:open',o); window.removeEventListener('le2:work',w); try{ localStorage.setItem(LE_SEEN_KEY, String(Date.now())); }catch(e){} };
   },[]);
   // switching between the queue and a request starts at the top, so the header is never left half under the nav
-  React.useEffect(()=>{ window.scrollTo(0,0); requestAnimationFrame(()=>window.scrollTo(0,0)); },[openId]);
+  React.useEffect(()=>{ window.scrollTo(0,0); requestAnimationFrame(()=>window.scrollTo(0,0)); },[openId, work && work.id, work && work.n]);
   function markSeen(){ const n=Date.now(); setSeenAt(n); try{ localStorage.setItem(LE_SEEN_KEY,String(n)); }catch(e){} }
   const item = openId && items.find(i=>i.id===openId);
+  const workItem = work && items.find(i=>i.id===work.id);
+  if(workItem) return <div className="rise"><LeTaskWork key={work.id+'#'+work.n} item={workItem} n={work.n} role={role} flash={flash}
+    backLabel={work.back==='tasks'?'Back to Tasks':null} onBack={()=>{ if(work.back==='tasks'){ setWork(null); setPage('tasks'); } else setWork(null); }}/></div>;
   const archived = items.filter(i=>i.hold || i.stage==='complete').length;
 
   const actions = (
     <React.Fragment>
-      <button className="btn btn-secondary" onClick={()=>setDrawer('archive')}><Icon name="archive" size={15}/>Archive<span className="muted" style={{fontWeight:'var(--weight-medium)'}}>{archived}</span></button>
+      <button className="btn btn-secondary" onClick={()=>setDrawer('archive')}><Icon name="archive" size={15}/>Archive</button>
       <LeToolsMenu setPage={setPage} openTool={setTool}/>
-      <button className="btn btn-secondary" onClick={()=>setDrawer('team')}><Icon name="users" size={15}/>My team<Icon name="chevron_right" size={14}/></button>
+      {role!=='translator' && <button className="btn btn-secondary" onClick={()=>setDrawer('team')}><Icon name="users" size={15}/>My team</button>}
       <button className="btn btn-primary" onClick={()=>setCreating(true)}><Icon name="plus" size={16} sw={2.2}/>New request</button>
     </React.Fragment>
   );
@@ -1676,18 +1969,74 @@ function LE2Workspace({setPage, flash, role}){
       {item
         ? <LeDetail item={item} items={items} role={role} onBack={()=>setOpenId(null)} flash={flash}/>
         : <LeQueue items={items} role={role} onOpen={setOpenId} seenAt={seenAt} markSeen={markSeen} flash={flash}/>}
-      {drawer==='archive' && <LeArchive items={items} onClose={()=>setDrawer(null)} onOpen={id=>{ setDrawer(null); setOpenId(id); }} flash={flash}/>}
-      {drawer==='team' && <LeTeam items={items} onClose={()=>setDrawer(null)}/>}
+      {drawer==='archive' && <LeArchive items={items} role={role} onClose={()=>setDrawer(null)} onOpen={id=>{ setDrawer(null); setOpenId(id); }} flash={flash}/>}
+      {drawer==='team' && <LeTeam items={items} onClose={()=>setDrawer(null)} onOpen={id=>{ setDrawer(null); setOpenId(id); }} flash={flash}/>}
       {tool==='transversion' && <TransversionModal onClose={()=>setTool(null)} flash={flash}/>}
       {creating && <SendToTranslatorModal source={{key:'manual:'+Date.now(), kind:'Document', title:'', caseId:'22-1187'}}
         onClose={()=>setCreating(false)} onSent={r=>{ setCreating(false); flash&&flash('Request '+r.id+' added to the queue'); }}/>}
     </div>
   );
 }
+// D-094: a board card opens its task at its step: editable if it's yours, read-only otherwise (the editor decides). Back returns to Tasks.
+function leOpenTask(id, n, setPage){
+  window.__le2Work = {id, n, back:'tasks'};
+  (setPage || window.__setPage)('le2');
+  setTimeout(()=>window.dispatchEvent(new CustomEvent('le2:work')),0);
+}
 function leOpenRequest(id, setPage){
   window.__le2Open = id || null;
   (setPage || window.__setPage)('le2');
   setTimeout(()=>window.dispatchEvent(new CustomEvent('le2:open')),0);
+}
+
+// D-094: Details on a Language Exploitation board card — this task, the request, recent activity
+function LeCardDetails({card, onClose}){
+  const items = useLeItems();
+  const r = items.find(i=>i.id===card.req);
+  if(!r) return null;
+  const t = r.tasks.find(x=>x.n===card.n) || {};
+  const due = leBoardDue(t.stage==='complete'?null:r.dueAt);
+  const col = ((WF.translation.cols||[]).find(c=>c.id===leBoardCol(t))||{}).label;
+  const multi = r.tasks.length>1;
+  const mine = leTaskOwner(t)===LE_ME;
+  const sec = (title, children)=>(
+    <section style={{padding:'var(--space-4) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
+      <h3 className="eyebrow" style={{margin:'0 0 var(--space-2-5)'}}>{title}</h3>{children}
+    </section>);
+  const row = (k,v)=>v ? <div style={{display:'flex',gap:'var(--space-3)',fontSize:'var(--text-sm)',padding:'var(--space-1) 0'}}><span className="muted" style={{width:110,flex:'none'}}>{k}</span><span style={{flex:1,minWidth:0,overflowWrap:'anywhere'}}>{v}</span></div> : null;
+  const person = id=>id && LE_TEAM_BY_ID[id] ? <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-2)'}}><LeAvatar id={id} size={20}/>{LE_TEAM_BY_ID[id].name}</span> : <span className="muted">Not assigned</span>;
+  const steps = leSteps(r.rtype);
+  const open = ()=>{ onClose(); r.rtype==='interpretation' ? leOpenRequest(r.id) : leOpenTask(r.id, t.n); };
+  const hist = [...(r.history||[])].reverse().slice(0,4);
+  return (
+    <LeDrawer title={r.title} sub={r.id+' · '+TR_TYPES[r.rtype].label+(multi?' · Task '+t.n+' of '+r.tasks.length:'')} lead={<LeTypeIcon rt={r.rtype}/>} onClose={onClose} width={480}
+      head={<div style={{display:'flex',gap:'var(--space-2)',padding:'var(--space-3) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
+        <button className="btn btn-primary" onClick={open}>{mine && t.stage!=='complete' ? 'Continue working' : 'Open task'}<Icon name="arrow_right" size={15}/></button>
+        <button className="btn btn-secondary" onClick={()=>{ onClose(); leOpenRequest(r.id); }} title="Every part, the requester, history and manager actions">View full request</button>
+      </div>}>
+      {sec('This task', <>
+        {row('Step', col ? col+' · since '+leSinceLabel(leStageAt(r, t)) : null)}
+        {multi && row('Part', leRange(r, t.start, t.end))}
+        {row('Due', due ? <span style={{color:due.color,fontWeight:due.weight}}>{due.label}</span> : t.stage==='complete' ? 'Complete' : '—')}
+        {t.stage!=='complete' && r.rtype!=='interpretation' && row('Progress', (t.progress||0)+'%')}
+        {steps.map(st=><React.Fragment key={st.field}>{row(st.label, person(t[st.field]))}</React.Fragment>)}
+        {!mine && t.stage!=='complete' && <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-2)'}}>You’re not on this step, so the task opens read-only.</div>}
+      </>)}
+      {sec('Request', <>
+        {row('Language', r.lang+' → English')}
+        {row('Scope', leScope(r))}
+        {row('Priority', ({flash:'Flash', priority:'Priority', routine:'Routine'})[r.priority])}
+        {row('Size', typeof leTotalLabel==='function' ? leTotalLabel(r) : null)}
+        {row('Requested by', r.from)}
+        {row('Case', r.caseId)}
+        {row('Requested', r.createdAt ? leSinceLabel(r.createdAt) : null)}
+        {row('Instructions', r.note)}
+      </>)}
+      {hist.length>0 && sec('Recent activity', <ul style={{listStyle:'none',margin:0,padding:0,display:'flex',flexDirection:'column',gap:'var(--space-2)'}}>
+        {hist.map((h,k)=><li key={k} style={{fontSize:'var(--text-sm)'}}>{h.what}<div className="muted" style={{fontSize:'var(--text-xs)'}}>{(LE_TEAM_BY_ID[h.who]||{name:'Someone'}).name} · {leAgo(h.t)}</div></li>)}
+      </ul>)}
+    </LeDrawer>
+  );
 }
 
 // dashboard panel for the Translation Manager role
@@ -1713,9 +2062,9 @@ function LeAssignPanel({setPage}){
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>{i.lang} team · {leTotalLabel(i)} · from {i.from}</div>
           </div>
           <LeStatus r={i}/>
-          <TrPill map={TR_PRIORITY} k={i.priority}/>
+          <TrPriority k={i.priority}/>
           <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)',color:d.tone,width:90,textAlign:'right'}}>{d.label}</span>
-          <button className="btn btn-primary" onClick={()=>open(i.id)}>Assign</button>
+          <button className="btn btn-primary" onClick={()=>open(i.id)}><Icon name="user" size={15}/>Assign</button>
         </div>
       ); })}
       {un.length===0 && <div className="muted" style={{padding:'var(--space-5) var(--space-5)',fontSize:'var(--text-sm)'}}>Everything is assigned.</div>}
@@ -1725,6 +2074,37 @@ function LeAssignPanel({setPage}){
 
 // ---------- tasks on the Tasks page and in My tasks ----------
 // every task someone is working on becomes a card in a "Translation" workflow
+// D-065 board columns: Assigned (not started) · In work · In QC · Finalize · Complete
+function leBoardCol(t){
+  const started = t.started || (t.progress||0)>0;
+  return t.stage==='complete' ? 'complete' : t.stage==='format' ? 'finalize' : t.stage==='qc' ? 'qc'
+    : t.stage==='session' || t.stage==='notes' || (t.stage==='translation' && started) ? 'work' : 'assigned';
+}
+const LE_SCOPE_LABEL = {gist:'Gist / Summary', partial:'Partial', full:'Full'};
+const LE_SEED_SCOPE = {'LX-2054':'partial', 'LX-2058':'gist', 'LX-2062':'partial'};   // demo requests made before scope was asked
+const leScope = r=>LE_SCOPE_LABEL[r.scope || LE_SEED_SCOPE[r.id] || 'full'];
+// when a task reached its current step: stamped on change; older tasks fall back to the request's latest activity
+function leStageAt(r, t){
+  if(t.stageAt) return t.stageAt;
+  if(t.stage==='complete' && t.completedAt) return t.completedAt;
+  const h = r.history||[]; return h.length ? h[h.length-1].t : r.createdAt;
+}
+// D-094: board due line. Red overdue · orange under 48 hours · gray 2 days or more
+function leBoardDue(dueAt){
+  if(!dueAt) return null;
+  const d = dueAt-Date.now();
+  if(d<0){ const a=-d; return {label:'Overdue '+(a<H ? Math.max(1,Math.round(a/60e3))+'m' : a<D ? Math.round(a/H)+'h' : Math.round(a/D)+'d'), color:'var(--destructive-hover)', weight:500}; }
+  const v = d<H ? Math.max(1,Math.round(d/60e3))+'m' : d<2*D ? Math.round(d/H)+'h' : Math.round(d/D)+'d';
+  return d<2*D ? {label:'Due in '+v, color:'var(--cat-orange)', weight:500} : {label:'Due in '+v, color:'var(--muted-foreground)', weight:400};
+}
+// everyone on a task, in step order
+const leTaskPeople = t=>[t.assignee, t.qc, t.fmt].filter((x,i,a)=>x && a.indexOf(x)===i);
+function leSinceLabel(t){
+  const d = new Date(t), today = new Date(); const y = new Date(); y.setDate(today.getDate()-1);
+  const time = d.toLocaleTimeString('en-US',{hour:'numeric', minute:'2-digit'});
+  const day = d.toDateString()===today.toDateString() ? 'Today' : d.toDateString()===y.toDateString() ? 'Yesterday' : d.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'});
+  return day+', '+time;
+}
 function leTaskCards(items){
   const out = [];
   items.forEach(r=>{
@@ -1732,12 +2112,14 @@ function leTaskCards(items){
     r.tasks.forEach(t=>{
       const who = leTaskOwner(t) || (t.stage==='complete' ? t.assignee : null);
       if(!who) return;
-      const due = leDue(r), soon = r.dueAt && r.dueAt-Date.now()<D;
-      const st = LE_STEP_BY_STAGE[t.stage];
-      const w = ['translation','scheduled','session','notes'].includes(t.stage) ? 'work' : t.stage;
-      out.push({ id:r.id+'·'+t.n, le:true, req:r.id, wf:'translation', w, g:t.stage==='complete'?'done':'in_progress',
+      const due = leDue(r), soon = r.dueAt && r.dueAt>=Date.now() && r.dueAt-Date.now()<D;
+      const w = leBoardCol(t);
+      out.push({ id:r.id+'·'+t.n, le:true, req:r.id, n:t.n, wf:'translation', w, g:t.stage==='complete'?'done':'in_progress',
         title:r.title+(r.tasks.length>1?' — '+leRange(r,t.start,t.end):''),
         desc:TR_TYPES[r.rtype].label+' · '+leIn(t.stage, r.rtype)+(r.tasks.length>1?' · Task '+t.n+' of '+r.tasks.length:''),
+        file:r.title, part:r.tasks.length>1?{n:r.tasks.findIndex(x=>x.n===t.n)+1, of:r.tasks.length, range:leRange(r,t.start,t.end)}:null,
+        typeLabel:TR_TYPES[r.rtype].label, rtype:r.rtype, lang:r.lang, scope:leScope(r), people:leTaskPeople(t).length?leTaskPeople(t):[who],
+        stageAt:leStageAt(r, t), dueAt:t.stage==='complete'?null:r.dueAt,
         who, pri:r.priority==='flash'?'urgent':r.priority==='priority'?'high':null, due:t.stage==='complete'?'':due.label.replace('Due in ','in '),
         tone:soon&&t.stage!=='complete'?'today':null, done:t.stage==='complete', doneDate:t.completedAt?leAgo(t.completedAt):'', mine:who==='tyler' });
     });
@@ -1745,10 +2127,9 @@ function leTaskCards(items){
   return out;
 }
 function useLeTaskCards(){ const items = useLeItems(); return React.useMemo(()=>leTaskCards(items),[items]); }
-if(typeof WF!=='undefined' && !WF.translation){
-  WF.translation = {label:'Language requests', icon:'ws_language', color:'var(--primary)', tint:'var(--primary-tint)',
-    cols:[{id:'work',label:'Translation'},{id:'qc',label:'QC'},{id:'format',label:'Formatting'},{id:'complete',label:'Complete',tail:true}]};
-  if(typeof WF_ORDER!=='undefined' && Array.isArray(WF_ORDER)) WF_ORDER.push('translation');
+if(typeof WF!=='undefined'){
+  WF.translation = {label:'Language Exploitation', icon:'ws_language', color:'var(--primary)', tint:'var(--primary-tint)',
+    cols:[{id:'assigned',label:'Assigned'},{id:'work',label:'In work'},{id:'qc',label:'In QC'},{id:'finalize',label:'Finalize'},{id:'complete',label:'Complete',tail:true}]};
 }
 
-Object.assign(window, { LE2Workspace, LeAssignPanel, useLeItems, useLeTaskCards, leOpenRequest, LE_TEAM });
+Object.assign(window, { leOpenTask, LeCardDetails, leBoardDue, leSinceLabel, LeLeaveDialog, useLeLeave, leLeaveLoad, leLeaveRange, LE_LEAVE_TYPES, leIso, leTaskOwner, leDue, LE_DATE, LE_TEAM_BY_ID, LE_ME, LE2Workspace, LeAssignPanel, useLeItems, useLeTaskCards, leOpenRequest, LE_TEAM });
