@@ -1,4 +1,4 @@
-// le2.jsx — Language Exploitation
+// le2.jsx — Language Support
 // An investigator marks a file Valuable and requests a translation. The request lands here, routed to
 // the team for that language. A Translation Manager turns the request into one or more TASKS — the whole
 // file, or split into parts (page / time / message ranges, or equal splits). Each task has its own
@@ -609,7 +609,7 @@ function LeArchive({items, onClose, onOpen, flash, role}){
           empty={<div className="card"><EmptyState icon="archive" title={q?'No requests match':'Nothing here'}>{q?'Try another search.':{completed:'Completed requests show here.', cancelled:'No requests have been cancelled.', stopped:'No work has been stopped.'}[tab]}</EmptyState></div>}
           cells={i=>({
             file:<QueueTitle lead={<LeTypeIcon rt={i.rtype} size={32}/>} title={<LeFileName name={i.title} file={i.rtype!=='interpretation'}/>} titleAttr={i.title} onOpen={()=>onOpen(i.id)}
-              meta={<>{i.id} · {leLangPair(i)}{i.tasks.length>1?' · '+i.tasks.length+' tasks':''}{people(i)?' · '+people(i):''}</>}/>,
+              meta={<>{i.id}{i.rtype!=='interpretation' && <> · <FileUid name={i.title}/></>} · {leLangPair(i)}{i.tasks.length>1?' · '+i.tasks.length+' tasks':''}{people(i)?' · '+people(i):''}</>}/>,
             when: tab==='completed'
               ? <QueueDate at={doneAt(i)?LE_DATE(doneAt(i)):'—'} sub={doneAt(i)?leAgo(doneAt(i)):null}/>
               : <QueueDate at={i.heldAt?LE_DATE(i.heldAt):'—'} sub={byWho(i)?'by '+byWho(i):i.heldAt?leAgo(i.heldAt):null}/>,
@@ -1087,7 +1087,7 @@ function LeQueue({items, role, onOpen, seenAt, markSeen, flash}){
           return {
             file:<QueueTitle lead={<LeTypeIcon rt={r.rtype}/>} title={<LeFileName name={r.title} file={r.rtype!=='interpretation'}/>} titleAttr={r.title} onOpen={()=>go(r.id)}
               meta={<>{TR_TYPES[r.rtype].label} · {r.rtype==='interpretation' && r.session ? r.session.mode+' · '+LE_DATE(r.session.when)+', '+new Date(r.session.when).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · '+r.session.duration+' min'
-                : r.kind+' · '+(leUnits(r).type==='time'?leClock(leUnits(r).total):leTotalLabel(r))} · {r.id}{split?' · '+r.tasks.length+' tasks':''}</>}/>,
+                : r.kind+' · '+(leUnits(r).type==='time'?leClock(leUnits(r).total):leTotalLabel(r))} · {r.id}{r.rtype!=='interpretation' && <> · <FileUid name={r.title}/></>}{split?' · '+r.tasks.length+' tasks':''}</>}/>,
             lang:<span style={{fontSize:'var(--text-sm)'}}>{leLangPair(r)}</span>,
             pri:<TrPriority k={r.priority}/>,
             who:<div style={{fontSize:'var(--text-sm)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={names(r.owners)}>{names(r.owners)||<span className="muted">—</span>}</div>,
@@ -1893,7 +1893,7 @@ function LeDetail({item, items, role, onBack, flash}){
               {/* file header, as in the search-results viewer */}
               <div style={{padding:'var(--space-3-5) var(--space-5)',borderBottom:'1px solid var(--border)'}}>
                 <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',display:'flex',minWidth:0}}><LeFileName name={item.title}/></div>
-                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)'}}>Case {item.caseId} › {item.kind} · {leTotalLabel(item)}</div>
+                <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)',display:'flex',alignItems:'center',gap:'var(--space-1)',flexWrap:'wrap'}}>{item.rtype!=='interpretation' && <><FileUid name={item.title} copy/> · </>}Case {item.caseId} › {item.kind} · {leTotalLabel(item)}</div>
               </div>
               <div style={{flex:1,display:'flex',minHeight:0}}>
                 <RxViewer r={r} q="" showList={showList} setShowList={setShowList} showDetails={showDetails} setShowDetails={setShowDetails} req={reqStub} plainOriginal/>
@@ -1963,7 +1963,7 @@ function LE2Workspace({setPage, flash, role}){
 
   return (
     <div className="rise">
-      <PageHeader title="Language Exploitation" setPage={setPage} tourRoot="ws-header" tour="ws-title" tourAction="ws-action"
+      <PageHeader title="Language Support" setPage={setPage} tourRoot="ws-header" tour="ws-title" tourAction="ws-action"
         crumbs={item ? [{label:'Queue', onClick:()=>setOpenId(null)}, {label:item.id}] : [{label:'Queue'}]}
         wide={!!item} action={actions}/>
       {item
@@ -1989,7 +1989,7 @@ function leOpenRequest(id, setPage){
   setTimeout(()=>window.dispatchEvent(new CustomEvent('le2:open')),0);
 }
 
-// D-094: Details on a Language Exploitation board card — this task, the request, recent activity
+// D-094: Details on a Language Support board card — this task, the request, recent activity
 function LeCardDetails({card, onClose}){
   const items = useLeItems();
   const r = items.find(i=>i.id===card.req);
@@ -2023,6 +2023,7 @@ function LeCardDetails({card, onClose}){
         {!mine && t.stage!=='complete' && <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-2)'}}>You’re not on this step, so the task opens read-only.</div>}
       </>)}
       {sec('Request', <>
+        {row('File ID', <FileUid name={r.title} copy/>)}
         {row('Language', r.lang+' → English')}
         {row('Scope', leScope(r))}
         {row('Priority', ({flash:'Flash', priority:'Priority', routine:'Routine'})[r.priority])}
@@ -2128,7 +2129,7 @@ function leTaskCards(items){
 }
 function useLeTaskCards(){ const items = useLeItems(); return React.useMemo(()=>leTaskCards(items),[items]); }
 if(typeof WF!=='undefined'){
-  WF.translation = {label:'Language Exploitation', icon:'ws_language', color:'var(--primary)', tint:'var(--primary-tint)',
+  WF.translation = {label:'Language Support', icon:'ws_language', color:'var(--primary)', tint:'var(--primary-tint)',
     cols:[{id:'assigned',label:'Assigned'},{id:'work',label:'In work'},{id:'qc',label:'In QC'},{id:'finalize',label:'Finalize'},{id:'complete',label:'Complete',tail:true}]};
 }
 

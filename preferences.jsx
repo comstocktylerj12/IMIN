@@ -162,7 +162,7 @@ function PreferencesPage({ setPage }) {
             <Sub t="Behavior" />
             <PrefRow label="Start page" desc="Where IMIN opens when you sign in." htmlFor="pf-start">
               <PrefSelect id="pf-start" value={p.startPage} onChange={(v) => set({ startPage: v })}
-                options={[['dashboard', 'Dashboard'], ['tasks', 'Tasks'], ['explore', 'Content Explorer'], ['review', 'File Triage'], ['le2', 'Language Exploitation']]} />
+                options={[['dashboard', 'Dashboard'], ['tasks', 'Tasks'], ['explore', 'Content Explorer'], ['review', 'File Triage'], ['le2', 'Language Support']]} />
             </PrefRow>
             <PrefRow label="Default sort order" desc="How lists and queues are sorted until you change it." htmlFor="pf-sort">
               <PrefSelect id="pf-sort" value={p.sort} onChange={(v) => set({ sort: v })}
@@ -226,7 +226,7 @@ function PreferencesPage({ setPage }) {
             <PrefRow label="Details panel starts on" htmlFor="pf-tab">
               <PrefSelect id="pf-tab" value={p.detailsTab} onChange={(v) => set({ detailsTab: v })} options={[['meta', 'Metadata'], ['comments', 'Comments'], ['history', 'History']]} />
             </PrefRow>
-            <Sub t="Triage and Language Exploitation" />
+            <Sub t="Triage and Language Support" />
             <PrefRow label="After coding a file" desc="Go straight to the next file that hasn’t been reviewed.">
               <PrefSwitch on={p.triageNext} onChange={(v) => set({ triageNext: v })} label="Go to next unreviewed file" />
             </PrefRow>

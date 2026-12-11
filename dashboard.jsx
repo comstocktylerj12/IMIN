@@ -445,7 +445,7 @@ const WORK_KIND = {
   lefmt:   { icon: 'text',         label: '',                      action: 'Format' },
   leassign:{ icon: 'user_plus',    label: '',                      action: 'Assign' },
 };
-// language roles: built live from the Language Exploitation store
+// language roles: built live from the Language Support store
 function useLeRoleWork(role, setPage) {
   const cards = typeof useLeTaskCards !== 'undefined' ? useLeTaskCards() : [];
   const items = typeof useLeItems !== 'undefined' ? useLeItems() : [];

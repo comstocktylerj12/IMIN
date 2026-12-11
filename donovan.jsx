@@ -20,7 +20,7 @@ const DONOVAN_KB = {
       [/new|since|changed/, 'Two requests landed in the last few hours: the Arabic Port Said call (flash, due in about 2 hours) and the French Lyon wire email (priority). Both still need a linguist.'],
       [/capacity|available|free|team/, 'Lucía F. and Hannah W. have the most room. Dmitri S. is near capacity, and Yusuf R. is on leave. Open View team for the full picture.'],
     ],
-    summary: 'the Language Exploitation queue',
+    summary: 'the Language Support queue',
   },
   translatorDash: {
     sugg: ['Which request is due first?', 'What does flash priority mean?', 'Summarize what’s in my queue'],

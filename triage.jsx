@@ -293,7 +293,7 @@ function TgQueue({s, reviewer, role, flash, go, initialTab}){
                 file:<QueueTitle lead={<QueueTile icon={g?'layers':(TG_KIND_ICON[f0.kind]||'file')} label={g?'Group':kindLabel(f0.kind)} color={g?'var(--primary)':undefined} tint={g?'var(--primary-tint)':undefined}/>}
                   title={g?g.name:f0.title} titleAttr={g?g.name:f0.title} onOpen={()=>openSubject(sub)}
                   meta={g ? <span title={names}>{sub.files.length} files · {names}</span>
-                          : <>{kindLabel(f0.kind)} · {f0.id}{pkg && <> · In <button className="linkish tg-link" onClick={()=>showPkg(pkg)}>{pkg.name}</button></>}</>}/>,
+                          : <>{kindLabel(f0.kind)} · <FileUid name={f0.title}/>{pkg && <> · In <button className="linkish tg-link" onClick={()=>showPkg(pkg)}>{pkg.name}</button></>}</>}/>,
                 type:<span className="attr">Type {f0.valType}</span>,
                 author:<span style={{fontSize:'var(--text-sm)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',display:'block'}}>{author(sub)}</span>,
                 added:<QueueDate at={tgDate(added).replace(/, \d{4}$/,'')} sub={tgAgo(added)}/>,
@@ -752,6 +752,7 @@ function TgJustify({s, subjectKey, reviewer, flash, go, setPage}){
       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-3) var(--space-4)',borderBottom:'1px solid var(--border)'}}>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.title}</div>
+          <FileUid name={r.title} copy/>
           <div className="muted" style={{fontSize:'var(--text-xs)',fontFamily:'var(--font-mono)'}}>{(r.path||[]).join(' › ')}</div>
         </div>
         {sub.files.length>1 && <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1)'}}>

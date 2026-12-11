@@ -257,6 +257,10 @@ function ResultsPage({query, setPage, onSearch}){
   const typeCount = t => Math.max(t.id==='all'?0:3, Math.round(t.n*scale));
 
   let list = all;
+  // D-115: a file ID typed or pasted into search finds that one file
+  const byUid = isFileUid(q) ? all.filter(r=>fileUid(r.title)===String(q).trim().toUpperCase()) : [];
+  if(byUid.length) list = byUid;
+  React.useEffect(()=>{ if(byUid.length===1) setOpenId(byUid[0].id); },[q]);
   if(tab!=='all' && tab!=='overview') list = list.filter(r=>r.type===tab);
   // file kinds from folder details (Documents, Videos…) narrow the list to those result types
   const kindIds = ftypes.map(f=>(RESULT_TYPES.find(t=>t.label===f)||{}).id).filter(Boolean);
@@ -516,7 +520,7 @@ function RxCard({r, q, status, bulk, selected, onSelect, onOpen, flags, setFlags
         <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:selected?'var(--accent)':'var(--foreground)',margin:'var(--space-1) 0 var(--space-1-5)',letterSpacing:'-.01em'}}><button onClick={e=>{e.stopPropagation();onOpen();}} style={{border:0,background:'transparent',padding:0,margin:0,font:'inherit',color:'inherit',textAlign:'left',cursor:'pointer'}}>{r.title}</button></div>
         <div style={{fontSize:'var(--text-sm)',lineHeight:1.55,color:'var(--secondary-foreground)'}}>{hl(r.snippet,q)}</div>
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginTop:'var(--space-2)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)',flexWrap:'wrap'}}>
-          <span>{PEOPLE[r.who].name.split(' ')[0]}</span><span aria-hidden="true">·</span><span>{r.time}</span><span aria-hidden="true">·</span><span>{r.size}</span>
+          <FileUid name={r.title}/><span aria-hidden="true">·</span><span>{PEOPLE[r.who].name.split(' ')[0]}</span><span aria-hidden="true">·</span><span>{r.time}</span><span aria-hidden="true">·</span><span>{r.size}</span>
           {r.dims && <React.Fragment><span aria-hidden="true">·</span><span>{r.dims}</span></React.Fragment>}
           {r.lang && <React.Fragment><span aria-hidden="true">·</span><span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1)'}}><Icon name="translate" size={12}/>{r.lang}</span></React.Fragment>}
           {m && <React.Fragment><span aria-hidden="true">·</span><span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1)',color:'var(--secondary-foreground)'}}><Icon name={m.icon} size={12}/>{m.label}</span></React.Fragment>}
@@ -541,7 +545,7 @@ function RxCompact({r, q, active, status, onOpen, flags, setFlags, fmap, setFmap
           <RxStatus s={status}/>
         </div>
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',marginTop:'var(--space-1)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)'}}>
-          <span>{PEOPLE[r.who].name.split(' ')[0]}</span><span>·</span><span>{r.time}</span><span>·</span><span>{r.size}</span>
+          <FileUid name={r.title}/><span>·</span><span>{PEOPLE[r.who].name.split(' ')[0]}</span><span>·</span><span>{r.time}</span>
           <div style={{flex:1}}></div>
           <FlagMenu rid={r.id} flags={flags} setFlags={setFlags} fmap={fmap} setFmap={setFmap} size="sm"/>
         </div>
@@ -560,6 +564,7 @@ function RxGrid({r, status, bulk, selected, onSelect, onOpen}){
       </div>
       <div style={{padding:'var(--space-2-5) var(--space-3)'}}>
         <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',color:selected?'var(--accent)':undefined}}>{r.title}</div>
+        <FileUid name={r.title} style={{marginTop:'var(--space-0-5)'}}/>
         <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)'}}>{r.time} · {r.size}</div>
       </div>
     </div>
@@ -577,7 +582,7 @@ function RxTable({list, status, bulk, sel, toggleSel, onOpen}){
           <tr key={r.id} onClick={()=>bulk?toggleSel(r.id):onOpen(r.id)} aria-selected={bulk?sel.includes(r.id):undefined} style={{cursor:'pointer',background:sel.includes(r.id)?'var(--accent-subtle)':'transparent'}}
             onMouseEnter={e=>{ if(!sel.includes(r.id)) e.currentTarget.style.background='var(--background)'; }} onMouseLeave={e=>{ if(!sel.includes(r.id)) e.currentTarget.style.background='transparent'; }}>
             {bulk&&<td style={td}><input type="checkbox" checked={sel.includes(r.id)} onChange={()=>toggleSel(r.id)} onClick={e=>e.stopPropagation()} aria-label={'Select '+r.title} style={{accentColor:'var(--accent)'}}/></td>}
-            <td style={{...td,color:'var(--foreground)',fontWeight:'var(--weight-semibold)'}}><span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-2)'}}><Icon name={TYPE_ICON[r.type]||'file'} size={15} style={{color:'var(--muted-foreground)'}}/>{r.title}</span></td>
+            <td style={{...td,color:'var(--foreground)',fontWeight:'var(--weight-semibold)'}}><span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-2)'}}><Icon name={TYPE_ICON[r.type]||'file'} size={15} style={{color:'var(--muted-foreground)'}}/>{r.title}<FileUid name={r.title}/></span></td>
             <td style={{...td,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}>{r.path.join(' / ')}</td>
             <td style={td}>{PEOPLE[r.who].name}</td><td style={td}>{r.time}</td><td style={td}>{r.size}</td>
             <td style={td}>{(status[r.id]||'unprocessed')==='unprocessed'?<span className="muted">Unprocessed</span>:<RxStatus s={status[r.id]}/>}</td>
@@ -923,7 +928,7 @@ function RxUnvalueModal({r, to, val, onClose, onConfirm}){
             <h2 id="rx-unval-t" style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',margin:'var(--space-1) 0 var(--space-1-5)'}}>{toNot?'Change to No value?':to==='blocked'?'Block a valuable file?':'Remove Valuable from this file?'}</h2>
             <div id="rx-unval-d" style={{fontSize:'var(--text-base)',lineHeight:1.55,color:'var(--secondary-foreground)'}}>
               <p style={{margin:'0 0 var(--space-2)'}}><b style={{color:'var(--foreground)',fontWeight:'var(--weight-semibold)'}}>{r.title}</b> will be taken out of the review queue{val?' and its Type '+val.type+' reasons will be cleared':(/ files?$/.test(r.title)?' and lose their Valuable reasons':'')}.</p>
-              <p style={{margin:0}}>Any translation already requested for it stays open. Cancel it in Language Exploitation if it’s no longer needed.</p>
+              <p style={{margin:0}}>Any translation already requested for it stays open. Cancel it in Language Support if it’s no longer needed.</p>
             </div>
           </div>
         </div>
@@ -1035,7 +1040,7 @@ function RxDetails({r, q, status, val, history, flags, fmap, tab, setTab, extraT
       <div style={{flex:1,overflowY:'auto'}}>
         {extraTabs.filter(t=>t.id===tab).map(t=><React.Fragment key={t.id}>{t.render()}</React.Fragment>)}
         {tab==='meta' && <React.Fragment>
-          {sec('file','File',<React.Fragment>{row('Name',r.title)}{row('Type',ext)}{row('Size',r.size)}{row('Source',r.path[0])}{row('Path','/'+r.path.slice(1).join('/')+'/',true)}{r.lang&&row('Language',r.lang)}</React.Fragment>)}
+          {sec('file','File',<React.Fragment>{row('File ID',<FileUid name={r.title} copy/>)}{row('Name',r.title)}{row('Type',ext)}{row('Size',r.size)}{row('Source',r.path[0])}{row('Path','/'+r.path.slice(1).join('/')+'/',true)}{r.lang&&row('Language',r.lang)}</React.Fragment>)}
           {sec('people','People',<React.Fragment>{row('Author',PEOPLE[r.who].name)}{row('Modified',r.time)}</React.Fragment>)}
           {sec('cls','Classification',<React.Fragment>
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>Topics</div>

@@ -143,7 +143,7 @@ const ICON_MEANINGS = [
   ['grid','Dashboard / overview'],['files','Several files'],['bulb','Idea / research'],['transversion','Transversion'],['autonomous','Autonomous run'],
   ['split','Split'],['copy','Copy / duplicates'],['sheet','Spreadsheet'],['layout','Page layout'],['archive','Archive / zip'],['undo','Send back / undo / reset'],
   ['link','Linked / connected'],['clock','Pending review'],
-  ['ws_clearance','Workspace: Clearance'],['ws_memos','Workspace: Memos'],['ws_briefings','Workspace: Briefing Books'],['ws_language','Workspace: Language Exploitation'],
+  ['ws_clearance','Workspace: Clearance'],['ws_memos','Workspace: Memos'],['ws_briefings','Workspace: Briefing Books'],['ws_language','Workspace: Language Support'],
   ['ws_knowledge','Workspace: Knowledge Share'],['ws_upload','Workspace: Data Upload'],['ws_teams','Workspace: Teams'],['ws_requests','Workspace: Requests'],
   ['ws_triage','Workspace: Triage'],['ws_content','Workspace: Content'],
 ];
@@ -334,7 +334,7 @@ function Guide(){
           <p className="muted" style={{fontSize:'var(--text-xs)'}}><b>Chip</b> — <Code>.chip</Code>: interactive only (toggles, filters, removable tokens). 6px corners, 28px, 12px medium. Selected = accent. No icons; the remove × is the one exception. A control that opens a menu is a button, not a chip.</p>
         </Sec>
 
-        <Sec id="queue" title="Queue" lead="The one work-queue layout, from Language Exploitation: toolbar with search on the right, then one card per row. Just enough columns to pick what to open.">
+        <Sec id="queue" title="Queue" lead="The one work-queue layout, from Language Support: toolbar with search on the right, then one card per row. Just enough columns to pick what to open.">
           <SgQueueDemo/>
           <p className="muted" style={{fontSize:'var(--text-xs)'}}><Code>Queue</Code>, <Code>QueueToolbar</Code>, <Code>QueueTitle</Code>, <Code>QueueTile</Code>, <Code>QueueDate</Code> in queue.jsx. One action per row (navy when it waits on you) plus a ⋮ menu. Columns with <Code>hide</Code> drop out as the queue narrows.</p>
         </Sec>

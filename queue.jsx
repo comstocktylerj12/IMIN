@@ -1,5 +1,5 @@
 // ---------- Queue: the one queue layout (D-038) ----------
-// Taken from Language Exploitation's queue so every work queue reads the same:
+// Taken from Language Support's queue so every work queue reads the same:
 //   toolbar (scope SegControl + filters on the left, search on the right) → light column header → one card per row.
 // Rows show just enough to choose what to open: a title cell (icon tile, name, one muted meta line) and a few short columns.
 // Each row has one action button and, if needed, a ⋮ menu. Columns with `hide` drop out when the queue is narrower than that width.

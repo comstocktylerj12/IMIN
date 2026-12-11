@@ -140,7 +140,7 @@ function TasksPage({ openCreate, openTask, openRun, flash, role, glyph='diamond'
   },[]);
 
   // scope filter (Only Mine / My Teams) is independent of the workflow chips
-  // translation tasks from Language Exploitation join the board as their own workflow
+  // translation tasks from Language Support join the board as their own workflow
   const leCards = (typeof useLeTaskCards !== 'undefined') ? useLeTaskCards() : [];
   const tgCards = (typeof useTgTaskCards !== 'undefined') ? useTgTaskCards() : [];
   // D-065: the older sample workflows (press, brief, privilege…) have no workspace yet, so their tasks aren't shown
@@ -156,7 +156,7 @@ function TasksPage({ openCreate, openTask, openRun, flash, role, glyph='diamond'
   const cols = WF[wf].cols;
   const colKey = 'w';
   const wfTasks = scoped.filter((t) => t.wf === wf);
-  // D-108: filters (the shared FilterPopover). Language Exploitation: language, person, request type, due; File Triage: person, kind
+  // D-108: filters (the shared FilterPopover). Language Support: language, person, request type, due; File Triage: person, kind
   const [filt, setFilt] = React.useState({});
   React.useEffect(() => { setFilt({}); }, [wf]);
   const dueBand = (t) => !t.dueAt ? null : t.dueAt < Date.now() ? 'overdue' : t.dueAt - Date.now() < 48 * 3600e3 ? 'soon' : 'later';
@@ -359,7 +359,7 @@ function WFCard({ t, dragId, setDragId, setOverCol }) {
 
 }
 
-// D-094/D-095: Language Exploitation card. ID · request type + Details · file name (opens the task at its step) · part, if split ·
+// D-094/D-095: Language Support card. ID · request type + Details · file name (opens the task at its step) · part, if split ·
 // when it reached this step · Language · Scope · dotted rule · people (one: avatar + name; more: stacked) and the due line
 // (red overdue, orange < 48h, gray 2d+). Parts of a split request at the same step stack (LEStack); a part elsewhere still says "Part 2 of 3".
 function leGroups(list) {
@@ -404,6 +404,7 @@ function LECard({ t }) {
       <LETop t={t} onDetails={() => setDetails(true)} />
       <button type="button" className="kcard__title" onClick={open}
         title={t.mine ? 'Open your task' : 'Open task (read-only)'}>{t.file}</button>
+      <div className="kcard__meta"><FileUid name={t.file} /></div>
       {t.part && <div className="kcard__meta">Part {t.part.n} of {t.part.of} · {t.part.range}</div>}
       <div className="kcard__meta">{t.done ? 'Completed ' : 'Since '}{leSinceLabel(t.stageAt)}</div>
       <div className="kcard__meta">{t.lang}<span aria-hidden="true"> · </span>{t.scope}</div>
@@ -441,6 +442,7 @@ function LEStack({ items }) {
         <LETop t={t} onDetails={() => setDetails(true)} />
         <button type="button" className="kcard__title" aria-expanded={open} onClick={toggle}
           title={open ? 'Hide the parts' : 'Show who has each part'}>{t.file}</button>
+        <div className="kcard__meta"><FileUid name={t.file} /></div>
         <div className="kcard__meta">{t.lang}<span aria-hidden="true"> · </span>{t.scope}</div>
         <div className="kcard__foot">
           <span className="kcard__parts"><Icon name="layers" size={13} />{items.length} of {t.part.of} parts
@@ -455,7 +457,7 @@ function LEStack({ items }) {
     </div>);
 }
 
-// ---------- Calendar (D-066): leave and due dates for Language Exploitation ----------
+// ---------- Calendar (D-066): leave and due dates for Language Support ----------
 // Translators see their own leave and work; everyone else sees the whole team. "Add leave" opens LeLeaveDialog.
 const CAL_DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const calIso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

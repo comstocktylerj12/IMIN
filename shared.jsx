@@ -23,7 +23,7 @@ const PEOPLE_EXTRA = {
 };
 function hashNum(s){ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; }
 function slugEmail(full){ return String(full).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'').trim().split(/\s+/).join('.')+'@imin.team'; }
-// key: a person id (PEOPLE, Language Exploitation team, Tasks board, Clearance, Triage custodians) or a name
+// key: a person id (PEOPLE, Language Support team, Tasks board, Clearance, Triage custodians) or a name
 function personFor(key){
   if(!key) return null;
   const k = String(key);
@@ -1073,7 +1073,7 @@ function wsTake(page) {
 }
 Object.assign(window, { PageHeader, SegControl, openInWorkspace, wsTake, personFor, Dialog, DIALOG_SIZES, withAlpha, resolveColor, Menu, StatusPill, StatCard, DropZone, usePhase, Loading, Skel, SkeletonText, SkeletonRows, SkeletonCards, SkeletonDoc, Spinner, LOAD_SHOW_AFTER, Popover, EmptyState, ListSelect });
 
-// D-108: the filter popover (first built as LeFilter in the Language Exploitation queue, D-0xx). A secondary "Filter · N" button
+// D-108: the filter popover (first built as LeFilter in the Language Support queue, D-0xx). A secondary "Filter · N" button
 // opens checkbox groups; "Clear all" resets. Use it wherever a list or board needs more than a SegControl can hold.
 // groups: [{key, title, options:[[value, label, count?]]}] · value: {[key]: [values]}
 function FilterPopover({title='Filter', groups, value, onChange, width=260}){
@@ -1119,7 +1119,32 @@ function FilterPopover({title='Filter', groups, value, onChange, width=260}){
   );
 }
 
-Object.assign(window, { FilterPopover,
+
+// D-115: every file has a 10-character ID (uppercase letters and digits, no 0/O/1/I/L), used as often as its name.
+// The prototype derives it from the file name, so the same file shows the same ID everywhere.
+const FUID_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const fileUidCache = {};
+function fileUid(name){
+  const k = String(name||''); if(fileUidCache[k]) return fileUidCache[k];
+  let h1 = 0x811c9dc5, h2 = 0x01000193 ^ k.length, out = '';
+  for(let i=0;i<k.length;i++){ const c=k.charCodeAt(i); h1=Math.imul(h1^c, 16777619)>>>0; h2=Math.imul(h2+c, 2246822519)>>>0; }
+  for(let i=0;i<10;i++){ const v = (i%2 ? h1 : h2); out += FUID_ABC[(v >>> ((i*3)%24)) % FUID_ABC.length]; h1=Math.imul(h1^(i+7), 16777619)>>>0; h2=Math.imul(h2+i+13, 2654435761)>>>0; }
+  return fileUidCache[k] = out;
+}
+const isFileUid = q=>/^[A-Z2-9]{10}$/i.test(String(q||'').trim());
+// the ID as text: mono, quiet; with copy, a small copy button beside it
+function FileUid({name, copy=false, style}){
+  const id = fileUid(name);
+  return (
+    <span className="fuid-wrap" style={style}>
+      <span className="fuid" title={'File ID '+id}>{id}</span>
+      {copy && <button type="button" className="btn btn-ghost btn-icon btn-sm fuid-copy" aria-label={'Copy file ID '+id} title="Copy file ID"
+        onClick={e=>{ e.stopPropagation(); try{ navigator.clipboard.writeText(id); }catch(x){} window.__flash && window.__flash('File ID copied'); }}><Icon name="copy" size={13}/></button>}
+    </span>
+  );
+}
+
+Object.assign(window, { fileUid, isFileUid, FileUid, FilterPopover,
   Logo, Brand, Avatar, AvatarStack, Tag, StatusPill, PriorityFlag,
   Sparkline, AreaChart, BarChart, Donut, TrendBadge, HeroPattern, SectionHead, smoothPath
 });

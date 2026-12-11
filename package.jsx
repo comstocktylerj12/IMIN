@@ -171,6 +171,9 @@ function TgPackageViewer({s, pkgId, go, flash}){
   React.useEffect(()=>{ const h=e=>{ const v=e.detail; const n=files.findIndex(y=>y.f.id===v.fileId); if(n<0) return;
       setFileOpen(true); if(n===cur) setLens(v.lens||'original'); else { nextLens.current=v.lens; setCur(n); } };
     window.addEventListener('pk:showquote',h); return ()=>window.removeEventListener('pk:showquote',h); },[files.map(y=>y.f.id).join(), cur]);
+  // D-117: opened from a Knowledge Share item: go to that file and version and highlight the passage
+  React.useEffect(()=>{ const v=window.__pkOpenAt; if(!v || !files.some(y=>y.f.id===v.fileId)) return; window.__pkOpenAt=null; window.__pkHot=v;
+    setTimeout(()=>{ window.dispatchEvent(new CustomEvent('pk:showquote',{detail:v})); window.dispatchEvent(new CustomEvent('pk:hoverquote',{detail:v})); }, 80); },[files.length]);
   const nextLens = React.useRef(null);   // a version to show once the file changes (D-073)
   React.useEffect(()=>{ setLens(nextLens.current||'original'); nextLens.current=null; },[cur]);
   React.useEffect(()=>{ const h=e=>{ const {fileId, lens:v}=e.detail||{}; const n=files.findIndex(y=>y.f.id===fileId); if(n<0) return;
@@ -251,6 +254,7 @@ function TgPackageViewer({s, pkgId, go, flash}){
                     </span>)}/>
                 </div>
                 <span style={{flex:1}}></span>
+                <KsFileMarker file={x.f.title}/>
                 <PkVersionSwitch key={x.f.id} x={x} lens={lens} setLens={setLens}/>
                 {!released && <PkCreateVersion p={p} x={x} flash={flash}/>}
                 <button className="btn btn-ghost btn-icon" aria-label="Hide file" title="Hide file" onClick={()=>{ setFileOpen(false); setLeftOpen(true); setSheet(null); }}><PanelIcon side="right"/></button>
@@ -360,7 +364,7 @@ function pkDoc(r, lens){
 }
 // which versions this file has: Original, Machine and Human for a foreign file, plus any Secondary / Redacted copies
 // the line under a file name (D-071): language · its versions · size, and whether it still needs approval
-function pkFileLine(x){ return [x.r.lang||'English', pkFileVersions(x).map(v=>v[1]).join(', '), x.r.size, !pkApproved(x.f) ? 'Needs approval' : null].filter(Boolean).join(' · '); }
+function pkFileLine(x){ return [fileUid(x.f.title), x.r.lang||'English', pkFileVersions(x).map(v=>v[1]).join(', '), x.r.size, !pkApproved(x.f) ? 'Needs approval' : null].filter(Boolean).join(' · '); }
 function pkFileVersions(x){
   const v = [['original','Original']];
   if(x.r.lang){ v.push(['machine','Machine']); if(x.r.human || (x.r.pk && x.r.pk.human)) v.push(['human','Human']); }   // only versions that exist
@@ -376,6 +380,7 @@ function PkVersionSwitch({x, lens, setLens}){
 function PkText({p, x, lens, released, flash}){
   const box = React.useRef(null);
   const [pick,setPick] = React.useState(null);   // {text, cite, top, left}
+  const [ksSrc,setKsSrc] = React.useState(null);   // D-117: passage being added to Knowledge Share
   const d = pkDoc(x.r, lens);
   // D-083: passages of this file quoted in a report get a faint tint; hovering either side lights up both
   const cited = React.useRef([]);                 // [{range, rep, n, rlb}]
@@ -460,6 +465,9 @@ function PkText({p, x, lens, released, flash}){
     window.__toggleDonovan && window.__toggleDonovan(true);
     window.dispatchEvent(new CustomEvent('pk:ask')); window.getSelection().removeAllRanges(); setPick(null);
   }
+  // D-117: share the passage as team know-how (Knowledge Share), with the file ID, page, version and classification
+  function share(){ setKsSrc({pkgId:p.id, fileRef:x.f.id, file:x.f.title, cite:pick.cite, lens, version:src.version, quote:pick.text, cls:pkPkgClass(p)});
+    window.getSelection().removeAllRanges(); setPick(null); }
   const empty = lens==='human' && !x.r.human && !(x.r.pk && x.r.pk.human);
   return (
     <div ref={box} className="pk-text" onMouseUp={()=>setTimeout(check,0)} onKeyUp={e=>{ if(e.shiftKey || e.key==='Shift') check(); }} tabIndex={0} aria-label={x.f.title+' as text'}
@@ -484,7 +492,10 @@ function PkText({p, x, lens, released, flash}){
             items={PK_REPORTS.map(([id,lb])=>({icon:'pen', label:lb, description:'Adds the quote with source '+(((p.reports[id].sources||[]).reduce((m,s0)=>Math.max(m,s0.n),0))+1), onSelect:()=>add(id)}))}/>}
           <span className="pk-pick__sep" aria-hidden="true"></span>
           <button className="pk-pick__btn" onClick={ask}><FleetToken size={16}/>Ask Donovan</button>
+          <span className="pk-pick__sep" aria-hidden="true"></span>
+          <button className="pk-pick__btn" onClick={share}><Icon name="bulb" size={15}/>Knowledge Share</button>
         </div>)}
+      {ksSrc && <KsCaptureDialog src={ksSrc} onClose={()=>setKsSrc(null)} flash={flash}/>}
     </div>
   );
 }
@@ -646,7 +657,7 @@ function PkAttachments({p, files, cur, viewFile, released, fresh, flash, go}){
                   {isNew && <span className="pk-dot" aria-label="new"></span>}
                 </div>
                 <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)',lineHeight:1.45}}>
-                  {ok ? (reps.length ? 'Goes out in '+reps.map(r=>r[1]).join(', ') : 'Not sent in any report') : 'Needs approval before a report can use it'}
+                  <FileUid name={y.f.title}/>{' · '}{ok ? (reps.length ? 'Goes out in '+reps.map(r=>r[1]).join(', ') : 'Not sent in any report') : 'Needs approval before a report can use it'}
                   {y.a.by && y.a.by!==TG_ME ? ' · added by '+pkName(y.a.by) : ''}</div>
               </div>
               {viewing ? <span className="pk-viewing">Viewing</span> : <button className="btn btn-ghost btn-sm" onClick={()=>viewFile(y.f.id)}><Icon name="eye" size={14}/>View</button>}
@@ -971,7 +982,7 @@ function PkReport({p, id, files, released, view}){   // view: {fileId, lens} sho
             : <div style={{padding:'var(--space-6) var(--space-4)'}}><EmptyState icon="check_circle" title="No suggestions">No spelling or house-style issues in this report.</EmptyState></div>)}
           {panel==='sources' && (used.length
             ? <ol className="pk-sources">{used.map(s0=><li key={s0.n} value={s0.n}><button className="linkish pk-sources__btn" title="Show this passage in the file"
-                onClick={()=>window.dispatchEvent(new CustomEvent('pk:goto',{detail:{fileId:s0.fileId, cite:s0.cite}}))}>{s0.file} · {s0.cite}{s0.version?' · '+s0.version:''}</button>
+                onClick={()=>window.dispatchEvent(new CustomEvent('pk:goto',{detail:{fileId:s0.fileId, cite:s0.cite}}))}>{s0.file} · <span className="fuid">{fileUid(s0.file)}</span> · {s0.cite}{s0.version?' · '+s0.version:''}</button>
                 <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)'}}>“{s0.quote.length>120?s0.quote.slice(0,120)+'…':s0.quote}”</div></li>)}</ol>
             : <div style={{padding:'var(--space-6) var(--space-4)'}}><EmptyState icon="link" title="No sources yet">Select text in a file and choose Add to report. Each quote gets a numbered footnote here.</EmptyState></div>)}
         </div>
@@ -1077,7 +1088,7 @@ function PkRepDetails({p, id, rep, lb, files, released, view}){
         <div className="field-label">Attachments <span className="muted" style={{fontWeight:'var(--weight-regular)'}}>{att.length}</span></div>
         {items.length ? <ul className="pk-attlist">{items.map(({y,v,vl})=>{ const on = view && view.fileId===y.f.id && view.lens===v;
           return <li key={y.f.id+v} className={on?'is-on':''}><button className="pk-attlist__btn" aria-current={on||undefined} title={'Show '+y.f.title+' · '+vl}
-            onClick={()=>window.dispatchEvent(new CustomEvent('pk:view',{detail:{fileId:y.f.id, lens:v}}))}>{y.f.title}<span className="pk-attlist__ver"> · {vl}</span></button></li>; })}</ul>
+            onClick={()=>window.dispatchEvent(new CustomEvent('pk:view',{detail:{fileId:y.f.id, lens:v}}))}>{y.f.title}<span className="pk-attlist__ver"> · <span className="fuid">{fileUid(y.f.title)}</span> · {vl}</span></button></li>; })}</ul>
           : <div className="muted" style={{fontSize:'var(--text-sm)'}}>No files are attached to {lb} yet. Add them on Details › Attachments.</div>}
       </section>
       {raise && <Dialog onClose={()=>setRaise(null)} size="sm" labelledBy="pk-raise-title">
@@ -1290,7 +1301,7 @@ function PkFindings({d, root, hot, setHot, onInput}){
             <div className="pk-finding__text"><PkEditSpan className="pk-finding__head" value={f.head} rev={d.rev} label={'Finding '+(i+1)+' heading'} onInput={()=>onInput()}/>
               {' '}<PkEditSpan className="pk-finding__body" value={f.text} rev={d.rev} label={'Finding '+(i+1)} onInput={()=>onInput()}/></div>
             <button type="button" className="pk-finding__src" title={'Show this passage in '+f.file} onClick={e=>{ e.stopPropagation(); setHot(f.id); pkShowFinding(f); }}>
-              <Icon name="file" size={12} style={{flex:'none'}}/><span>{f.file}</span><span className="pk-finding__cite">· {f.cite}</span>
+              <Icon name="file" size={12} style={{flex:'none'}}/><span>{f.file}</span><span className="pk-finding__cite">· <span className="fuid">{fileUid(f.file)}</span> · {f.cite}</span>
               {f.added && <span className="pk-draft__live"><Icon name="check" size={11}/>Added</span>}</button>
           </div>
         </div>))}

@@ -15,7 +15,7 @@ const LAB_GROUPS = [
     features:[
       {id:'ws_knowledge', ws:'knowledge', name:'Knowledge Share', status:'released', default:true, icon:'ws_knowledge',
         desc:'Turn what your team knows into shared knowledge, including what only lives in people’s heads.'},
-      {id:'ws_le2', ws:'le2', name:'Language Exploitation', status:'released', default:true, icon:'ws_language',
+      {id:'ws_le2', ws:'le2', name:'Language Support', status:'released', default:true, icon:'ws_language',
         desc:'A queue of translation requests routed to the team that knows the language, for managers to assign and linguists to claim.'},
       {id:'ws_review', ws:'review', name:'File Triage', status:'released', default:true, icon:'ws_triage',
         desc:'Justify the files you marked valuable, get them approved, and build packages.'},

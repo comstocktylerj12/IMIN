@@ -1643,7 +1643,7 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 >
 > **Drawers (D-026).** Side panels use the same shell: `<Dialog side="right" size={540} label="…">`. `size` is the panel width (a number, or `sm`/`md`/`lg`), capped at 96vw. A drawer runs full height with square corners, slides in from its edge, and sits at `--z-drawer` over a lighter scrim (.28), so a dialog opened from it stacks on top. Focus, Tab trap, Escape and the outside-click rule are the same as a dialog. Used by Task details, Ask AI, Folder details, Collection details, Search preview, Tool details, the language request workspace and the LE drawers. The left-hand navigation menu keeps its own shell (it sits above dialogs at `--z-nav`).
 > **LE task workspace (D-058).** One linguist's task, opened from the LE queue with Preview, Continue or Review.
-> - **Header:** Back to queue, breadcrumbs (Language Exploitation › LX-id › Task n · scope), the file name and the task status. The one main action sits on the right: Accept and start, Submit for QC, or Approve QC beside Return to translator. Managers also get ⋮ › Stop work….
+> - **Header:** Back to queue, breadcrumbs (Language Support › LX-id › Task n · scope), the file name and the task status. The one main action sits on the right: Accept and start, Submit for QC, or Approve QC beside Return to translator. Managers also get ⋮ › Stop work….
 > - **Preview** (assigned, not accepted): left, an accent callout ("Assigned to you · not started", scope, unit count, due date, the requester's note) and the task facts. Right, the shared `RxViewer` with `noHuman`. Accept appears only in the header.
 > - **Editor:** three columns.
 >   - **Source:** Original / Machine translation. Documents show page cards with the active segment highlighted. Media shows a player, a caption and the cue timeline.
@@ -1690,13 +1690,13 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 > - **Store:** `reqNotify`, `reqNotifRead`, `useReqNotifs` in request.jsx, saved in `imin_req_notifs_v1`; `leNotifyRequester` in le2.jsx writes them from `leUpdate`.
 > - LE managers can **Change due date…** from the request ⋮ menu (DatePicker in the same inline panel as hold and cancel); priority follows the date (D-050).
 
-> **Tasks board: one workflow at a time (D-065).** The workflow dropdown lists only workspaces that are built: **File Triage** and **Language Exploitation**. There's no "All workflows", because their steps differ. The page opens on the last one picked (File Triage the first time, saved in `imin_tasks_wf`). Cards are read-only and open the item in its workspace.
+> **Tasks board: one workflow at a time (D-065).** The workflow dropdown lists only workspaces that are built: **File Triage** and **Language Support**. There's no "All workflows", because their steps differ. The page opens on the last one picked (File Triage the first time, saved in `imin_tasks_wf`). Cards are read-only and open the item in its workspace.
 > - **File Triage:** Justify (needs justification, draft saved, rework requested) · Review (sent for approval; card shows the reviewer) · Prep (approved files ready to package, and Open or Drafting packages) · Sent (released packages). Files leave the board when they join a package, which then has its own card. Denied and archived work isn't shown.
-> - **Language Exploitation:** Assigned (has a person, not started) · In work (translation started, or an interpretation session or notes) · In QC · Finalize (formatting) · Complete. Unassigned work stays in the LE queue.
+> - **Language Support:** Assigned (has a person, not started) · In work (translation started, or an interpretation session or notes) · In QC · Finalize (formatting) · Complete. Unassigned work stays in the LE queue.
 > - The older sample workflows (Press clearance, Brief review, Privilege sign-off and others) aren't shown until their workspaces exist. Calendar is unchanged; the workflow and scope controls hide on it.
 
 > **Leave on the Tasks calendar (D-066).** The Calendar is where translators add leave. It applies straight away, with no approval step.
-> - **Calendar:** real months and weeks (Previous / Next / Today, a Month · Week `SegControl`). It shows leave (secondary chip, calendar icon, "Name · Annual leave") and Language Exploitation due dates (accent chip, clock icon, "Due · title"). Translators see only their own; everyone else sees the whole language team. Clicking your own leave changes it; clicking a due date opens the request. A future day's number adds leave from that day. The old sample events are gone.
+> - **Calendar:** real months and weeks (Previous / Next / Today, a Month · Week `SegControl`). It shows leave (secondary chip, calendar icon, "Name · Annual leave") and Language Support due dates (accent chip, clock icon, "Due · title"). Translators see only their own; everyone else sees the whole language team. Clicking your own leave changes it; clicking a due date opens the request. A future day's number adds leave from that day. The old sample events are gone.
 > - **Add leave:** a `sm` Dialog with First day / Last day `DatePicker`s, a Type `RadioCards` (Annual leave, Sick leave, Training), an optional note, and Cancel + **Add leave** (save icon); editing adds **Remove leave** (danger, trash icon) on the left. Overlapping leave is refused. If any of your tasks are due in that time, a warning lists them and says your translation manager will see them.
 > - **Effects:** while someone is away, `m.leave` reads "Back Tue, Dec 15": they show On leave in My team and the people pickers, and can't be picked. Leave before a request's due date adds "away Thu, Dec 10 – Sat, Dec 12" to their picker row, and work due during someone's leave goes on the manager's **Need attention** card.
 > - **Store:** `imin_le_leave_v1` (`leLeaveLoad`, `leLeaveSave`, `useLeLeave`, `leLeaveBetween`) in le2.jsx.
@@ -1745,7 +1745,7 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 
 > **Suggestion rows (D-093):** in the report's Suggestions sheet, each row's text (rule, change, reason) runs the full width; Dismiss and Accept sit right-aligned beneath it. Writing rules opens only from the editor toolbar's settings icon, not the sheet footer.
 
-> **Tasks board (D-094):** the workflow picker is a ListSelect. Language Exploitation cards read: request type with a Details button (opens the request details slide-out) · file name, which opens the task at its step (read-only unless you're on it) · when it reached this step · Language · Scope · a faint dotted rule · avatar and name (stacked avatars when more than one person) with the due line. Due colour: red overdue, orange under 48 hours, gray 2 days or more. Long names wrap; cards never overflow.
+> **Tasks board (D-094):** the workflow picker is a ListSelect. Language Support cards read: request type with a Details button (opens the request details slide-out) · file name, which opens the task at its step (read-only unless you're on it) · when it reached this step · Language · Scope · a faint dotted rule · avatar and name (stacked avatars when more than one person) with the due line. Due colour: red overdue, orange under 48 hours, gray 2 days or more. Long names wrap; cards never overflow.
 
 > **Board card details (D-095):** the top row reads "LX-2058 · Transcription" with a secondary Details button (panel icon left). Time left or overdue uses short units: 28m, 5h, 2d. Parts of a split request at the same step stack into one card (two sheets peek out beneath); clicking its name fans the parts out under it. A part at a different step is its own card marked "Part 2 of 3".
 
@@ -1769,7 +1769,7 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 
 > **Board card top row (D-107):** the request type's icon tile (name on hover) then the request ID, with Details on the right. In the Details panel, the primary button opens this task ("Continue working" / "Open task") and the secondary one reads "View full request".
 
-> **Filters (D-108):** lists and boards that need more than a SegControl use `FilterPopover`: a secondary "Filter · N" button opening checkbox groups (with counts) and Clear all. Applied filters appear as removable chips under the toolbar. Within a group options are OR; across groups AND. Used by the Language Exploitation queue and the Tasks board (language, person, request type, due).
+> **Filters (D-108):** lists and boards that need more than a SegControl use `FilterPopover`: a secondary "Filter · N" button opening checkbox groups (with counts) and Clear all. Applied filters appear as removable chips under the toolbar. Within a group options are OR; across groups AND. Used by the Language Support queue and the Tasks board (language, person, request type, due).
 
 > **Count shortcuts (D-110):** a coloured count in a header ("1 overdue", "2 due soon") is a toggle for the matching filter, using the same rule and colour as the cards.
 
@@ -1778,6 +1778,12 @@ Variants: `.callout--info`, `.callout--success`, `.callout--warning`, `.callout-
 > **Due bands (D-112):** overdue (red), due soon (orange, now to 48 hours; the 24-hour cards use now to 24 hours) and later (gray) never overlap: nothing overdue is counted as due soon.
 
 > **Board width (D-113):** kanban columns are at least 240px; a board wider than its page scrolls sideways. Below 236px a card's Details button shows only its icon.
+
+> **Naming (D-114):** the workspace is "Language Support" everywhere in the interface (formerly Language Exploitation; code keeps the `le` prefix).
+
+> **File ID (D-115):** wherever a file is named, its 10-character ID shows as a quiet mono tag (`FileUid`), with a copy button in headers and metadata. Searching an exact ID opens that file.
+
+> **Knowledge Share (D-117):** know-how lives in **binders** (owner + Can view / Can add / Can manage for people, my team, everyone). Items are a note first, then the quote with classification band, file, file ID, page and version. Capture from the package viewer's text popup; files with items show "N team notes". Each binder has a numbered, pinned "Start here" path for handover.
 > **Click to open (D-091):** clicking quoted text in the file (when you're not selecting) opens the package panel on that report, scrolls the quote into view and gives it the same glow as a new quote. The file tooltip reads "In Findings · source 3 · click to open" and the pointer changes over quoted text.
 > **Linked quotes, round 2 (D-089, replaces the hover rules below):** sourced text has a 2px yellow (`--warning`) underline at rest, in the report (just the quoted words, between the quotation marks) and in the file. Hovering either fills it yellow and fills its partner. Hovering a quote in a report for about 300ms shows its file and version in the center, opening the file pane if it's collapsed and scrolling to the passage; the file stays when you move away.
 > **Linked quotes (D-083):** text in a file that's quoted in a report has a faint accent tint (12%). Hovering it brightens it (32%), shows a small dark tooltip "In Findings · source 3", and tints the matching paragraph in the report if that report is open. Hovering a quoted paragraph in a report tints it and brightens its passage in the file, if that file and version are showing; it never switches files (its tooltip names the file and spot; the footnote in Sources opens it).
@@ -2103,7 +2109,7 @@ Mutually exclusive view or filter selector. A grey box (`#EEF1F6`, 8px corners, 
 ### 4.16 Card Queue
 
 > **IMIN prototype standard (approved Dec 2026, D-038) — the reusable queue. This block wins over everything below, including the WorkQueue note after it.**
-> Every work queue uses `Queue` from `queue.jsx`, taken from Language Exploitation's queue. Used by: Language Exploitation, Triage (files, packages, archive).
+> Every work queue uses `Queue` from `queue.jsx`, taken from Language Support's queue. Used by: Language Support, Triage (files, packages, archive).
 > - **Order on the page:** summary `StatCard`s (optional) → `QueueToolbar` → column header → row cards.
 > - **Toolbar:** scope `SegControl` (with counts) and any filters on the left; the search box on the right, 280px. Search lives here, not in the page header.
 > - **Header:** 12px medium muted labels, no fill. Sortable columns are buttons with a chevron and `aria-sort`; the active sort's chevron is solid, others faint.
@@ -2146,7 +2152,7 @@ A sortable list where each row reads as an individual work item rather than a da
 
 The `border-collapse: separate` + `border-spacing: 0 6px` creates row gaps. Border-radius on the first and last cell of each row creates the card shape. `box-shadow` on `<tr>` provides elevation.
 
-**Column header row: no background.** Queue column headers sit directly on the page or card surface, with no fill. Use 11px, weight 600, uppercase, letter-spacing `.05em`, `--muted-foreground`. Don't add a divider under the header when rows are separate cards. When rows share one card (a flat queue such as `WorkQueue`), a single 1px `--border` line under the header is enough. This is the default for every queue in the app: Language Exploitation, Triage, Clearance, Memos, Requests. Sticky table headers (4.5) are the exception: they keep a surface fill so rows don't show through while scrolling.
+**Column header row: no background.** Queue column headers sit directly on the page or card surface, with no fill. Use 11px, weight 600, uppercase, letter-spacing `.05em`, `--muted-foreground`. Don't add a divider under the header when rows are separate cards. When rows share one card (a flat queue such as `WorkQueue`), a single 1px `--border` line under the header is enough. This is the default for every queue in the app: Language Support, Triage, Clearance, Memos, Requests. Sticky table headers (4.5) are the exception: they keep a surface fill so rows don't show through while scrolling.
 
 #### HTML Pattern
 
@@ -2754,14 +2760,14 @@ Every page uses one of two widths. Pick by how the page scrolls, not by how much
 
 | | **Centered** (default) | **Full-width** |
 |---|---|---|
-| Use for | Pages that scroll as one column of content: dashboards, queues and lists, the Tasks board, archives, forms, settings, profiles, empty and placeholder pages | Workspaces sized to the window, where panels sit side by side and each scrolls on its own: Content Explorer results, the package viewer, a Language Exploitation request, the task editor, the request page, file review, Justify |
+| Use for | Pages that scroll as one column of content: dashboards, queues and lists, the Tasks board, archives, forms, settings, profiles, empty and placeholder pages | Workspaces sized to the window, where panels sit side by side and each scrolls on its own: Content Explorer results, the package viewer, a Language Support request, the task editor, the request page, file review, Justify |
 | Container | `.page`: max `--maxw` (1320px), centered, `--space-8` side gutters | Edge to edge, `--space-5` gutters in the header and each panel |
 | Header | `PageHeader` | `PageHeader wide` (or `.tg-jhead` for focused task screens that start with a Back button) |
 | Height | Grows with content; the page scrolls | `calc(100vh - var(--app-top) - <header>)`; the page never scrolls, panels do |
 | Title lines up with | The content column | The first panel's content |
 
 Rules
-- One workspace can use both: the Language Exploitation queue is centered; opening a request switches to full-width.
+- One workspace can use both: the Language Support queue is centered; opening a request switches to full-width.
 - A full-width page always has at least two panes or a pane plus a rail. A single column of cards or rows is centered, even when it is long.
 - Full-width heights always subtract `--app-top` (notice + nav), never `--header-h` alone, so nothing overflows the window.
 - Don't mix: no centered content inside a full-width page, and no edge-to-edge panels inside `.page`.
@@ -3030,7 +3036,7 @@ A dynamic column-based task board. Column names, count, and order are **always**
 | Send back / undo / reset | `undo` |
 | Linked / connected / chain | `link` |
 | Pending review | `clock` |
-| Workspaces (each used only for its workspace) | Clearance `ws_clearance` · Memos `ws_memos` · Briefing Books `ws_briefings` · Language Exploitation `ws_language` · Knowledge Share `ws_knowledge` · Data Upload `ws_upload` · Teams `ws_teams` · Requests `ws_requests` · Triage `ws_triage` · Content `ws_content` |
+| Workspaces (each used only for its workspace) | Clearance `ws_clearance` · Memos `ws_memos` · Briefing Books `ws_briefings` · Language Support `ws_language` · Knowledge Share `ws_knowledge` · Data Upload `ws_upload` · Teams `ws_teams` · Requests `ws_requests` · Triage `ws_triage` · Content `ws_content` |
 
 **Icon-only buttons** must have an accessible name: `aria-label` plus `title` (the global tooltip shows the title). Dialog close buttons are labelled "Close".
 

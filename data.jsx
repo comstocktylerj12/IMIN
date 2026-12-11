@@ -156,7 +156,7 @@ const WORKSPACES = [
   {id:'clearance', name:'Clearance', icon:'ws_clearance', color:'var(--success)', tint:'var(--success-subtle)', active:4,  today:2, desc:'Screen & clear public statements before release'},
   {id:'memos',     name:'Memos',     icon:'ws_memos',     color:'var(--secondary-foreground)', tint:'var(--secondary)', active:11, today:4, desc:'Review, concur & pass memos up the chain'},
   {id:'briefings', name:'Briefing Books', icon:'ws_briefings', color:'var(--brand-gold)', tint:'var(--warning-subtle)', active:6,  today:2, desc:'Build & collate briefing books'},
-  {id:'le2',       name:'Language Exploitation', icon:'ws_language', color:'var(--primary)', tint:'var(--primary-tint)', active:9, today:3, desc:'Assign translation requests to linguists who know the language'},
+  {id:'le2',       name:'Language Support', icon:'ws_language', color:'var(--primary)', tint:'var(--primary-tint)', active:9, today:3, desc:'Assign translation requests to linguists who know the language'},
   {id:'knowledge', name:'Knowledge Share', icon:'ws_knowledge', color:'var(--success)', tint:'var(--success-subtle)', active:142, today:9, desc:'Turn what your team knows into shared knowledge'},
   {id:'upload',    name:'Data Upload', icon:'ws_upload', color:'var(--primary)', tint:'var(--primary-tint)', active:5,  today:1, desc:'Intake forms & bring datasets into the ecosystem'},
   {id:'teams',     name:'Teams',     icon:'ws_teams',     color:'var(--info)', tint:'var(--info-subtle)', active:8,  today:2, desc:'People, capacity, availability & leave'},

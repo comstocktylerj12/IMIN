@@ -952,3 +952,33 @@ Status: Approved (2026-12-10). Tyler: "Due soon should exclude overdue. Also cha
 Status: Approved (2026-12-10). Tyler: "At smaller sizes remove the details label and leave just the details logo. Also … set a min width of the board columns and add a horizontal scroll."
 - Board columns are `minmax(240px, 1fr)` inside `.kboard-scroll` (overflow-x auto, keyboard-focusable, labelled "Board columns").
 - Language Exploitation cards are size containers; under 236px wide the Details button drops its label and becomes a 26px square with the panel icon (aria-label "Details for LX-…", tooltip "Details").
+
+### D-114 — "Language Exploitation" is now "Language Support"
+Status: Approved (2026-12-11). Tyler: "Change language exploitation every where in the app to Language Support: Workspace dropdown, tasks dropdown, page header, etc."
+- Renamed in every visible place: workspace menu and list (data.jsx), Tasks workflow picker and header (`WF.translation.label`), the workspace page header, the task editor breadcrumb, Preferences (start page, notification group), Labs, Ask Donovan's summary, onboarding tour copy, the File Triage note about cancelling translations, and the style guide. DESIGN_SYSTEM.md uses the new name; entries above this one keep the old name as history.
+- Code names stay (`le2`, `LE_*`, `leTaskCards`…), so stored data and links are unaffected.
+
+### D-115 — Every file shows its 10-character file ID
+Status: Approved (2026-12-11). Tyler: every file has a unique 10-character identifier, used almost more than the file name; it should appear on Content Explorer cards, in the metadata and wherever a file is named, and be searchable.
+- Format: 10 uppercase letters and digits without the look-alikes 0, O, 1, I and L, e.g. TWYR5CN45N. The prototype derives it from the file name (`fileUid`), so one file has one ID everywhere.
+- Shown as `FileUid` (shared.jsx): a quiet mono tag (`.fuid`); with `copy`, a copy button beside it.
+- Where: Content Explorer list, compact, grid and table views; Metadata (first row "File ID", with copy); package viewer file picker, Attachments, report Details attachments, Sources list and key-finding sources; File Triage queue rows (replacing the internal F- number) and the Justify header (with copy); Language Support queue rows, request page header (with copy), board cards, stacks and the Details panel.
+- Search: a query that is exactly a file ID shows just that file and opens it.
+
+### D-116 — Knowledge Share: strength test and direction (in planning, not built)
+Status: In planning (2026-12-11). Tyler asked to strength-test the workspace's original ideas and his own (highlight text, add it with a note, share with the team; help a successor take over).
+- Today the workspace is a static mockup: banner totals, six article cards, connected sources (Notion, Confluence, OneNote, Slack, SharePoint, local notes), "Suggested to capture" from personal notes, and a Capture button that only shows a toast.
+- Decided so far: capture from the package viewer's text popup only for now; items hold know-how (methods, patterns, sources, contacts, pitfalls); facts about a subject go to its entity profile; items sit in collections by topic or case, plus optional tags; visible to my team by default, private as an option; handover through a pinned "Start here" path and ownership transfer.
+- Assumed (Tyler didn't choose; open to change): replace live source sync with a one-off "Import a note"; keep suggestions but source them from in-app signals (often-cited passages, repeated Donovan questions, translator notes), not personal notes; keep articles, built from items; swap banner totals for reuse numbers; items inherit the source file's classification and readers without access see the note and "Source restricted"; team notes show as a marker on files, feed Ask Donovan, and the capture form suggests a collection.
+- Risks to design around: a pile of fragments with no synthesis; overlap with report quotes; classification across need-to-know; staleness.
+- Update 2026-12-11 (round 2–3): Tyler confirmed the assumptions above. An item holds quote (with file ID, page, version), a required note, a kind (Method · Pattern · Source · Contact · Pitfall), its binder, optional tags, author, date and classification. Groups of items are called **binders** (not collections). Binder access: Can view · Can add · Can manage, granted to people, my team, or everyone; a new binder defaults to "My team can add; I manage". Success is judged by reuse (items opened, cited or used by Donovan in 30 days) and handover readiness (a Start here path per role, its age and owner). Still in planning; not built.
+
+### D-117 — Knowledge Share, core build
+Status: Built (2026-12-11), first pass of D-116. Replaces the static mockup (articles, connected sources, suggested capture, banner totals).
+- Capture: the package viewer's text popup gains "Knowledge Share" (bulb). The dialog shows the quote with its classification, file, file ID, page and version; a required note ("The note is what makes the quote reusable"); Kind (Method · Pattern · Source · Contact · Pitfall); Binder (last used preselected, or "New binder…"); optional tags. Hint: facts about a person or company belong on their profile.
+- Marker: in the package viewer's file row, "N team notes" (ghost) opens a menu of the items on that file; picking one highlights its passage; "Open Knowledge Share" goes to the binder.
+- Workspace: binder cards (name, description, owner, item count, Start here count, access summary, uses in 30 days); right rail with Reuse (uses in 30 days, most-used items) and Handover (each binder I own: Start here set up or not).
+- Binder page (`PageHeader` with Back): owner, access line, my level; Start here (numbered, pinned, reorderable by managers); All items with `QueueToolbar` search (notes, quotes, file IDs) and `FilterPopover` (kind, added by, tag). Item card: kind, author, age, uses; the note first; the quote (classification band; "Source restricted" when I lack access); source link opens the package at that file and version with the passage highlighted (`__pkOpenAt`) and counts a use.
+- Access dialog: owner with "Hand over to…" (the old owner keeps Can manage); My team, Everyone and named people each at No access / Can view / Can add / Can manage. New binders: team can add, I manage.
+- Store `imin_ks_v1` (kept current with `demoFresh`), seeded with three binders and six items on PKG-0412's files.
+- Second pass (not built): suggestions from in-app signals, articles built from items, Import a note, Ask Donovan using items, handover readiness by role.

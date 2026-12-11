@@ -1167,3 +1167,37 @@ button.lew-seg:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
   .kcard__details-lbl{display:none}
   .kcard__details{width:26px;padding:0;justify-content:center}
 }
+/* D-115 file ID: mono, quiet tag; copy button beside it where you'd copy it */
+.fuid-wrap{display:inline-flex;align-items:center;gap:var(--space-0-5);vertical-align:middle}
+.fuid{font-family:var(--font-mono);font-size:var(--text-xs);font-weight:500;letter-spacing:.04em;color:var(--secondary-foreground);background:var(--secondary);padding:0 var(--space-1);border-radius:4px;line-height:18px;white-space:nowrap}
+.fuid-copy{width:22px;height:22px}
+/* D-117 Knowledge Share */
+.ks-binders{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-4)}
+.ks-bcard{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4) var(--space-5);text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border)}
+.ks-bcard:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.ks-bcard__name{font-size:var(--text-md);font-weight:var(--weight-semibold);letter-spacing:-.01em;color:var(--foreground)}
+.ks-bcard__desc{font-size:var(--text-sm);color:var(--secondary-foreground);line-height:1.5}
+.ks-bcard__meta{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--secondary-foreground)}
+.ks-bcard__foot{display:flex;justify-content:space-between;gap:var(--space-2);margin-top:auto;padding-top:var(--space-3);border-top:1px solid var(--border);font-size:var(--text-xs);color:var(--muted-foreground)}
+.ks-top{margin:0;padding-left:var(--space-5);display:flex;flex-direction:column;gap:var(--space-2-5);font-size:var(--text-sm)}
+.ks-top .linkish{border:0;background:none;padding:0;font:inherit;cursor:pointer}
+.ks-binderhead{display:flex;flex-direction:column;gap:var(--space-2)}
+.ks-start{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-3)}
+.ks-start>li{display:flex;gap:var(--space-3);align-items:flex-start}
+.ks-start>li>.ks-item{flex:1;min-width:0}
+.ks-start__n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-subtle);color:var(--accent-hover);font-weight:var(--weight-semibold);font-size:var(--text-sm);display:flex;align-items:center;justify-content:center;margin-top:var(--space-3)}
+.ks-item{padding:var(--space-4) var(--space-5)}
+.ks-item__head{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.ks-item__head .muted{display:inline-flex;align-items:center;gap:var(--space-1-5)}
+.ks-item__note{margin:var(--space-2-5) 0 var(--space-3);font-size:var(--text-base);line-height:1.55;color:var(--foreground)}
+.ks-quote{margin:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--background)}
+.ks-quote__cls{font-size:var(--text-2xs);font-weight:var(--weight-semibold);text-align:center;letter-spacing:.04em;text-transform:uppercase;padding:var(--space-0-5) 0}
+.ks-quote__text{margin:0;padding:var(--space-3) var(--space-4) var(--space-2);font-size:var(--text-sm);line-height:1.55;color:var(--secondary-foreground);font-style:italic}
+.ks-quote__text--locked{display:flex;align-items:center;gap:var(--space-2);font-style:normal;color:var(--muted-foreground)}
+.ks-quote__src{display:flex;align-items:center;gap:var(--space-1-5);flex-wrap:wrap;padding:0 var(--space-4) var(--space-3);font-size:var(--text-xs);color:var(--muted-foreground)}
+.ks-quote__open{display:inline-flex;align-items:center;gap:var(--space-1);min-width:0;max-width:100%;border:0;background:none;padding:0;font:inherit;color:var(--secondary-foreground)}
+button.ks-quote__open{cursor:pointer;color:var(--accent)}
+button.ks-quote__open:hover{text-decoration:underline}
+.ks-empty{padding:var(--space-5);border:1.5px dashed var(--border-strong);border-radius:10px;text-align:center;font-size:var(--text-sm);color:var(--muted-foreground)}
+.ks-handover-note{margin:0 0 var(--space-2);padding:var(--space-2) var(--space-3);border-radius:8px;background:var(--accent-subtle);color:var(--accent-hover);font-size:var(--text-xs)}
+.ks-marker{color:var(--secondary-foreground);gap:var(--space-1-5)}
