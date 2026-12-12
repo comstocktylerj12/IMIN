@@ -29,7 +29,7 @@ function WorkspaceDetail({id, setPage, openTask, openCreate, flash, onSearch}){
           : (
           <div className="card card-pad">
             <SectionHead title="Recent items" sub={`Latest in ${w.name}`} icon={w.icon}
-              action={<button className="btn btn-secondary btn-sm" onClick={()=>setPage('tasks')}>Open board<Icon name="arrow_right" size={14}/></button>}/>
+              action={<button className="btn btn-secondary" onClick={()=>setPage('tasks')}>Open board<Icon name="arrow_right" size={14}/></button>}/>
             <div style={{display:'flex',flexDirection:'column'}}>
               {TASKS.filter((t,i)=> i%2 === (wid==='teams'?1:0)).slice(0,6).map((t,i)=>(
                 <div key={t.id} onClick={()=>openTask(t.id)} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3) var(--space-1-5)',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8}}
@@ -83,7 +83,7 @@ function ContentWorkspace({w, setPage, openCreate, flash, onSearch, embed, openP
               <span>Type a topic, name, or keyword — or browse below.</span>
               <span style={{color:'var(--ink-4)'}}>Try:</span>
               {tryChips.map(c=>(
-                <button key={c} onClick={()=>onSearch&&onSearch(c)} className="chip" style={{height:24,fontSize:'var(--text-xs)',background:'rgba(255,255,255,.7)'}}>{c}</button>
+                <button key={c} onClick={()=>onSearch&&onSearch(c)} className="chip" style={{background:'rgba(255,255,255,.7)'}}>{c}</button>
               ))}
             </div>}
 
@@ -134,8 +134,7 @@ function ContentWorkspace({w, setPage, openCreate, flash, onSearch, embed, openP
             {browse!=='Searches' && browse!=='Map' && <React.Fragment>
             {browse==='Folders'
               ? <FolderFilters value={folderF} onChange={setFolderF}/>
-              : <button onClick={()=>setFavOnly(v=>!v)} className="chip" style={favOnly?{background:'var(--warning-subtle)',borderColor:'#E6C975',color:'var(--warning-foreground)'}:undefined}>
-                  <Icon name={favOnly?'star_fill':'star'} size={13} style={{color:favOnly?'var(--brand-gold)':'var(--muted-foreground)'}}/>Favorites
+              : <button onClick={()=>setFavOnly(v=>!v)} aria-pressed={favOnly} className={'chip'+(favOnly?' on':'')}>Favorites
                 </button>}
             <div style={{display:'flex',gap:'var(--space-1)',background:'var(--seg-track)',padding:'var(--space-1)',borderRadius:9}}>
               {[['card','grid','Card view'],['list','list','List view'],...(browse==='Folders'?[['expanded','layers','Expanded view']]:[])].map(([id,ic,lb])=>(
@@ -155,7 +154,7 @@ function ContentWorkspace({w, setPage, openCreate, flash, onSearch, embed, openP
           </div>
 
           {browse==='Searches' && <SearchesBoard onSearch={onSearch} flash={flash}/>}
-          {browse==='Map' && labActive('map_search') && <div style={{margin:'0 -28px'}}><MapSearch flash={flash} setPage={setPage}/></div>}
+          {browse==='Map' && labActive('map_search') && <div style={{margin:'0 calc(-1 * var(--space-6))'}}><MapSearch flash={flash} setPage={setPage}/></div>}
           {browse==='Folders' && <FolderGrid filter={filter} setPage={setPage} flash={flash} view={gv} ff={folderF} resetFilters={()=>setFolderF(FOLDER_FILTER_DEFAULT)} favs={favs} toggleFav={toggleFav}/>}
           {browse==='Devices' && <DeviceGrid filter={filter} flash={flash} openDevice={openDevice} view={gv} favOnly={favOnly} favs={favs} toggleFav={toggleFav}/>}
           {browse==='People' && <EntitiesGrid filter={filter} flash={flash} openEntity={openEntity} view={gv} favOnly={favOnly} favs={favs} toggleFav={toggleFav}/>}
@@ -264,8 +263,7 @@ function FolderFilters({value:ff, onChange}){
   );
   return (
     <div ref={ref} style={{position:'relative'}}>
-      <button className="chip" onClick={()=>setOpen(o=>!o)} aria-haspopup="dialog" aria-expanded={open}
-        style={n?{background:'var(--accent-subtle)',borderColor:'var(--accent)',color:'var(--accent)'}:undefined}>
+      <button className="btn btn-secondary" onClick={()=>setOpen(o=>!o)} aria-haspopup="dialog" aria-expanded={open}>
         <Icon name="filter" size={13}/>Filters
         {n>0 && <span style={{minWidth:18,height:18,borderRadius:9,background:'var(--accent)',color:'#fff',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:'0 var(--space-1-5)'}}>{n}</span>}
       </button>
@@ -306,7 +304,7 @@ function FolderFilters({value:ff, onChange}){
 }
 
 function BucketBadge(){
-  return <span className="badge" title="A bucket holds several folders" style={{background:'var(--primary-tint)',color:'var(--primary)',height:18,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}>Bucket</span>;
+  return <span className="attr attr--sm" title="A bucket holds several folders" style={{flex:'none'}}>Bucket</span>;
 }
 
 function FolderGrid({filter, setPage, flash, view='card', ff=FOLDER_FILTER_DEFAULT, resetFilters, favs={}, toggleFav=()=>{}}){
@@ -315,7 +313,7 @@ function FolderGrid({filter, setPage, flash, view='card', ff=FOLDER_FILTER_DEFAU
   if(!list.length) return (
     <div style={{textAlign:'center',padding:'var(--space-10) 0'}}>
       <Empty label={ff.fav && folderFilterCount(ff)===1 ? "No favorite folders yet." : "No folders match these filters."}/>
-      {folderFilterCount(ff)>0 && <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2-5)'}} onClick={resetFilters}>Clear filters</button>}
+      {folderFilterCount(ff)>0 && <button className="btn btn-secondary" style={{marginTop:'var(--space-2-5)'}} onClick={resetFilters}><Icon name="x" size={15}/>Clear filters</button>}
     </div>);
   const star=(f)=><FavStar on={!!favs[f.id]} onToggle={()=>toggleFav(f.id)}/>;
   // View Files → search results with this folder as an active filter
@@ -369,7 +367,8 @@ function FolderGrid({filter, setPage, flash, view='card', ff=FOLDER_FILTER_DEFAU
     )}
     {detail && <FolderDetailsDrawer folder={detail} fav={!!favs[detail.id]} onToggleFav={()=>toggleFav(detail.id)} onClose={()=>setDetail(null)}
       onBrowse={name=>{ window.__searchFolder=name||detail.name; setDetail(null); setPage('search'); }}
-      onTopic={(t,name)=>{ window.__searchFolder=name||detail.name; window.__searchInclude=t; setDetail(null); setPage('search'); }}/>}
+      onTopic={(t,name)=>{ window.__searchFolder=name||detail.name; window.__searchInclude=t; setDetail(null); setPage('search'); }}
+      onSearch={(q,name)=>{ window.__searchFolder=name||detail.name; window.__searchInclude=q.topics; window.__searchTypes=q.types; setDetail(null); setPage('search'); }}/>}
     </React.Fragment>
   );
 }
@@ -461,7 +460,7 @@ function CollectionDetails({folder:f, onClose, onOpen}){
         <div style={{padding:'var(--space-5) var(--space-6) var(--space-4)',borderBottom:'1px solid var(--border)'}}>
           <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'var(--space-3)',marginBottom:'var(--space-3-5)'}}>
             <span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)'}}>Collection details</span>
-            <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} title="Close"><Icon name="x" size={17}/></button>
+            <button className="btn btn-ghost btn-icon" onClick={onClose} title="Close"><Icon name="x" size={17}/></button>
           </div>
           <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3-5)'}}>
             <span style={{width:42,height:42,borderRadius:11,background:withAlpha(f.color,'1a'),color:f.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="collections" size={21}/></span>
@@ -539,7 +538,7 @@ function CollectionDetails({folder:f, onClose, onOpen}){
                     <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--foreground)'}}>{p.name}</div>
                     <div style={{fontSize:'var(--text-xs)',color:'var(--muted-foreground)'}}>{p.role||'Contributor'}</div>
                   </div>
-                  {i===0&&<span className="badge" style={{background:withAlpha(f.color,'1a'),color:f.color}}>Owner</span>}
+                  {i===0&&<span className="attr">Owner</span>}
                 </div>
               ))}
             </div>
@@ -561,7 +560,7 @@ function CollectionDetails({folder:f, onClose, onOpen}){
         {/* footer */}
         <div style={{borderTop:'1px solid var(--border)',padding:'var(--space-3-5) var(--space-6)',display:'flex',gap:'var(--space-2-5)'}}>
           <button className="btn btn-primary" style={{flex:1}} onClick={onOpen}><Icon name="files" size={16}/>View Files</button>
-          <button className="btn btn-secondary" onClick={onClose}>Close</button>
+          <button className="btn btn-secondary" onClick={onClose}><Icon name="x" size={15}/>Close</button>
         </div>
       </Dialog>
   );
@@ -585,7 +584,7 @@ function DeviceGrid({filter, flash, openDevice, view='card', favs={}, toggleFav=
               <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'-.01em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={'IMEI '+d.imei}>{d.imei}</div>
               <div className="muted" style={{fontSize:'var(--text-xs)',display:'flex',alignItems:'center',gap:'var(--space-1-5)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}><span style={{fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)'}}>{d.name}</span><span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)',flex:'none'}}></span>{ty.label}<span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)',flex:'none'}}></span><span style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{d.ev}</span></div>
             </div>
-            <span className="badge" style={{background:stt.tint,color:stt.color,height:21,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}>{stt.label}</span>
+            <span className="pill" style={{background:stt.tint,color:stt.color,flex:'none'}}>{stt.label}</span>
             <div style={{flex:1,minWidth:0,fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
               {d.status==='locked'?'Not imaged':`${d.files?d.files.toLocaleString()+' files · ':''}${d.os}`}
             </div>
@@ -629,7 +628,7 @@ function DeviceQuickDetails({d, onClose, onView}){
   const ty=DEVICE_TYPE[d.type], stt=DEVICE_STATUS[d.status], cust=PEOPLE[d.custodian];
   return (
     <InfoModal title={d.name} sub={ty.label+' · '+d.model} icon={ty.icon} onClose={onClose} onView={onView} viewLabel="Open device" viewIcon="arrow_right">
-      <InfoSection title="Status"><span className="badge" style={{background:stt.tint,color:stt.color,height:24}}><span style={{width:6,height:6,borderRadius:'50%',background:stt.color}}></span>{stt.label}</span></InfoSection>
+      <InfoSection title="Status"><span className="pill" style={{background:stt.tint,color:stt.color}}>{stt.label}</span></InfoSection>
       <InfoSection title="Details">
         <InfoRows rows={[
           ['Evidence #', d.ev],
@@ -657,7 +656,7 @@ function PeopleGrid({filter, flash, openPerson, view='card', favs={}, toggleFav=
   if(!list.length) return <Empty label={favOnly?"No favorite people yet.":"No people match your filter."}/>;
   // content people (not app users) → flat disabled-gray avatar, no presence indicator
   const gAv=(p,size)=>(
-    <span className="av" style={{width:size,height:size,background:'var(--border)',color:'var(--muted-foreground)',fontSize:Math.round(size*0.38),boxShadow:'none',flex:'none'}}>{p.initials}</span>
+    <span className="av" style={{width:size,height:size,background:'var(--border)',color:'var(--secondary-foreground)',fontSize:Math.round(size*0.38),boxShadow:'none',flex:'none'}}>{p.initials}</span>
   );
   return (
     <React.Fragment>
@@ -672,7 +671,7 @@ function PeopleGrid({filter, flash, openPerson, view='card', favs={}, toggleFav=
               <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.name}</div>
               <div className="muted" style={{fontSize:'var(--text-xs)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.relType} · {p.company}</div>
             </div>
-            <span className="badge" style={{background:rs.tint,color:rs.color,height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}>{rs.label}</span>
+            <span className="pill pill--sm" style={{background:rs.tint,color:rs.color,flex:'none'}}>{rs.label}</span>
             <div style={{flex:1,minWidth:0,fontSize:'var(--text-xs)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
               {p.value||'—'} · {p.meetings} meetings · next {p.next}
             </div>
@@ -693,7 +692,7 @@ function PeopleGrid({filter, flash, openPerson, view='card', favs={}, toggleFav=
                 <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.name}</div>
                 <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{p.relType} · {p.company}</div>
               </div>
-              <span className="badge" style={{background:rs.tint,color:rs.color,height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}><span style={{width:5,height:5,borderRadius:'50%',background:rs.color}}></span>{rs.label}</span>
+              <span className="pill pill--sm" style={{background:rs.tint,color:rs.color,flex:'none'}}>{rs.label}</span>
               <FavStar on={!!favs[p.id]} onToggle={()=>toggleFav(p.id)}/>
             </div>
             <div style={{display:'flex',gap:0,paddingTop:'var(--space-3)',borderTop:'1px solid var(--border)'}}>
@@ -729,8 +728,8 @@ function PersonQuickDetails({p, onClose, onView}){
     <InfoModal title={p.name} sub={p.role+' · '+p.company} icon="user" onClose={onClose} onView={onView} viewLabel="Open profile" viewIcon="user">
       <InfoSection title="Relationship">
         <div style={{display:'flex',gap:'var(--space-2)',flexWrap:'wrap'}}>
-          <span className="badge" style={{background:rs.tint,color:rs.color,height:24}}><span style={{width:6,height:6,borderRadius:'50%',background:rs.color}}></span>{rs.label}</span>
-          <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:24}}>{p.relType}</span>
+          <span className="pill" style={{background:rs.tint,color:rs.color}}>{rs.label}</span>
+          <span className="attr">{p.relType}</span>
         </div>
       </InfoSection>
       <InfoSection title="Details">
@@ -768,9 +767,9 @@ function RequestsTableFull(){
         {REQUESTS.map(r=>{const s=REQ_STATUS[r.status];return(
           <tr key={r.id}>
             <td style={{color:'var(--foreground)',fontWeight:'var(--weight-medium)'}}>{r.name}<span className="muted" style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-regular)',marginLeft:'var(--space-1-5)'}}>{r.id}</span></td>
-            <td><span className="badge" style={{background:'transparent',border:'1px solid var(--border-strong)',color:REQ_TYPE[r.type]}}><span className="dot" style={{background:REQ_TYPE[r.type]}}></span>{r.type}</span></td>
+            <td><span className="attr">{r.type}</span></td>
             <td>{r.submitted}</td>
-            <td><span className="st" style={{background:s.tint,color:s.color}}><span className="dot" style={{background:s.color}}></span>{r.status}</span></td>
+            <td><span className="pill" style={{background:s.tint,color:s.color}}>{r.status}</span></td>
             <td><div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}><Avatar id={r.reviewer} size={22}/><span style={{fontSize:'var(--text-sm)'}}>{PEOPLE[r.reviewer].name.split(' ')[0]}</span></div></td>
             <td style={{fontWeight:'var(--weight-medium)'}}>{r.due}</td>
           </tr>);})}
@@ -797,7 +796,7 @@ function CreateModal({onClose, onCreate}){
             <span style={{width:32,height:32,borderRadius:9,background:'var(--primary-tint)',color:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="check_square" size={17}/></span>
             <span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em'}}>Create task</span>
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
         <div style={{padding:'var(--space-5) var(--space-6)',display:'flex',flexDirection:'column',gap:'var(--space-5)'}}>
           <div>
@@ -809,17 +808,17 @@ function CreateModal({onClose, onCreate}){
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-4)'}}>
             <div>
               <label className="field-label">Stage</label>
-              <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>{COLUMNS.map(c=><button key={c.id} className={'chip'+(col===c.id?' on':'')} onClick={()=>setCol(c.id)} style={{height:30}}>{c.label}</button>)}</div>
+              <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>{COLUMNS.map(c=><button key={c.id} className={'chip'+(col===c.id?' on':'')} onClick={()=>setCol(c.id)}>{c.label}</button>)}</div>
             </div>
             <div>
               <label className="field-label">Priority</label>
-              <div style={{display:'flex',gap:'var(--space-1-5)'}}>{Object.entries(PRIORITY).map(([k,p])=><button key={k} className={'chip'+(pri===k?' on':'')} onClick={()=>setPri(k)} style={{height:30}}>{p.label}</button>)}</div>
+              <div style={{display:'flex',gap:'var(--space-1-5)'}}>{Object.entries(PRIORITY).map(([k,p])=><button key={k} className={'chip'+(pri===k?' on':'')} onClick={()=>setPri(k)}>{p.label}</button>)}</div>
             </div>
           </div>
           <div>
             <label className="field-label">Tags</label>
             <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>{Object.keys(TAGS).map(k=>(
-              <button key={k} onClick={()=>toggle(tags,setTags,k)} className="badge" style={{cursor:'pointer',border:'1px solid',borderColor:tags.includes(k)?TAGS[k].color:'var(--border-strong)',background:tags.includes(k)?TAGS[k].tint:'#fff',color:tags.includes(k)?TAGS[k].color:'var(--muted-foreground)',height:28}}>{TAGS[k].label}</button>
+              <button key={k} onClick={()=>toggle(tags,setTags,k)} aria-pressed={tags.includes(k)} className={'chip'+(tags.includes(k)?' on':'')}>{TAGS[k].label}</button>
             ))}</div>
           </div>
           <div>

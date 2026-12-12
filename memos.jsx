@@ -3,9 +3,9 @@
 const M_SERIF = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 const M_MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const M_CLS = {
-  U:   {label:'UNCLASSIFIED',     short:'U',   color:'var(--success)', bg:'var(--success)'},
-  CUI: {label:'CUI',              short:'CUI', color:'var(--accent)', bg:'var(--accent)'},
-  S:   {label:'SECRET // NOFORN', short:'S',   color:'var(--destructive)', bg:'var(--destructive)'},
+  U:   {label:'UNCLASSIFIED',     short:'U',   color:'var(--success-foreground)', bg:'var(--success-foreground)'},
+  CUI: {label:'CUI',              short:'CUI', color:'var(--accent-hover)', bg:'var(--accent-hover)'},
+  S:   {label:'SECRET // NOFORN', short:'S',   color:'var(--destructive-hover)', bg:'var(--destructive-hover)'},
 };
 
 // chain step states: done | current | pending
@@ -72,10 +72,10 @@ function memoStage(m){
   return 'review';
 }
 const MEMO_BADGE = {
-  mine:    {label:'Awaiting your concurrence', color:'var(--accent)', tint:'var(--accent-subtle)'},
-  review:  {label:'In routing', color:'var(--brand-gold)', tint:'var(--warning-tint)'},
-  returned:{label:'Returned for edits', color:'var(--destructive)', tint:'var(--cat-red-subtle)'},
-  passed:  {label:'Passed', color:'var(--success)', tint:'var(--success-subtle)'},
+  mine:    {label:'Awaiting your concurrence', color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
+  review:  {label:'In routing', color:'var(--warning-foreground)', tint:'var(--warning-tint)'},
+  returned:{label:'Returned for edits', color:'var(--destructive-hover)', tint:'var(--cat-red-subtle)'},
+  passed:  {label:'Passed', color:'var(--success-foreground)', tint:'var(--success-subtle)'},
 };
 
 // ============ chain visual ============
@@ -100,7 +100,7 @@ function MemoChain({chain, size=26}){
 
 function ClsTag({cls, sm}){
   const c=M_CLS[cls];
-  return <span className="badge" style={{background:withAlpha(c.color,'18'),color:c.color,height:sm?19:21,fontWeight:'var(--weight-semibold)',letterSpacing:'.02em',fontSize:sm?10:10.5}}>{c.label}</span>;
+  return <span className="attr attr--tone" style={{color:c.color}}>{c.label}</span>;
 }
 
 // ============ workspace ============
@@ -165,7 +165,7 @@ function MemoCard({m, onOpen}){
             <span className="muted" style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)'}}>{m.type}</span>
             <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>
             <span className="muted" style={{fontSize:'var(--text-xs)',fontFamily:M_MONO}}>{m.id}</span>
-            {m.priority==='urgent' && <span className="badge" style={{background:'var(--destructive-subtle)',color:'var(--destructive)',height:18}}>Urgent</span>}
+            {m.priority==='urgent' && <span className="attr attr--sm attr--tone" style={{color:'var(--destructive)'}}>Urgent</span>}
           </div>
           <h3 style={{fontFamily:M_SERIF,fontSize:'var(--text-lg)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',margin:0,color:'var(--foreground)',lineHeight:1.25}}>{m.title}</h3>
           <p style={{fontSize:'var(--text-base)',color:'var(--secondary-foreground)',margin:'var(--space-2) 0 0',lineHeight:1.5,maxWidth:680}}>{m.summary}</p>
@@ -190,7 +190,7 @@ function MemoDetail({m, onBack, onAdvance, onReturn}){
     <div className="rise">
       <div style={{position:'sticky',top:'var(--header-h)',zIndex:40,background:'rgba(255,255,255,.85)',backdropFilter:'blur(10px)',borderBottom:'1px solid var(--border)'}}>
         <div className="page" style={{padding:'var(--space-3) var(--space-8)',display:'flex',alignItems:'center',gap:'var(--space-3-5)'}}>
-          <button onClick={onBack} className="btn btn-secondary btn-sm"><Icon name="chevron_left" size={15} sw={2.2}/>Memos</button>
+          <button onClick={onBack} className="btn btn-secondary"><Icon name="chevron_left" size={15} sw={2.2}/>Memos</button>
           <span style={{width:1,height:24,background:'var(--border-strong)'}}></span>
           <div style={{minWidth:0,flex:1}}>
             <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{m.title}</div>

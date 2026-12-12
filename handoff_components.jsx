@@ -141,13 +141,13 @@ function ComponentsSection(){
       <Demo padLg>
         <div className="card card-pad" style={{flex:1,minWidth:220}}>
           <div className="eyebrow">Workspace</div>
-          <div className="card-title" style={{marginTop:4}}>Q3 Campaign Launch</div>
-          <div className="muted" style={{fontSize:12.5,marginTop:6}}>Static surface — base elevation.</div>
+          <div className="card-title" style={{marginTop:'var(--space-1)'}}>Q3 Campaign Launch</div>
+          <div className="muted" style={{fontSize:12.5,marginTop:'var(--space-1-5)'}}>Static surface — base elevation.</div>
         </div>
         <div className="card card-pad card-hover" style={{flex:1,minWidth:220}}>
           <div className="eyebrow">Workspace</div>
-          <div className="card-title" style={{marginTop:4}}>Brand Guidelines v4</div>
-          <div className="muted" style={{fontSize:12.5,marginTop:6}}>Hover me — interactive card lifts 2px.</div>
+          <div className="card-title" style={{marginTop:'var(--space-1)'}}>Brand Guidelines v4</div>
+          <div className="muted" style={{fontSize:12.5,marginTop:'var(--space-1-5)'}}>Hover me — interactive card lifts 2px.</div>
         </div>
       </Demo>
       <SpecTable cols={['Class','Radius','Border','Shadow']} rows={[
@@ -184,7 +184,7 @@ function ComponentsSection(){
       </Demo>
       <Demo label="Priority flags — PRIORITY token map">
         {Object.keys(window.PRIORITY||{}).map(k=>(
-          <span key={k} style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12.5,color:'var(--secondary-foreground)',fontWeight:550}}>
+          <span key={k} style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',fontSize:12.5,color:'var(--secondary-foreground)',fontWeight:550}}>
             <PriorityFlag k={k}/> {window.PRIORITY[k].label}
           </span>
         ))}
@@ -279,25 +279,25 @@ function DataVizSection(){
       <div className="gd-grid" style={{gridTemplateColumns:'1fr 1fr'}}>
         <div className="card card-pad">
           <div className="eyebrow">Sparkline</div>
-          <div style={{marginTop:12}}><Sparkline data={[4,7,5,9,8,12,10,14]} color="#1D6BD0" w={220} h={56}/></div>
+          <div style={{marginTop:'var(--space-3)'}}><Sparkline data={[4,7,5,9,8,12,10,14]} color="#1D6BD0" w={220} h={56}/></div>
         </div>
-        <div className="card card-pad" style={{display:'flex',alignItems:'center',gap:18}}>
+        <div className="card card-pad" style={{display:'flex',alignItems:'center',gap:'var(--space-4)'}}>
           <Donut value={72} size={104} label="72%" sub="On track" color="#1FA98A"/>
           <div>
             <div className="eyebrow">Donut</div>
-            <div className="muted" style={{fontSize:12.5,marginTop:6,maxWidth:140}}>Animated stroke-dashoffset, rounded cap.</div>
+            <div className="muted" style={{fontSize:12.5,marginTop:'var(--space-1-5)',maxWidth:140}}>Animated stroke-dashoffset, rounded cap.</div>
           </div>
         </div>
       </div>
-      <div className="card card-pad" style={{marginTop:14}}>
+      <div className="card card-pad" style={{marginTop:'var(--space-3-5)'}}>
         <div className="eyebrow">Area chart</div>
-        <div style={{marginTop:10}}>
+        <div style={{marginTop:'var(--space-2-5)'}}>
           <AreaChart series={[[12,18,15,22,19,26,24],[8,11,9,14,12,16,15]]} labels={['Mon','Tue','Wed','Thu','Fri','Sat','Sun']} color={['#1D6BD0','#8A63C4']} h={200}/>
         </div>
       </div>
-      <div className="card card-pad" style={{marginTop:14}}>
+      <div className="card card-pad" style={{marginTop:'var(--space-3-5)'}}>
         <div className="eyebrow">Bar chart</div>
-        <div style={{marginTop:10}}>
+        <div style={{marginTop:'var(--space-2-5)'}}>
           <BarChart data={[14,22,18,26,20,30]} labels={['Jan','Feb','Mar','Apr','May','Jun']} color="#1D6BD0" h={180}/>
         </div>
       </div>

@@ -82,6 +82,8 @@
   --cat-pink:#B4537A; --cat-pink-subtle:#FDE2E7;
   /* text-safe variants (AA 4.5:1 on white and on -subtle) for the three marks that are too light for text */
   --cat-red-fg:#BE3A32; --cat-amber-fg:#92600A; --cat-green-fg:#18764E;
+  /* pill text (D-044): darkest step of each hue that still reads as that hue; 4.5:1+ on its -subtle tint and on white */
+  --cat-blue-fg:#1C68CA; --cat-teal-fg:#0D7393; --info-fg:#0A78AA;
 
   /* ── guide-named aliases (used by style-guide.html + legacy code) ─ */
   --color-primary:var(--primary); --color-primary-hover:var(--primary-700); --color-primary-active:var(--primary-900);
@@ -121,7 +123,7 @@
   --tracking-display:-0.02em;
 
   /* layers (z-index) — header < dropdown < drawer < modal < toast < tooltip */
-  --z-header:100; --z-dropdown:200; --z-drawer:340; --z-modal:460; --z-nav:480; --z-popover:500; --z-toast:600; --z-tooltip:1200;
+  --z-header:100; --z-dropdown:200; --z-drawer:340; --z-modal:460; --z-nav:480; --z-popover:500; --z-toast:600; --z-hovercard:1000; --z-tooltip:1200;
 
   /* ── spacing (8-pt grid) ────────────────────────────────────── */
   --space-0-5:2px; --space-1-5:6px; --space-2-5:10px; --space-3-5:14px; --space-5:20px;   /* half-steps for dense UI (D-022) */
@@ -153,9 +155,12 @@
 
   /* ── app chrome + brand moments ─────────────────────────────── */
   --header-h:64px;
+  --app-top:calc(var(--header-h) + 22px);   /* D-068: what sits above a full-height page: the 22px privilege notice + the header */
   --maxw:1320px;
   --mesh-a:#E6F1FB;
   --mesh-b:#ECEBFF;
+  /* Ask Donovan (D-036): the AI entry point's gradient ring */
+  --brand-ring: linear-gradient(135deg,var(--accent),var(--purple),#E0648F,var(--brand-gold));
   --logo-grad: linear-gradient(135deg,#2FB2F3 0%,#1D6BD0 22%,#7364C2 42%,#E0648F 60%,#F86566 74%,#FF9A4E 88%,#9FD06E 100%);
 
   font-synthesis-weight:none;

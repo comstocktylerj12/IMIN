@@ -40,7 +40,7 @@ function AgentRunCard({ run, glyph='diamond', flat=false, framing='codename' }){
       {/* inline CTA when waiting */}
       {(run.status==='needs_you'||run.status==='ready') &&
         <button onClick={(e)=>{e.stopPropagation();window.__openRun && window.__openRun(run.id);}}
-          className="btn btn-sm" style={{width:'100%',background:s.color,color:'#fff'}}>
+          className="btn" style={{width:'100%',background:s.color,color:'#fff'}}>
           <Icon name={run.status==='ready'?'eye':'check'} size={13} sw={2.2}/>{run.status==='ready'?'Review output':'Review & approve'}
         </button>}
     </div>
@@ -68,7 +68,7 @@ function TaskFeedRow({ t, P, WF, openTask, flash }){
           <div style={{fontSize:'var(--text-xs)',color:'var(--muted-foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t.desc}</div>
         </div>
         <div style={{width:120,flex:'none',display:'flex',flexDirection:'column',alignItems:'flex-end',gap:'var(--space-2)'}}>
-          <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}><Icon name="user" size={11}/>Person</span>
+          <span className="attr">Person</span>
           <span style={{fontFamily:CMONO,fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:dueColor}}>{due}</span>
         </div>
       </div>
@@ -111,7 +111,7 @@ function UnifiedFeed({ wf, scoped, asg, openRun, glyph='diamond', flat=false, fr
             <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',margin:'0 var(--space-0-5) var(--space-3)'}}>
               <span style={{width:7,height:7,borderRadius:'50%',background:g.color,boxShadow:'0 0 0 3px '+withAlpha(g.color,'22')}}></span>
               <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',letterSpacing:'-.01em'}}>{g.label}</span>
-              <span className="badge" style={{background:withAlpha(g.color,'18'),color:g.color}}>{total}</span>
+              <span className="pill" style={{background:withAlpha(g.color,'18'),color:g.color}}>{total}</span>
               <span className="muted" style={{fontSize:'var(--text-xs)'}}>· {g.runs.length} agent{g.runs.length===1?'':'s'} · {g.tasks.length} {g.tasks.length===1?'person':'people'}</span>
             </div>
             <div style={{display:'flex',flexDirection:'column',gap:'var(--space-3)'}}>

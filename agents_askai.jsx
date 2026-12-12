@@ -19,22 +19,15 @@ function AskAIDrawer({ onClose, openRun, glyph='diamond', flat=false, framing='c
           <FleetToken size={36}/>
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',display:'flex',alignItems:'center',gap:'var(--space-2)'}}>AI Search
-              <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:17,fontSize:'var(--text-2xs)',letterSpacing:'.04em'}}>COPILOT</span></div>
+              <span className="attr attr--sm">COPILOT</span></div>
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>Scoped to <b style={{fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)'}}>Vantage v. Meridian</b></div>
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
         {/* tabs */}
         {tabs.length>0 &&
-        <div style={{display:'flex',gap:'var(--space-0-5)',padding:'0 var(--space-3-5)',borderBottom:'1px solid var(--border)'}}>
-          {tabs.map(([id,lb,ic,n])=>(
-            <button key={id} onClick={()=>setTab(id)} className="seg-tab" style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:'var(--space-3) var(--space-3)',marginRight:'var(--space-1)',
-              fontSize:'var(--text-sm)',fontWeight:tab===id?600:500,color:tab===id?'var(--foreground)':'var(--muted-foreground)',position:'relative'}}>
-              <Icon name={ic} size={15}/>{lb}
-              {n>0 && <span className="badge" style={{background:'var(--cat-amber-subtle)',color:'var(--brand-gold)',height:17,fontSize:'var(--text-2xs)',padding:'0 var(--space-1-5)'}}>{n}</span>}
-              {tab===id && <span style={{position:'absolute',left:6,right:6,bottom:-1,height:2,background:'var(--primary)',borderRadius:2}}></span>}
-            </button>
-          ))}
+        <div style={{padding:'var(--space-2-5) var(--space-3-5)',borderBottom:'1px solid var(--border)'}}>
+          <SegControl tabs fill size="sm" label="Ask AI sections" value={tab} onChange={setTab} options={tabs.map(([id,lb,ic,n])=>[id,lb,ic,n||undefined])}/>
         </div>}
         {/* body */}
         {tab==='chat' && <AskChat fleetOn={fleetOn} delegateOn={labActive('agent_delegate')} glyph={glyph} flat={flat} framing={framing} goRun={goRun}/>}
@@ -109,8 +102,8 @@ function AskChat({ fleetOn, delegateOn, glyph, flat, framing, goRun }){
                 <div style={{background:'var(--background)',border:'1px solid var(--border)',padding:'var(--space-2-5) var(--space-3-5)',borderRadius:'13px 13px 13px 4px',fontSize:'var(--text-sm)',lineHeight:1.55,color:'var(--secondary-foreground)',whiteSpace:'pre-wrap'}}>{m.txt}</div>
                 {(m.cta) && (m.run ? fleetOn : delegateOn) &&
                   <button onClick={()=> m.run ? goRun(m.run) : (window.__openKickoff && window.__openKickoff(m.delegate))}
-                    className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2)'}}>
-                    {m.run ? <Icon name="arrow_right" size={13}/> : <Icon name="sparkle" size={13} style={{color:'var(--accent)'}}/>}{m.cta}</button>}
+                    className="btn btn-secondary" style={{marginTop:'var(--space-2)'}}>
+                    {!m.run && <Icon name="sparkle" size={13} style={{color:'var(--accent)'}}/>}{m.cta}{m.run && <Icon name="arrow_right" size={13}/>}</button>}
               </div>
             </div>
           ))}
@@ -127,7 +120,7 @@ function AskChat({ fleetOn, delegateOn, glyph, flat, framing, goRun }){
       <div style={{borderTop:'1px solid var(--border)',padding:'var(--space-3) var(--space-3-5)',background:'var(--background)'}}>
         <div style={{display:'flex',gap:'var(--space-2)',flexWrap:'wrap',marginBottom:'var(--space-2-5)'}}>
           {SUGGESTED.map(s=>(
-            <button key={s} onClick={()=>send(s)} className="chip" style={{height:28,fontSize:'var(--text-xs)'}}>{s}</button>
+            <button key={s} onClick={()=>send(s)} className="chip">{s}</button>
           ))}
         </div>
         <div style={{display:'flex',gap:'var(--space-2-5)',alignItems:'flex-end'}}>
@@ -162,7 +155,7 @@ function AskAgents({ glyph, flat, framing, goRun, onClose }){
         </div>
         {r.status==='running'
           ? <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}><div style={{flex:1}}><RunProgress value={r.progress} color={s.color} h={4} animated/></div><span style={{fontFamily:CMONO,fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:s.color}}>{r.metric}</span></div>
-          : big && <button className="btn btn-sm" style={{width:'100%',background:s.color,color:'#fff'}}><Icon name={r.status==='ready'?'eye':'check'} size={13} sw={2.2}/>{r.status==='ready'?'Review output':'Review & approve'}</button>}
+          : big && <button className="btn" style={{width:'100%',background:s.color,color:'#fff'}}><Icon name={r.status==='ready'?'eye':'check'} size={13} sw={2.2}/>{r.status==='ready'?'Review output':'Review & approve'}</button>}
       </div>
     );
   };
@@ -174,18 +167,18 @@ function AskAgents({ glyph, flat, framing, goRun, onClose }){
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',margin:'0 var(--space-0-5) var(--space-2-5)'}}>
           <span style={{width:7,height:7,borderRadius:'50%',background:'var(--cat-amber)'}}></span>
           <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>Waiting on you</span>
-          <span className="badge" style={{background:'var(--cat-amber-subtle)',color:'var(--brand-gold)'}}>{attn.length}</span>
+          <span className="pill" style={{background:'var(--cat-amber-subtle)',color:'var(--warning-foreground)'}}>{attn.length}</span>
         </div>
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-2-5)'}}>{attn.map(r=><Row key={r.id} r={r} big/>)}</div>
       </div>}
       {running.length>0 && <div>
         <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',margin:'0 var(--space-0-5) var(--space-2-5)'}}>
           <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>Working now</span>
-          <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)'}}>{running.length}</span>
+          <span className="pill" style={{background:'var(--accent-subtle)',color:'var(--accent-hover)'}}>{running.length}</span>
         </div>
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-2-5)'}}>{running.map(r=><Row key={r.id} r={r}/>)}</div>
       </div>}
-      <button className="btn btn-ghost btn-sm" onClick={()=>{onClose();(window.__goAgents?window.__goAgents():window.__setPage&&window.__setPage('tasks'));}}>
+      <button className="btn btn-ghost" onClick={()=>{onClose();(window.__goAgents?window.__goAgents():window.__setPage&&window.__setPage('tasks'));}}>
         Open in Tasks · List<Icon name="arrow_right" size={14}/></button>
     </div>
   );

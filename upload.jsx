@@ -74,7 +74,7 @@ function DataUploadWorkspace({setPage, flash}){
     setDone(true); flash&&flash('Dataset submitted to the ingest queue');
   }
 
-  const inputStyle={width:'100%',height:40,border:'1px solid var(--border-strong)',borderRadius:9,padding:'0 13px',fontSize:14,fontFamily:'inherit',outline:'none',background:'#fff'};
+  const inputStyle={width:'100%',height:40,border:'1px solid var(--border-strong)',borderRadius:9,padding:'0 var(--space-3)',fontSize:14,fontFamily:'inherit',outline:'none',background:'#fff'};
 
   if(done) return <UploadDone name={name} files={files} onAnother={()=>{setDone(false);setName('');setSource('');setCat('');setCls('');setDesc('');setTags([]);setCaveats([]);setFiles([]);setTried(false);}} setPage={setPage}/>;
 
@@ -145,7 +145,7 @@ function DataUploadWorkspace({setPage, flash}){
                 <Field label="Tags" hint="Improves discovery in Explore">
                   <div style={{display:'flex',gap:'var(--space-2)',flexWrap:'wrap'}}>
                     {U_TAGS.map(t=>(
-                      <button key={t} onClick={()=>toggle(tags,setTags,t)} className={'chip'+(tags.includes(t)?' on':'')} style={{height:28}}>{t}</button>
+                      <button key={t} onClick={()=>toggle(tags,setTags,t)} className={'chip'+(tags.includes(t)?' on':'')}>{t}</button>
                     ))}
                   </div>
                 </Field>
@@ -213,7 +213,7 @@ function DataUploadWorkspace({setPage, flash}){
                 <span className="muted">Classification</span>
                 <span style={{fontWeight:'var(--weight-semibold)',color:U_CLS.find(c=>c.id===cls).color}}>{U_CLS.find(c=>c.id===cls).label}</span>
               </div>}
-              <button className="btn btn-primary" style={{width:'100%',marginTop:'var(--space-4)',opacity:valid?1:.85}} onClick={submit}><Icon name="database" size={16}/>Submit to ingest</button>
+              <button className="btn btn-primary" style={{width:'100%',marginTop:'var(--space-4)',opacity:valid?1:.85}} onClick={submit}><Icon name="send" size={16}/>Submit to ingest</button>
               {tried && !valid && <div style={{fontSize:'var(--text-xs)',color:'var(--destructive)',marginTop:'var(--space-2-5)',textAlign:'center',fontWeight:'var(--weight-medium)'}}>Some required fields are missing.</div>}
             </div>
             <div className="card card-pad" style={{background:'var(--background)'}}>
@@ -239,7 +239,7 @@ function UploadDone({name, files, onAnother, setPage}){
           <h2 style={{fontSize:'var(--text-xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',margin:'var(--space-5) 0 0',color:'var(--foreground)'}}>Submitted to the ingest queue</h2>
           <p className="sec" style={{fontSize:'var(--text-base)',margin:'var(--space-2) 0 0',lineHeight:1.55}}><b style={{color:'var(--foreground)'}}>{name||'Your dataset'}</b> — {files.length} file{files.length===1?'':'s'} — is now validating against the schema. You'll be notified when it's indexed.</p>
           <div style={{display:'flex',gap:'var(--space-2-5)',justifyContent:'center',marginTop:'var(--space-6)'}}>
-            <button className="btn btn-primary" onClick={onAnother}><Icon name="plus" size={16} sw={2.2}/>Upload another</button>
+            <button className="btn btn-primary" onClick={onAnother}><Icon name="upload" size={16} sw={2.2}/>Upload another</button>
             <button className="btn btn-secondary" onClick={()=>setPage('explore')}><Icon name="globe" size={15}/>Go to Explore</button>
           </div>
         </div>

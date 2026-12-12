@@ -109,7 +109,7 @@ function TvTranscript({segments, field, time, onSeek, page}){
         <button key={i} type="button" onClick={()=>onSeek && onSeek(sg.t)} aria-current={i===cur?'true':undefined}
           style={{display:'grid',gridTemplateColumns:'44px 1fr',gap:'var(--space-2-5)',textAlign:'left',padding:'var(--space-2) var(--space-2-5)',borderRadius:8,border:0,cursor:'pointer',fontFamily:'inherit',
             background:i===cur?'var(--accent-subtle)':'transparent'}}>
-          <span style={{fontSize:'var(--text-xs)',color:i===cur?'var(--accent)':'var(--muted-foreground)',fontVariantNumeric:'tabular-nums',paddingTop:2}}>{tvClock(sg.t)}</span>
+          <span style={{fontSize:'var(--text-xs)',color:i===cur?'var(--accent)':'var(--muted-foreground)',fontVariantNumeric:'tabular-nums',paddingTop:'var(--space-0-5)'}}>{tvClock(sg.t)}</span>
           <span><span style={{display:'block',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)'}}>{sg.spk}</span>
             <span style={{display:'block',fontSize:'var(--text-base)',lineHeight:1.6,color:'var(--foreground)'}}>{sg[field]}</span></span>
         </button>
@@ -128,7 +128,8 @@ function TvShare({file, flash}){
   const people = Object.values(PEOPLE).filter(p=>p.id!=='tyler');
   const hits = q.trim() ? people.filter(p=>!who.includes(p.id) && p.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0,5) : [];
   return (
-    <Popover label="Share" width={360} trigger={({props})=><button {...props} className="btn btn-secondary" disabled={!file}><Icon name="send" size={15}/>Share</button>}>
+    <Popover label="Share" width={360} align="end" trigger={({props})=><button {...props} className="btn btn-ghost btn-icon tv-rail__btn" disabled={!file}
+      aria-label="Share" title={file?'Share':'Share · available once the translation is ready'}><Icon name="share-variant" size={18}/></button>}>
       {close=>(
         <div>
           <div style={{padding:'var(--space-3-5) var(--space-4) var(--space-2)'}}>
@@ -139,8 +140,8 @@ function TvShare({file, flash}){
             <div>
               <label htmlFor="tv-share-who" className="field-label">People</label>
               {who.length>0 && <div style={{display:'flex',flexWrap:'wrap',gap:'var(--space-1-5)',marginBottom:'var(--space-2)'}}>
-                {who.map(id=><span key={id} className="chip on" style={{height:26,paddingRight:'var(--space-1)'}}>{PEOPLE[id].name}
-                  <button type="button" aria-label={'Remove '+PEOPLE[id].name} onClick={()=>setWho(w=>w.filter(x=>x!==id))} style={{border:0,background:'transparent',color:'#fff',cursor:'pointer',display:'inline-flex',padding:2}}><Icon name="x" size={12}/></button></span>)}
+                {who.map(id=><span key={id} className="chip on">{PEOPLE[id].name}
+                  <button type="button" className="chip__x" aria-label={'Remove '+PEOPLE[id].name} onClick={()=>setWho(w=>w.filter(x=>x!==id))}><Icon name="x" size={12}/></button></span>)}
               </div>}
               <input id="tv-share-who" data-autofocus className="tb-in" style={{height:34,fontSize:'var(--text-sm)'}} value={q} onChange={e=>setQ(e.target.value)} placeholder="Add a name"
                 onKeyDown={e=>{ if(e.key==='Enter' && hits[0]){ e.preventDefault(); setWho(w=>[...w,hits[0].id]); setQ(''); } }}/>
@@ -161,11 +162,11 @@ function TvShare({file, flash}){
             </div>
           </div>
           <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:'var(--space-3) var(--space-4)',borderTop:'1px solid var(--border)',background:'var(--background)'}}>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={()=>{ try{ navigator.clipboard.writeText(location.href.split('#')[0]+'#tv-'+encodeURIComponent(file.name)); }catch(e){} flash&&flash('Link copied'); close(); }}><Icon name="link" size={14}/>Copy link</button>
+            <button type="button" className="btn btn-ghost" onClick={()=>{ try{ navigator.clipboard.writeText(location.href.split('#')[0]+'#tv-'+encodeURIComponent(file.name)); }catch(e){} flash&&flash('Link copied'); close(); }}><Icon name="link" size={14}/>Copy link</button>
             <span style={{flex:1}}></span>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={close}>Cancel</button>
-            <button type="button" className="btn btn-primary btn-sm" disabled={!who.length || !(inc.original||inc.mt||inc.summary)}
-              onClick={()=>{ flash&&flash('Shared with '+who.map(id=>PEOPLE[id].name.split(' ')[0]).join(', ')); close(); }}>Share</button>
+            <button type="button" className="btn btn-ghost" onClick={close}>Cancel</button>
+            <button type="button" className="btn btn-primary" disabled={!who.length || !(inc.original||inc.mt||inc.summary)}
+              onClick={()=>{ flash&&flash('Shared with '+who.map(id=>PEOPLE[id].name.split(' ')[0]).join(', ')); close(); }}><Icon name="share-variant" size={15}/>Share</button>
           </div>
         </div>
       )}
@@ -276,7 +277,7 @@ function TvDonovan({file, sample, version, to, onClose}){
       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-3) var(--space-3-5)',borderBottom:'1px solid var(--border)'}}>
         <FleetToken size={24}/>
         <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.01em',flex:1}}>Ask Donovan</span>
-        <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close Ask Donovan"><Icon name="x" size={17}/></button>
+        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close Ask Donovan"><Icon name="x" size={17}/></button>
       </div>
       <div style={{padding:'var(--space-2-5) var(--space-3-5) 0'}}>
         <div style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',maxWidth:'100%',height:26,padding:'0 var(--space-2-5)',borderRadius:13,background:'var(--secondary)',fontSize:'var(--text-xs)',color:'var(--secondary-foreground)'}}>
@@ -321,6 +322,8 @@ function TransversionModal({onClose, flash}){
   const [version,setVersion] = React.useState('formatted');
   const [chat,setChat] = React.useState(false);
   const [requesting,setRequesting] = React.useState(false);   // language request dialog
+  // D-055: show when this file already has a language request
+  const trAllReqs = typeof useTranslations!=='undefined' ? useTranslations() : [];
   const [showOrig,setShowOrig] = React.useState(true);         // panes can be collapsed to a rail
   const [showMt,setShowMt] = React.useState(true);
   const origBeforeChat = React.useRef(true);
@@ -380,11 +383,11 @@ function TransversionModal({onClose, flash}){
   const outName = file ? file.name.replace(/\.[^.]+$/,'')+'_'+(to==='English'?'EN':to.slice(0,2).toUpperCase())+(version==='summary'?'_summary':'')+'.pdf' : '';
   function exportPdf(){ flash && flash('Exported '+outName); }
 
-  const selSt = {height:32,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 10px',fontSize:13,fontFamily:'inherit',background:'#fff',minWidth:170};
+  const selSt = {height:32,borderRadius:6,border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)',fontSize:13,fontFamily:'inherit',background:'#fff',minWidth:170};
   const paneHead = (label, extra, onCollapse, side='left', name=label)=>(
     <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',padding:'var(--space-2-5) var(--space-2-5) var(--space-2-5) var(--space-4)',borderBottom:'1px solid var(--border)',background:'#fff',minHeight:44}}>
       {label && <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)'}}>{label}</span>}{extra}
-      {onCollapse && <button className="btn btn-ghost btn-icon btn-sm" style={{marginLeft:'auto',flex:'none'}} aria-label={'Collapse '+name} title={'Collapse '+name} onClick={onCollapse}><PanelIcon side={side}/></button>}
+      {onCollapse && <button className="btn btn-ghost btn-icon" style={{marginLeft:'auto',flex:'none'}} aria-label={'Collapse '+name} title={'Collapse '+name} onClick={onCollapse}><PanelIcon side={side}/></button>}
     </div>
   );
 
@@ -398,17 +401,11 @@ function TransversionModal({onClose, flash}){
             <h2 id="tv-title" style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',margin:0}}>Transversion</h2>
             <div className="muted" style={{fontSize:'var(--text-sm)'}}>Translate your own files, transcribe audio and video, and turn handwriting into digital documents.</div>
           </div>
-          {file && upload===null && <React.Fragment>
-            {phase==='done' && <AskDonovanButton open={chat} onClick={toggleChat}/>}
-            <TvShare file={phase==='done'?file:null} flash={flash}/>
-            <button className="btn btn-secondary" disabled={phase!=='done'} onClick={exportPdf}><Icon name="download" size={15}/>Export PDF</button>
-            <button className="btn btn-primary" disabled={phase!=='done'} onClick={()=>setRequesting(true)}
-              title={phase==='done'?'Send this to a linguist':'Available once the machine translation is ready'}>
-              <Icon name="ws_language" size={15}/>Create language request</button>
-          </React.Fragment>}
           <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close Transversion"><Icon name="x" size={18}/></button>
         </div>
 
+        <div style={{flex:1,display:'flex',minHeight:0}}>
+        <div style={{flex:1,display:'flex',flexDirection:'column',minWidth:0,minHeight:0}}>
         {/* languages + file + convert */}
         <div style={{display:'flex',alignItems:'flex-end',gap:'var(--space-2-5)',padding:'var(--space-3) var(--space-5)',borderBottom:'1px solid var(--border)',flexWrap:'wrap'}}>
           <div>
@@ -435,6 +432,14 @@ function TransversionModal({onClose, flash}){
             </div>
           )}
         </div>
+        {file && upload===null && (()=>{ const reqs = trAllReqs.filter(r=>r.source==='tv:'+file.name); if(!reqs.length) return null; const r = reqs[0];
+          const st = (typeof MYREQ_TR!=='undefined' && MYREQ_TR[r.status]) || 'Submitted';
+          return <div role="status" className="tv-sent">
+            <Icon name="check_circle" size={16}/>
+            <span><b>Language request sent</b> · {(TR_TYPES[r.rtype]||{}).label||'Request'} · {r.id}{r.due?' · due '+r.due:''}{reqs.length>1?' · '+reqs.length+' requests for this file':''}</span>
+            <StatusPill sm m={{label:st, color:'var(--accent-hover)', tint:'var(--accent-subtle)'}}/>
+            <button className="linkish tv-sent__link" onClick={()=>{ onClose(); typeof openMyRequests==='function' && openMyRequests(); }}>View in My requests</button>
+          </div>; })()}
         {same && <div role="status" style={{padding:'var(--space-2) var(--space-5)',fontSize:'var(--text-sm)',color:'var(--warning-foreground)',background:'var(--warning-subtle)',borderBottom:'1px solid #F3E3B5'}}>The file is already in {to}. Pick a different “To” language.</div>}
 
         {/* body */}
@@ -454,7 +459,7 @@ function TransversionModal({onClose, flash}){
               {/* original */}
               {!showOrig ? <Rail label="Original" side="left" onExpand={()=>setShowOrig(true)}/> : (
               <section aria-label="Original" style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',borderRight:'1px solid var(--border)'}}>
-                {paneHead('Original', srcLang && <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:20,fontSize:'var(--text-2xs)'}}>{srcLang}{from==='auto'?' · detected':''}</span>, ()=>setShowOrig(false), 'left')}
+                {paneHead('Original', srcLang && <span className="attr attr--sm">{srcLang}{from==='auto'?' · detected':''}</span>, ()=>setShowOrig(false), 'left')}
                 <div style={{flex:1,overflowY:'auto',padding:'var(--space-6)',background:'var(--background)'}}>
                   {upload!==null ? (
                     <div style={{maxWidth:360,margin:'var(--space-24) auto',textAlign:'center'}} role="status">
@@ -480,7 +485,7 @@ function TransversionModal({onClose, flash}){
                 {paneHead(null, <React.Fragment>
                   {file && upload===null && !same && <SegControl size="sm" label="Machine translation version" value={version} onChange={setVersion}
                     options={Object.entries(TV_VERSIONS).map(([k,v])=>[k, k==='unformatted'?'Plain text':k==='formatted'?'Formatted':v.label, v.icon])}/>}
-                  {phase==='done' && <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:20,fontSize:'var(--text-2xs)'}}>{to}</span>}
+                  {phase==='done' && <span className="attr attr--sm">{to}</span>}
                 </React.Fragment>, ()=>setShowMt(false), 'right', 'Machine translation')}
                 <div style={{flex:1,overflowY:'auto',padding:'var(--space-6)',background:'var(--background)'}}>
                   {upload!==null ? null : phase==='idle' ? (
@@ -518,6 +523,22 @@ function TransversionModal({onClose, flash}){
                   onSent={r=>{ setRequesting(false); flash && flash('Language request sent · '+(r && r.id ? r.id : file.name)); }}/>)}
             </React.Fragment>
           )}
+        </div>
+        </div>
+        {/* actions rail (D-046): icon buttons with tooltips, right of the language row and panes, only once a file is in */}
+        {file && upload===null && (
+          <nav className="tv-rail" aria-label="File actions">
+            {(()=>{ const n = trAllReqs.filter(r=>r.source==='tv:'+file.name).length; return (
+            <button className="btn btn-primary btn-icon tv-rail__btn" disabled={phase!=='done'} onClick={()=>setRequesting(true)}
+              aria-label={'Create language request'+(n?' ('+n+' sent)':'')} title={phase!=='done'?'Create language request · available once the translation is ready':n?'Request sent · create another':'Create language request'}>
+              <Icon name="plus" size={18}/>{n>0 && <span className="tv-rail__badge" aria-hidden="true"><Icon name="check" size={10} sw={3}/></span>}</button>); })()}
+            <span className="tv-rail__sep" aria-hidden="true"></span>
+            <button className={'btn btn-ghost btn-icon tv-rail__btn'+(chat?' is-on':'')} disabled={phase!=='done'} aria-pressed={chat} onClick={toggleChat}
+              aria-label="Ask Donovan" title={phase==='done'?(chat?'Close Ask Donovan':'Ask Donovan about this file'):'Ask Donovan · available once the translation is ready'}><Icon name="sparkle" size={18}/></button>
+            <TvShare file={phase==='done'?file:null} flash={flash}/>
+            <button className="btn btn-ghost btn-icon tv-rail__btn" disabled={phase!=='done'} onClick={exportPdf}
+              aria-label="Export PDF" title={phase==='done'?'Export PDF':'Export PDF · available once the translation is ready'}><Icon name="download" size={18}/></button>
+          </nav>)}
         </div>
       </Dialog>
   );

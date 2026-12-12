@@ -45,11 +45,9 @@ function AgentRunDetail({ runId, setPage, glyph='diamond', framing='codename', f
       <div style={{position:'relative',overflow:'hidden',borderBottom:'1px solid var(--border)',background:'rgba(255,255,255,.5)'}}>
         <HeroPattern opacity={.7}/>
         <div className="page" style={{position:'relative',zIndex:1,paddingTop:'var(--space-5)',paddingBottom:'var(--space-5)'}}>
-          <button className="btn btn-ghost btn-sm" onClick={()=>(window.__goAgents?window.__goAgents():setPage('tasks'))} style={{marginLeft:-8,marginBottom:'var(--space-3-5)'}}>
-            <Icon name="chevron_left" size={16}/>Back to Tasks · List
-          </button>
           <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'var(--space-5)',flexWrap:'wrap'}}>
             <div style={{display:'flex',gap:'var(--space-4)',alignItems:'flex-start',minWidth:0}}>
+              <button className="btn btn-secondary btn-icon" aria-label="Back to Tasks" title="Back to Tasks" onClick={()=>(window.__goAgents?window.__goAgents():setPage('tasks'))}><Icon name="arrow_left" size={17}/></button>
               <AgentToken id={run.agent} size={52} glyph={glyph} flat={flat} live={live}/>
               <div style={{minWidth:0}}>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',marginBottom:'var(--space-1-5)',flexWrap:'wrap'}}>
@@ -83,7 +81,7 @@ function AgentRunDetail({ runId, setPage, glyph='diamond', framing='codename', f
                 <span style={{position:'relative',width:6,height:6}}><span style={{position:'absolute',inset:0,borderRadius:'50%',background:a.color}}></span><span style={{position:'absolute',inset:0,borderRadius:'50%',background:a.color,animation:'livePing 1.6s ease-out infinite'}}></span></span>Live
               </span>}
               <div style={{flex:1}}></div>
-              <button className="btn btn-ghost btn-sm"><Icon name="external" size={13}/>Full transcript</button>
+              <button className="btn btn-ghost"><Icon name="external" size={13}/>Full transcript</button>
             </div>
             <div style={{padding:'var(--space-2) var(--space-5) var(--space-5)'}}>
               <Stream steps={steps} agent={a} live={live}/>
@@ -178,7 +176,7 @@ function GateCard({ run, agent, onApprove, flash }){
           <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'#7A5B12'}}>{g.title}</div>
           <div style={{fontSize:'var(--text-xs)',color:'#9A7A2E',fontWeight:'var(--weight-medium)'}}>Human-in-the-loop checkpoint · {agent.code} is paused</div>
         </div>
-        <span className="badge" style={{background:'#FBE4B0',color:'#7A5B12'}}>Approval required</span>
+        <span className="pill" style={{background:'#FBE4B0',color:'#7A5B12'}}>Approval required</span>
       </div>
       <div style={{padding:'var(--space-4) var(--space-5)'}}>
         <p style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.55,margin:'0 0 var(--space-3-5)'}}>{g.body}</p>
@@ -192,7 +190,7 @@ function GateCard({ run, agent, onApprove, flash }){
                   <div style={{fontSize:'var(--text-sm)',color:'var(--foreground)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.basis}</div>
                   <div className="muted" style={{fontSize:'var(--text-xs)'}}>{r.from} → {r.to}</div>
                 </div>
-                <span className="badge" style={{background: r.conf>=.9?'var(--success-subtle)':'var(--warning-subtle)', color:r.conf>=.9?'var(--success)':'var(--brand-gold)',flex:'none'}}>{Math.round(r.conf*100)}%</span>
+                <span className="attr" style={{flex:'none'}}>{Math.round(r.conf*100)}%</span>
                 <button onClick={()=>setApproved(p=>({...p,[i]:!on}))} className="btn btn-ghost btn-icon btn-sm" title={on?'Exclude':'Include'} style={{flex:'none',color:on?'var(--success)':'var(--ink-4)'}}>
                   <Icon name={on?'check_square':'square'} size={17}/>
                 </button>
@@ -214,7 +212,7 @@ function GateCard({ run, agent, onApprove, flash }){
 
 // ---- output review (VESTA clearance findings) ----
 function FindingsCard({ run, agent, flash, setStatus }){
-  const SEV={high:{label:'High risk',color:'var(--destructive)',tint:'var(--destructive-subtle)'},low:{label:'Minor',color:'var(--brand-gold)',tint:'var(--cat-amber-subtle)'}};
+  const SEV={high:{label:'High risk',color:'var(--destructive-hover)',tint:'var(--destructive-subtle)'},low:{label:'Minor',color:'var(--warning-foreground)',tint:'var(--cat-amber-subtle)'}};
   return (
     <div className="card" style={{overflow:'hidden',borderColor:'#E3D6F2'}}>
       <div style={{padding:'var(--space-4) var(--space-5)',display:'flex',alignItems:'center',gap:'var(--space-3)',borderBottom:'1px solid var(--border)',background:'#FAF7FE'}}>
@@ -229,12 +227,12 @@ function FindingsCard({ run, agent, flash, setStatus }){
           const sv=SEV[f.sev];
           return (
             <div key={i} style={{display:'flex',gap:'var(--space-3)',padding:'var(--space-3-5) 0',borderBottom:i<run.findings.length-1?'1px solid var(--border)':'0'}}>
-              <span className="badge" style={{background:sv.tint,color:sv.color,flex:'none',height:22,marginTop:1}}><span className="dot" style={{background:sv.color}}></span>{sv.label}</span>
+              <span className="attr attr--tone" style={{color:sv.color,flex:'none',marginTop:1}}>{sv.label}</span>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)',marginBottom:'var(--space-1)'}}>{f.rule}</div>
                 <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5}}>{f.txt}</div>
               </div>
-              <button className="btn btn-ghost btn-sm" style={{flex:'none',alignSelf:'flex-start'}}>View<Icon name="arrow_right" size={13}/></button>
+              <button className="btn btn-ghost" style={{flex:'none',alignSelf:'flex-start'}}>View<Icon name="arrow_right" size={13}/></button>
             </div>
           );
         })}
@@ -242,7 +240,7 @@ function FindingsCard({ run, agent, flash, setStatus }){
           <button className="btn btn-primary" onClick={()=>{setStatus('done');flash&&flash('Redlines accepted — statement updated');}}><Icon name="check" size={16} sw={2.2}/>Accept all redlines</button>
           <button className="btn btn-secondary" onClick={()=>flash&&flash('Sent back to '+agent.code)}><Icon name="undo" size={15}/>Send back with notes</button>
           <div style={{flex:1}}></div>
-          <button className="btn btn-secondary" style={{color:'var(--success)',borderColor:'#BFE6D9'}} onClick={()=>{setStatus('done');flash&&flash('Statement cleared for release');}}>Clear for release</button>
+          <button className="btn btn-secondary" style={{color:'var(--success)',borderColor:'#BFE6D9'}} onClick={()=>{setStatus('done');flash&&flash('Statement cleared for release');}}><Icon name="shield_check" size={15}/>Clear for release</button>
         </div>
       </div>
     </div>

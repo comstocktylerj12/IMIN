@@ -23,7 +23,7 @@ const PEOPLE_EXTRA = {
 };
 function hashNum(s){ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; }
 function slugEmail(full){ return String(full).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'').trim().split(/\s+/).join('.')+'@imin.team'; }
-// key: a person id (PEOPLE, Language Exploitation team, Tasks board, Clearance, Triage custodians) or a name
+// key: a person id (PEOPLE, Language Support team, Tasks board, Clearance, Triage custodians) or a name
 function personFor(key){
   if(!key) return null;
   const k = String(key);
@@ -169,14 +169,14 @@ function AvatarStack({ids, size=24, max=3}){
   return (
     <div className="av-stack">
       {shown.map(id=> <Avatar key={id} id={id} size={size}/>)}
-      {extra>0 && <span className="av" style={{width:size,height:size,background:'var(--border)',color:'var(--muted-foreground)',fontSize:Math.round(size*0.38)}}>+{extra}</span>}
+      {extra>0 && <span className="av" style={{width:size,height:size,background:'var(--border)',color:'var(--secondary-foreground)',fontSize:Math.round(size*0.38)}}>+{extra}</span>}
     </div>
   );
 }
 
 function Tag({k, sm}){
   const t = TAGS[k]; if(!t) return null;
-  return <span className="badge" style={{background:t.tint, color:t.color, fontSize:sm?10.5:11.5, height:sm?20:22}}>{t.label}</span>;
+  return <span className="attr">{t.label}</span>;
 }
 // ---------- Loading states (DS-021, D-031) ----------
 // The prototype's data is instant, so loads are simulated: window.__simLatency ms (Tweaks: Off / 0.8s / 2.5s; default 800).
@@ -247,16 +247,193 @@ function Spinner({size=16, label}){
   return <span className="spinner" role={label?'status':undefined} aria-label={label} aria-hidden={label?undefined:true} style={{width:size,height:size}}></span>;
 }
 
-// ---------- StatusPill: the one status / label pill (DS-016) ----------
+// ---------- EmptyState (DS-031, §4.11) ----------
+// <EmptyState icon="inbox" title="Nothing assigned here right now" action={<button…/>}>Optional one-line explanation.</EmptyState>
+// size "md" (default): icon, title, text, action, centred, for a card body or page area.
+// size "sm": one muted line, for a short list inside a card. Says what's empty and, if possible, what to do next.
+function EmptyState({icon, title, children, action, size='md'}){
+  if(size==='sm') return <div className="empty empty--sm" role="status">{title}{children ? <> {children}</> : null}</div>;
+  return (
+    <div className="empty" role="status">
+      {icon && <span className="empty__icon" aria-hidden="true"><Icon name={icon} size={20}/></span>}
+      {title && <div className="empty__title">{title}</div>}
+      {children && <div className="empty__text">{children}</div>}
+      {action && <div className="empty__action">{action}</div>}
+    </div>
+  );
+}
+
+// ---------- StatusPill: the one pill (DS-016, D-038) ----------
 // <StatusPill k="open"/> reads STATUS; pass map={MY_MAP} for another domain, or m={{label,color,tint}} directly.
-// variant "dot" (default): .st pill with a leading dot — the status of a thing.
-// variant "label": compact .badge — tags, types, short states. ring adds a tinted outline. sm = compact.
-function StatusPill({k, map, m, label, variant='dot', sm, ring, title, children, style}){
+// Pills are static, fully rounded, text only: deep colour on a faint tint with a thin darker border. No dots, no icons, never clickable.
+// sm = 20px. ring = a stronger border for states that need extra weight. (variant is accepted for older calls and ignored.)
+function StatusPill({k, map, m, label, sm, ring, title, children, style}){
   const s = m || (map || (typeof STATUS!=='undefined' ? STATUS : {}))[k]; if(!s) return null;
   const color = s.color || s.fg, tint = s.tint || s.bg, text = children || label || s.label;
-  const outline = (ring || s.ring) ? {boxShadow:'inset 0 0 0 1px '+withAlpha(color,'55')} : null;
-  if(variant==='label') return <span className={'badge pill-label'+(sm?' pill--sm':'')} title={title} style={{background:tint, color, ...outline, ...style}}>{text}</span>;
-  return <span className={'st'+(sm?' pill--sm':'')} title={title} style={{background:tint, color, ...outline, ...style}}><span className="dot" style={{background:color}}></span>{text}</span>;
+  const edge = (ring || s.ring) ? {borderColor:'color-mix(in srgb, '+color+' 45%, transparent)'} : null;
+  return <span className={'pill'+(sm?' pill--sm':'')} title={title} style={{background:tint, color, ...edge, ...style}}>{text}</span>;
+}
+
+// ---------- DatePicker (D-052): a field that opens an IMIN calendar ----------
+// <DatePicker id="due" value="2026-12-10" onChange={v=>…} min="2026-12-08" placeholder="Pick a date" invalid describedBy/>
+// value and min are yyyy-mm-dd strings. The calendar is a Popover (1px --border, --shadow-lg, xl corners).
+// Keyboard: arrows move a day / week, PageUp/PageDown a month, Home/End the week, Enter or Space picks, Esc closes.
+const DP_DAYS = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+const dpIso = d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dpParse = v=>{ if(!v) return null; const [y,m,d]=v.split('-').map(Number); return new Date(y,m-1,d); };
+function DpCalendar({value, min, onPick}){
+  const sel = dpParse(value), minD = dpParse(min), today = new Date(); today.setHours(0,0,0,0);
+  const [focus,setFocus] = React.useState(()=> sel || (minD && minD>today ? minD : today));
+  const [view,setView] = React.useState(()=> new Date(focus.getFullYear(), focus.getMonth(), 1));
+  const grid = React.useRef(null);
+  React.useEffect(()=>{ const b = grid.current && grid.current.querySelector('[data-focus="1"]'); b && b.focus({preventScroll:true}); },[focus]);
+  const start = new Date(view); const shift = (start.getDay()+6)%7; start.setDate(1-shift);
+  const days = Array.from({length:42},(_,i)=>{ const d=new Date(start); d.setDate(start.getDate()+i); return d; });
+  const same = (a,b)=>a && b && a.getTime()===b.getTime();
+  const off = d=> minD && d<minD;
+  function move(n, unit){ const d=new Date(focus); if(unit==='m') d.setMonth(d.getMonth()+n); else d.setDate(d.getDate()+n);
+    setFocus(d); if(d.getMonth()!==view.getMonth() || d.getFullYear()!==view.getFullYear()) setView(new Date(d.getFullYear(), d.getMonth(), 1)); }
+  function key(e){
+    const k = {ArrowLeft:[-1], ArrowRight:[1], ArrowUp:[-7], ArrowDown:[7], PageUp:[-1,'m'], PageDown:[1,'m'], Home:[-((focus.getDay()+6)%7)], End:[6-((focus.getDay()+6)%7)]}[e.key];
+    if(k){ e.preventDefault(); move(k[0], k[1]); }
+  }
+  const monthLabel = view.toLocaleDateString('en-US',{month:'long', year:'numeric'});
+  const prevOff = minD && new Date(view.getFullYear(), view.getMonth(), 0) < minD;
+  return (
+    <div className="dp">
+      <div className="dp__head">
+        <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Previous month" disabled={prevOff} onClick={()=>setView(new Date(view.getFullYear(), view.getMonth()-1, 1))}><Icon name="chevron_left" size={15}/></button>
+        <div className="dp__month" aria-live="polite">{monthLabel}</div>
+        <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Next month" onClick={()=>setView(new Date(view.getFullYear(), view.getMonth()+1, 1))}><Icon name="chevron_right" size={15}/></button>
+      </div>
+      <div role="grid" aria-label={monthLabel} className="dp__grid" ref={grid} onKeyDown={key}>
+        <div role="row" className="dp__row">{DP_DAYS.map(d=><span key={d} role="columnheader" className="dp__dow" aria-label={d}>{d}</span>)}</div>
+        {[0,1,2,3,4,5].map(w=>(
+          <div role="row" className="dp__row" key={w}>{days.slice(w*7,w*7+7).map(d=>{ const iso=dpIso(d), isSel=same(d,sel), isFocus=same(d,focus), out=d.getMonth()!==view.getMonth();
+            return <span role="gridcell" key={iso} aria-selected={isSel||undefined}>
+              <button type="button" tabIndex={isFocus?0:-1} data-focus={isFocus?'1':undefined} disabled={off(d)}
+                aria-label={d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+(same(d,today)?', today':'')}
+                className={'dp__day'+(isSel?' is-sel':'')+(same(d,today)?' is-today':'')+(out?' is-out':'')}
+                onClick={()=>onPick(iso)} onFocus={()=>{ if(!isFocus) setFocus(d); }}>{d.getDate()}</button></span>; })}</div>))}
+      </div>
+      <div className="dp__foot">
+        <button type="button" className="btn btn-ghost" disabled={off(today)} onClick={()=>onPick(dpIso(today))}>Today</button>
+      </div>
+    </div>
+  );
+}
+function DatePicker({id, value, onChange, min, placeholder='Pick a date', invalid, describedBy}){
+  const d = dpParse(value);
+  return (
+    <Popover label="Choose a date" width={296} align="start" trigger={({props, open})=>(
+      <button type="button" id={id} {...props} aria-describedby={describedBy} aria-invalid={invalid||undefined}
+        className={'dp-field'+(open?' is-open':'')+(invalid?' is-err':'')}>
+        <Icon name="calendar" size={15}/>
+        <span className={d?'':'dp-field__ph'}>{d ? d.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric', year:'numeric'}) : placeholder}</span>
+        <Icon name="chevron_down" size={14} style={{marginLeft:'auto',color:'var(--muted-foreground)'}}/>
+      </button>)}>
+      {close=><DpCalendar value={value} min={min} onPick={v=>{ onChange(v); close(true); }}/>}
+    </Popover>
+  );
+}
+
+// ---------- ListSelect: a dropdown whose options have two rows (D-062) ----------
+// <ListSelect id value onChange placeholder="Choose a translator…" label="Translator"
+//   options={[{value:'amira', label:'Amira H.', sub:'Native · 2 active · 1 due in 24h', lead:<avatar/>, disabled, note:'(me)'}]}/>
+// Use it when people need more than a name to choose well (workload, level). A plain <select> is still right for one-line choices.
+// The trigger shows the chosen option's label (and its sub in muted text); the list opens under it, as wide as the field,
+// with type-to-filter when there are more than 6 options. Arrow keys move, Enter picks, Escape closes.
+// renderTrigger(sel, open): replaces the field's contents (e.g. the package viewer's file title, D-067); triggerClass adds a class
+// search: show the type-to-filter box (default: when there are more than 6 options)
+function ListSelect({id, value, onChange, options, placeholder='Choose…', label, invalid, disabled, describedBy, tone, renderTrigger, triggerClass, minWidth=260, search}){
+  const wrap = React.useRef(null);
+  const [w,setW] = React.useState(300);
+  React.useLayoutEffect(()=>{ const m=()=>wrap.current && setW(wrap.current.offsetWidth); m(); window.addEventListener('resize',m); return ()=>window.removeEventListener('resize',m); },[]);
+  const sel = options.find(o=>o.value===value);
+  if(disabled) return (
+    <div ref={wrap} className="ls-field is-disabled" id={id} aria-disabled="true">{sel ? <><span className="ls-lead">{sel.lead}</span><span className="ls-one">{sel.label}</span></> : <span className="dp-field__ph">{placeholder}</span>}</div>);
+  return (
+    <div ref={wrap}>
+      <Popover label={label||placeholder} width={Math.max(w,minWidth)} align="start" trigger={({props, open})=>(
+        <button type="button" id={id} {...props} aria-haspopup="listbox" aria-describedby={describedBy} aria-invalid={invalid||undefined}
+          className={'ls-field'+(triggerClass?' '+triggerClass:'')+(open?' is-open':'')+(invalid?' is-err':'')} style={tone && !sel ? {borderColor:tone} : undefined}>
+          {renderTrigger ? renderTrigger(sel, open) : sel ? <><span className="ls-lead">{sel.lead}</span><span className="ls-one">{sel.label}{sel.note && <span className="muted"> {sel.note}</span>}{sel.sub && <span className="ls-one__sub"> · {sel.sub}</span>}</span></>
+            : <span className="dp-field__ph">{placeholder}</span>}
+          <Icon name="chevron_down" size={14} style={{marginLeft:'auto',color:'var(--muted-foreground)',flex:'none'}}/>
+        </button>)}>
+        {close=><LsList options={options} value={value} label={label||placeholder} search={search} onPick={v=>{ onChange(v); close(true); }}/>}
+      </Popover>
+    </div>
+  );
+}
+function LsList({options, value, label, onPick, search:searchProp}){
+  const [q,setQ] = React.useState('');
+  const shown = options.filter(o=>!q.trim() || (o.label+' '+(o.sub||'')).toLowerCase().includes(q.trim().toLowerCase()));
+  const first = Math.max(0, shown.findIndex(o=>o.value===value && !o.disabled));
+  const [act,setAct] = React.useState(first);
+  const uid = React.useRef('ls'+Math.random().toString(36).slice(2,8)).current;
+  const listRef = React.useRef(null);
+  React.useEffect(()=>{ setAct(a=>Math.min(Math.max(0,a), shown.length-1)); },[q]);
+  React.useEffect(()=>{ const el = listRef.current && listRef.current.querySelector('[data-act="1"]'); el && el.scrollIntoView({block:'nearest'}); },[act]);
+  function move(d){ if(!shown.length) return; let n=act; for(let k=0;k<shown.length;k++){ n=(n+d+shown.length)%shown.length; if(!shown[n].disabled) break; } setAct(n); }
+  function key(e){
+    if(e.key==='ArrowDown'){ e.preventDefault(); move(1); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); move(-1); }
+    else if(e.key==='Home'){ e.preventDefault(); setAct(0); }
+    else if(e.key==='End'){ e.preventDefault(); setAct(shown.length-1); }
+    else if(e.key==='Enter'){ e.preventDefault(); const o=shown[act]; if(o && !o.disabled) onPick(o.value); }
+  }
+  const search = searchProp!=null ? searchProp : options.length>6;
+  return (
+    <div className="ls-pop" onKeyDown={key}>
+      {search ? <input data-autofocus className="ls-search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search names"
+          role="combobox" aria-expanded="true" aria-controls={uid} aria-activedescendant={shown[act]?uid+'-'+act:undefined} aria-label={'Search '+label}/>
+        : <span data-autofocus tabIndex={0} className="sr-only" aria-activedescendant={shown[act]?uid+'-'+act:undefined} aria-controls={uid} role="combobox" aria-expanded="true">{label}</span>}
+      <div ref={listRef} id={uid} role="listbox" aria-label={label} className="ls-list">
+        {shown.map((o,n)=>(
+          <div key={o.value||'none'} id={uid+'-'+n} role="option" aria-selected={o.value===value} aria-disabled={o.disabled||undefined} data-act={n===act?'1':undefined}
+            className={'ls-opt'+(n===act?' is-act':'')+(o.value===value?' is-sel':'')+(o.disabled?' is-dis':'')}
+            onMouseEnter={()=>!o.disabled && setAct(n)} onMouseDown={e=>e.preventDefault()} onClick={()=>!o.disabled && onPick(o.value)}>
+            {o.lead && <span className="ls-lead">{o.lead}</span>}
+            <span className="ls-opt__txt">
+              <span className="ls-opt__label">{o.label}{o.note && <span className="muted"> {o.note}</span>}</span>
+              {o.sub && <span className="ls-opt__sub">{o.sub}</span>}
+            </span>
+            {o.value===value && <Icon name="check" size={15} style={{color:'var(--accent)',flex:'none'}}/>}
+          </div>))}
+        {!shown.length && <div className="ls-empty">No one matches “{q}”.</div>}
+      </div>
+    </div>
+  );
+}
+
+// ---------- RadioCards: the one radio group (D-050) ----------
+// <RadioCards label="Priority" value={v} onChange={setV} columns={3}
+//   options={[{value:'full', label:'Full', desc:'Every word translated', lead:<tile/>, meta:<pill/>, disabled}]} error/>
+// Each choice is a bordered card button (role=radio): selected = accent border + accent tint. No radio dot.
+// Arrow keys move and select within the group (roving tabindex). Use SegControl for view toggles, Menu radio items in menus.
+function RadioCards({label, labelledBy, value, onChange, options, columns=2, error, describedBy}){
+  const refs = React.useRef([]);
+  const enabled = options.map((o,i)=>o.disabled?-1:i).filter(i=>i>=0);
+  const cur = options.findIndex(o=>o.value===value);
+  const tabbable = cur>=0 ? cur : enabled[0];
+  function key(e, i){
+    const dir = (e.key==='ArrowRight'||e.key==='ArrowDown') ? 1 : (e.key==='ArrowLeft'||e.key==='ArrowUp') ? -1 : 0; if(!dir) return;
+    e.preventDefault(); const pos = enabled.indexOf(i); const n = enabled[(pos+dir+enabled.length)%enabled.length];
+    onChange(options[n].value); refs.current[n] && refs.current[n].focus();
+  }
+  return (
+    <div role="radiogroup" aria-label={labelledBy?undefined:label} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-invalid={error||undefined}
+      className="radio-cards" style={{gridTemplateColumns:'repeat('+columns+',minmax(0,1fr))'}}>
+      {options.map((o,i)=>{ const on = o.value===value; return (
+        <button key={o.value} type="button" ref={el=>refs.current[i]=el} role="radio" aria-checked={on} disabled={o.disabled} tabIndex={i===tabbable?0:-1}
+          onClick={()=>onChange(o.value)} onKeyDown={e=>key(e,i)} className={'radio-card'+(on?' is-on':'')+(error?' is-err':'')}>
+          {o.lead}
+          <span className="radio-card__text"><span className="radio-card__label">{o.label}</span>{o.desc && <span className="radio-card__desc">{o.desc}</span>}</span>
+          {o.meta && <span className="radio-card__meta">{o.meta}</span>}
+        </button>); })}
+    </div>
+  );
 }
 
 // ---------- StatCard: one number with a label (DS-016) ----------
@@ -429,7 +606,7 @@ function TrendBadge({delta, dir, good, bad, neutral}){
   if(!neutral){ color = (good ? 'var(--success)' : bad ? 'var(--destructive)' : (positive?'var(--success)':'var(--destructive)')); }
   else { color = positive ? 'var(--success)' : 'var(--destructive)'; }
   return (
-    <span className="badge" style={{background:'transparent', color, padding:0, gap:'var(--space-1)', fontSize:'var(--text-xs)', fontWeight:'var(--weight-semibold)'}}>
+    <span className="delta" style={{color}}>
       <Icon name={positive?'arrow_up':'arrow_down'} size={13} sw={2.4}/>{Math.abs(delta)}
     </span>
   );
@@ -522,7 +699,8 @@ function resolveColor(c){
 //            {group:'Sort by'}, 'sep' ]} header={node} footer={node|(close)=>node}/>
 // Portaled, fixed, flips above when there's no room below. Full ARIA menu keyboard: ↑ ↓ Home End, type-ahead,
 // Enter/Space, Escape (focus back to the trigger), Tab closes. Checkbox items keep the menu open.
-function Menu({label, items, trigger, width=240, align='end', header, footer, onOpenChange}){
+// dark: the inverted menu used from dark toolbars (D-079)
+function Menu({label, items, trigger, width=240, align='end', header, footer, onOpenChange, dark}){
   const [open,setOpen] = React.useState(false);
   const [pos,setPos] = React.useState(null);
   const btn = React.useRef(null), pop = React.useRef(null), listRef = React.useRef(null);
@@ -608,7 +786,7 @@ function Menu({label, items, trigger, width=240, align='end', header, footer, on
     <React.Fragment>
       {trigger({props, open})}
       {open && ReactDOM.createPortal(
-        <div ref={pop} className="pop menu" onKeyDown={onKey}
+        <div ref={pop} className={"pop menu"+(dark?" menu--dark":"")} onKeyDown={onKey}
           style={{width, ...(pos || {top:-9999, left:-9999}), visibility:pos?'visible':'hidden'}}>
           {header && <div className="menu__header">{header}</div>}
           <div ref={listRef} id={id} role="menu" aria-label={label}>
@@ -766,12 +944,14 @@ function SectionHead({title, sub, action, icon}){
 // breadcrumb (light) on top, title below. title = the area you're in (a workspace, Content Explorer, or a single page) and stays put;
 // crumbs = where you are inside it. The last crumb is the current subpage (darker grey, weight 500, aria-current);
 // earlier crumbs are links. Single pages with no subpages pass no crumbs.
-function PageHeader({crumbs=[], title, extra, action, setPage, tour, tourRoot, tourAction, wide}){
+// lead: a control before the breadcrumb and title, e.g. an icon-only Back button (D-068)
+function PageHeader({crumbs=[], title, extra, action, setPage, tour, tourRoot, tourAction, wide, lead}){
   const go = p => { const f = setPage || window.__setPage; f && f(p); };
   return (
     <div style={{background:'rgba(255,255,255,.62)',backdropFilter:'blur(8px) saturate(1.2)',WebkitBackdropFilter:'blur(8px) saturate(1.2)',
       borderBottom:'1px solid rgba(220,227,237,.8)'}}>
       <div className={wide?undefined:'page'} data-tour={tourRoot} style={{height:62,paddingTop:0,paddingBottom:0,display:'flex',alignItems:'center',gap:'var(--space-4)',...(wide?{padding:'0 var(--space-5)'}:null)}}>
+        {lead}
         <div data-tour={tour} style={{flex:1,minWidth:0}}>
           {crumbs.length>0 && (
             <nav aria-label="Breadcrumb" style={{marginBottom:'var(--space-0-5)'}}>
@@ -792,8 +972,8 @@ function PageHeader({crumbs=[], title, extra, action, setPage, tour, tourRoot, t
           )}
 <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',minWidth:0}}>
           <h1 className="t-display t-page" style={{margin:0,color:'var(--foreground)',
-            flex:'none',maxWidth:extra?'40%':'100%',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{title}</h1>
-            {extra}
+            flex:'0 1 auto',minWidth:0,maxWidth:'100%',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{title}</h1>
+            {extra && <span style={{flex:'none',display:'inline-flex',alignItems:'center',gap:'var(--space-2)'}}>{extra}</span>}
           </div>
         </div>
         {action && <div data-tour={tourAction} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flex:'none'}}>{action}</div>}
@@ -803,7 +983,10 @@ function PageHeader({crumbs=[], title, extra, action, setPage, tour, tourRoot, t
 }
 
 // Segmented Control (DESIGN_SYSTEM 4.15): options are [id, label, icon?, count?, {agent}?]
-function SegControl({ value, onChange, options, label, size, tour, iconOnly, fill, tabs, labelAt = 100 }) {
+// overflow (D-068): when the options don't fit, the last ones fold into a ⋮ menu one at a time; the chosen one always stays visible
+function SegControl({ value, onChange, options, label, size, tour, iconOnly, fill, tabs, labelAt = 100, overflow }) {
+  const widths = React.useRef([]);
+  const [fit, setFit] = React.useState(options.length);
   const refs = React.useRef([]);
   const boxRef = React.useRef(null);
   const [roomy, setRoomy] = React.useState(false);
@@ -818,6 +1001,34 @@ function SegControl({ value, onChange, options, label, size, tour, iconOnly, fil
     return () => ro.disconnect();
   }, [auto, options.length, labelAt]);
   const hide = auto ? !roomy : !!iconOnly;
+  // measure each option while all are shown, then fold from the end to fit the space available
+  React.useLayoutEffect(() => {
+    if (!overflow || !boxRef.current) return;
+    const host = boxRef.current.parentElement;
+    const calc = () => {
+      // natural width (content + padding), so stretched "fill" items still measure what they need
+      if (fit === options.length) widths.current = refs.current.slice(0, options.length).map((el) => { if (!el) return 0;
+        const rg = document.createRange(); rg.selectNodeContents(el); const cs = getComputedStyle(el);
+        return Math.ceil(rg.getBoundingClientRect().width + Math.max(12, parseFloat(cs.paddingLeft)) + Math.max(12, parseFloat(cs.paddingRight))); });   // never less than 12px each side (D-075)
+      const w = widths.current, gap = 2, pad = 8, more = 34;
+      // the host's content width (its own padding doesn't count) minus the control's padding
+      const hs = getComputedStyle(host), avail = host.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight) - pad;
+      const total = w.reduce((a, b) => a + b + gap, 0) + 4;   // +4: a little breathing room so labels never touch
+      if (total <= avail) { if (fit !== options.length) setFit(options.length); return; }
+      // show the first n options plus ⋮; the chosen one may take the last slot, so allow for the widest
+      const need = (k) => w.slice(0, k).reduce((a, b) => a + b + gap, 0) + more + 4 + Math.max(0, Math.max(...w.slice(k)) - w[k - 1]);
+      let n = options.length - 1;
+      while (n > 1 && need(n) > avail) n--;
+      if (n !== fit) setFit(n);
+    };
+    calc();
+    const ro = new ResizeObserver(calc); ro.observe(host);
+    return () => ro.disconnect();
+  }, [overflow, fit, options.length]);
+  const valueIdx = options.findIndex((o) => o[0] === value);
+  const shownIdx = !overflow || fit >= options.length ? options.map((_, i) => i)
+    : valueIdx >= fit - 1 ? [...options.slice(0, fit - 1).map((_, i) => i), valueIdx] : options.slice(0, fit).map((_, i) => i);
+  const folded = options.map((_, i) => i).filter((i) => !shownIdx.includes(i));
   function key(e, i) {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;
@@ -826,8 +1037,9 @@ function SegControl({ value, onChange, options, label, size, tour, iconOnly, fil
     onChange(options[n][0]); refs.current[n] && refs.current[n].focus();
   }
   return (
-    <div ref={boxRef} className={'seg-control' + (size === 'sm' ? ' seg-control--sm' : '') + (hide ? ' seg-control--icon' : '') + (fill ? ' seg-control--fill' : '')} role={tabs ? 'tablist' : 'radiogroup'} aria-label={label} data-tour={tour}>
+    <div ref={boxRef} className={'seg-control' + (size === 'sm' ? ' seg-control--sm' : '') + (hide ? ' seg-control--icon' : '') + (fill ? ' seg-control--fill' : '') + (overflow ? ' seg-control--overflow' : '')} role={tabs ? 'tablist' : 'radiogroup'} aria-label={label} data-tour={tour}>
       {options.map(([id, lb, icon, count, opt], i) => {
+        if (!shownIdx.includes(i)) return null;
         const on = value === id;
         return (
           <button key={id} ref={(el) => refs.current[i] = el} role={tabs ? 'tab' : 'radio'} aria-checked={tabs ? undefined : on} aria-selected={tabs ? on : undefined} tabIndex={on ? 0 : -1}
@@ -840,6 +1052,11 @@ function SegControl({ value, onChange, options, label, size, tour, iconOnly, fil
           </button>
         );
       })}
+      {folded.length > 0 && <Menu label={'More ' + (label || 'options')} width={200}
+        trigger={({ props }) => <button {...props} type="button" className="seg-control__item seg-control__more" aria-label={'More ' + (label || 'options') + (folded.some((i) => (options[i][4] || {}).dot) ? ', new' : '')} title="More">
+          <Icon name="dots-vertical" size={14} />{folded.some((i) => (options[i][4] || {}).dot) && <span className="seg-control__dot" aria-hidden="true"></span>}</button>}
+        items={folded.map((i) => { const [id, lb, icon, count, opt] = options[i];
+          return { type: 'radio', checked: value === id, label: typeof lb === 'string' ? lb : id, icon, meta: count != null ? (opt && opt.dot ? '● ' : '') + count : (opt && opt.dot ? '●' : null), onSelect: () => onChange(id) }; })} />}
     </div>
   );
 }
@@ -854,8 +1071,80 @@ function wsTake(page) {
   if (o && o.page === page) { window.__wsOpen = null; return o.id; }
   return null;
 }
-Object.assign(window, { PageHeader, SegControl, openInWorkspace, wsTake, personFor, Dialog, DIALOG_SIZES, withAlpha, resolveColor, Menu, StatusPill, StatCard, DropZone, usePhase, Loading, Skel, SkeletonText, SkeletonRows, SkeletonCards, SkeletonDoc, Spinner, LOAD_SHOW_AFTER, Popover });
-Object.assign(window, {
+Object.assign(window, { PageHeader, SegControl, openInWorkspace, wsTake, personFor, Dialog, DIALOG_SIZES, withAlpha, resolveColor, Menu, StatusPill, StatCard, DropZone, usePhase, Loading, Skel, SkeletonText, SkeletonRows, SkeletonCards, SkeletonDoc, Spinner, LOAD_SHOW_AFTER, Popover, EmptyState, ListSelect });
+
+// D-108: the filter popover (first built as LeFilter in the Language Support queue, D-0xx). A secondary "Filter · N" button
+// opens checkbox groups; "Clear all" resets. Use it wherever a list or board needs more than a SegControl can hold.
+// groups: [{key, title, options:[[value, label, count?]]}] · value: {[key]: [values]}
+function FilterPopover({title='Filter', groups, value, onChange, width=260}){
+  const [open,setOpen] = React.useState(false);
+  const ref = React.useRef(null);
+  React.useEffect(()=>{
+    if(!open) return;
+    const down = e=>{ if(!ref.current?.contains(e.target)) setOpen(false); };
+    const key = e=>{ if(e.key==='Escape') setOpen(false); };
+    document.addEventListener('mousedown',down); window.addEventListener('keydown',key);
+    return ()=>{ document.removeEventListener('mousedown',down); window.removeEventListener('keydown',key); };
+  },[open]);
+  const count = groups.reduce((n,g)=>n+(value[g.key]||[]).length, 0);
+  const toggle = (k,v)=>{ const cur=value[k]||[]; onChange({...value, [k]: cur.includes(v) ? cur.filter(x=>x!==v) : [...cur, v]}); };
+  const clear = ()=>onChange(Object.fromEntries(groups.map(g=>[g.key,[]])));
+  return (
+    <div ref={ref} style={{position:'relative'}}>
+      <button type="button" className="btn btn-secondary" aria-expanded={open} aria-haspopup="dialog" onClick={()=>setOpen(o=>!o)}
+        style={count?{borderColor:'var(--accent)',color:'var(--accent)',background:'var(--accent-subtle)'}:undefined}>
+        <Icon name="filter" size={15}/>Filter{count?' · '+count:''}</button>
+      {open && (
+        <div className="pop card" role="dialog" aria-label={title} style={{position:'absolute',top:'calc(100% + 6px)',left:0,width,zIndex:60,boxShadow:'var(--shadow-lg)',borderRadius:10,overflow:'hidden'}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'var(--space-2-5) var(--space-3-5)'}}>
+            <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)'}}>{title}</span>
+            {count>0 && <button type="button" className="linkish" onClick={clear} style={{border:0,background:'transparent',cursor:'pointer',fontSize:'var(--text-sm)',fontFamily:'inherit'}}>Clear all</button>}
+          </div>
+          <div style={{maxHeight:380,overflowY:'auto'}}>
+            {groups.filter(g=>g.options.length).map(g=>(
+              <fieldset key={g.key} style={{border:0,margin:0,padding:'var(--space-2-5) var(--space-3-5)',borderTop:'1px solid var(--border)'}}>
+                <legend className="muted" style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',padding:0,marginBottom:'var(--space-1-5)',float:'left',width:'100%'}}>{g.title}</legend>
+                <div style={{clear:'both',display:'flex',flexDirection:'column',gap:'var(--space-1-5)'}}>
+                  {g.options.map(([v,l,n])=>(
+                    <label key={v} style={{display:'flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-sm)',cursor:'pointer'}}>
+                      <input type="checkbox" checked={(value[g.key]||[]).includes(v)} onChange={()=>toggle(g.key,v)} style={{width:15,height:15,accentColor:'var(--accent)'}}/>
+                      <span style={{flex:1,minWidth:0}}>{l}</span>{n!=null && <span className="muted" style={{fontSize:'var(--text-xs)',fontVariantNumeric:'tabular-nums'}}>{n}</span>}
+                    </label>))}
+                </div>
+              </fieldset>))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+// D-115: every file has a 10-character ID (uppercase letters and digits, no 0/O/1/I/L), used as often as its name.
+// The prototype derives it from the file name, so the same file shows the same ID everywhere.
+const FUID_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const fileUidCache = {};
+function fileUid(name){
+  const k = String(name||''); if(fileUidCache[k]) return fileUidCache[k];
+  let h1 = 0x811c9dc5, h2 = 0x01000193 ^ k.length, out = '';
+  for(let i=0;i<k.length;i++){ const c=k.charCodeAt(i); h1=Math.imul(h1^c, 16777619)>>>0; h2=Math.imul(h2+c, 2246822519)>>>0; }
+  for(let i=0;i<10;i++){ const v = (i%2 ? h1 : h2); out += FUID_ABC[(v >>> ((i*3)%24)) % FUID_ABC.length]; h1=Math.imul(h1^(i+7), 16777619)>>>0; h2=Math.imul(h2+i+13, 2654435761)>>>0; }
+  return fileUidCache[k] = out;
+}
+const isFileUid = q=>/^[A-Z2-9]{10}$/i.test(String(q||'').trim());
+// the ID as text: mono, quiet; with copy, a small copy button beside it
+function FileUid({name, copy=false, style}){
+  const id = fileUid(name);
+  return (
+    <span className="fuid-wrap" style={style}>
+      <span className="fuid" title={'File ID '+id}>{id}</span>
+      {copy && <button type="button" className="btn btn-ghost btn-icon btn-sm fuid-copy" aria-label={'Copy file ID '+id} title="Copy file ID"
+        onClick={e=>{ e.stopPropagation(); try{ navigator.clipboard.writeText(id); }catch(x){} window.__flash && window.__flash('File ID copied'); }}><Icon name="copy" size={13}/></button>}
+    </span>
+  );
+}
+
+Object.assign(window, { fileUid, isFileUid, FileUid, FilterPopover,
   Logo, Brand, Avatar, AvatarStack, Tag, StatusPill, PriorityFlag,
   Sparkline, AreaChart, BarChart, Donut, TrendBadge, HeroPattern, SectionHead, smoothPath
 });

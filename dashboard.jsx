@@ -65,7 +65,7 @@ function Dashboard({ setPage, openTask, openCreate, role = 'investigator' }) {
   return (
     <div className="rise">
       <DashHero openCreate={openCreate} setPage={setPage} openTeam={() => setShowTeam(true)} role={role} />
-      <div className="page" style={{ marginTop: -44, position: 'relative', zIndex: 2 }}>
+      <div className="page" style={{ marginTop: 'calc(-1 * var(--space-10))', position: 'relative', zIndex: 2 }}>
         <InAppExperiments />
         {/* role-specific panel: live watch (Labs) for investigators, the queue for translators */}
         {role === 'investigator' && labActive('live_watch') && <div style={{ marginBottom: 'var(--space-5)' }}><LiveWatch /></div>}
@@ -96,7 +96,7 @@ function TeamModal({ onClose }) {
             <div style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', letterSpacing: '-.02em' }}>Team Workload</div>
             <div className="muted" style={{ fontSize: 'var(--text-xs)' }}>5 of 8 active · 68% capacity · bottlenecks this week</div>
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17} /></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17} /></button>
         </div>
         <div style={{ padding: 'var(--space-5) var(--space-5)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3-5)' }}>
@@ -115,7 +115,7 @@ function TeamModal({ onClose }) {
                     <div style={{ width: w.load + '%', height: '100%', background: c, borderRadius: 5, transition: 'width .8s cubic-bezier(.2,.8,.3,1)' }}></div>
                   </div>
                   <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', width: 40, textAlign: 'right', color: over ? 'var(--destructive)' : 'var(--secondary-foreground)' }}>{w.load}%</span>
-                  {over && <span className="badge" style={{ background: 'var(--destructive-subtle)', color: 'var(--destructive)' }}>Bottleneck</span>}
+                  {over && <span className="pill" style={{background: 'var(--destructive-subtle)', color: 'var(--destructive-hover)'}}>Bottleneck</span>}
                 </div>);
 
             })}
@@ -186,7 +186,7 @@ function CtaCard({ icon, title, text, action, actionIcon, onClick, color, tint, 
         </div>
         <p style={{ margin: 0, fontSize: 'var(--text-sm)', lineHeight: 1.45, color: 'var(--secondary-foreground)', textWrap: 'pretty', maxWidth: 340 }}>{text}</p>
         <div style={{ flex: 1 }}></div>
-        <button className="btn btn-sm" onClick={onClick}
+        <button className="btn" onClick={onClick}
           style={{ alignSelf: 'flex-start', marginTop: 'var(--space-1)', background: '#fff', color, border: '1px solid ' + withAlpha(color,'55'), boxShadow: 'var(--shadow-sm)', fontWeight: 'var(--weight-semibold)' }}
           onMouseEnter={(e) => { e.currentTarget.style.background = color; e.currentTarget.style.color = '#fff'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = color; }}>
@@ -207,7 +207,7 @@ function DashCtas({ setPage, role = 'investigator' }) {
     help: { icon: 'help', title: 'Help center', pattern: 'grid', color: 'var(--primary)', tint: '#E4EBF4',
       text: 'Short guided tours and how-tos for every workspace. Learn the app at your own pace.',
       action: 'Learn more', actionIcon: 'book', onClick: () => window.dispatchEvent(new CustomEvent('mcaap-tour:open')) },
-    triage: { icon: 'ws_triage', title: 'Triage', pattern: 'rings', color: 'var(--purple)', tint: 'var(--purple-subtle)',
+    triage: { icon: 'ws_triage', title: 'File Triage', pattern: 'rings', color: 'var(--purple)', tint: 'var(--purple-subtle)',
       text: 'Confirm or return investigators’ justifications and code files before they go into a package.',
       action: 'Open Triage', actionIcon: 'arrow_right', onClick: () => setPage('review') },
     langq: { icon: 'ws_language', title: 'Language requests', pattern: 'rings', color: 'var(--purple)', tint: 'var(--purple-subtle)',
@@ -297,7 +297,7 @@ function SnapshotRow({ setPage }) {
             <div className="muted" style={{ fontSize: 'var(--text-sm)', marginTop: 1 }}>This week at a glance</div>
           </div>
         </div>
-        <button className="btn btn-ghost btn-sm" onClick={() => setPage('metrics')}>View metrics report<Icon name="arrow_right" size={14} /></button>
+        <button className="btn btn-ghost" onClick={() => setPage('metrics')}>View metrics report<Icon name="arrow_right" size={14} /></button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)' }}>
         {KPIS.map((k, i) => {
@@ -306,7 +306,7 @@ function SnapshotRow({ setPage }) {
           return (
             <button key={k.label} onClick={() => setPage('metrics')} title="Open detailed metrics"
             style={{ textAlign: 'left', border: 0, borderLeft: i ? '1px solid var(--border)' : '0', background: 'transparent', cursor: 'pointer',
-              padding: i ? '4px 18px' : '4px 18px 4px 2px', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', borderRadius: i ? 0 : 6, transition: 'background .12s' }}
+              padding: i ? 'var(--space-1) var(--space-4)' : 'var(--space-1) var(--space-4) var(--space-1) var(--space-0-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', borderRadius: i ? 0 : 6, transition: 'background .12s' }}
             onMouseEnter={(e) => e.currentTarget.style.background = 'var(--background)'}
             onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)' }}>
@@ -332,7 +332,7 @@ function DashFavorites({ setPage }) {
   return (
     <div className="card card-pad">
       <SectionHead title="Favorited collections" icon="star_fill" sub="Folders you starred, for quick access"
-        action={<button className="btn btn-ghost btn-sm" onClick={() => setPage('explore')}>Open Explore<Icon name="arrow_right" size={14} /></button>} />
+        action={<button className="btn btn-ghost" onClick={() => setPage('explore')}>Open Explore<Icon name="arrow_right" size={14} /></button>} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: 'var(--space-2-5)' }}>
         {favs.map((f) =>
         <button key={f.id} onClick={() => setPage('explore')}
@@ -364,7 +364,7 @@ const FILES_WATCHING = [
   { name: 'GVA_eGate_capture_0604.jpg', icon: 'image', wf: 'Review', caseId: '22-1187', status: 'Second-level review', tone: 'amber', updated: '2h ago', go: 'review' },
   { name: 'MSJ_press_release_v3.docx', icon: 'file', wf: 'Clearance', caseId: '22-1187', status: '2 high-risk findings', tone: 'red', updated: '5h ago', go: 'clearance' },
   { name: 'E-115_USB_image.e01', icon: 'harddrive', wf: 'Forensics', caseId: '22-1187', status: 'Imaging at lab', tone: 'blue', updated: 'Yesterday', go: 'upload' },
-  { name: 'Henderson_depo_exhibits.zip', icon: 'paperclip', wf: 'Triage', caseId: '21-0934', status: 'Coding 30%', tone: 'amber', updated: 'Yesterday', go: 'review' },
+  { name: 'Henderson_depo_exhibits.zip', icon: 'paperclip', wf: 'File Triage', caseId: '21-0934', status: 'Coding 30%', tone: 'amber', updated: 'Yesterday', go: 'review' },
   { name: 'Helios_Holdings_wires.xlsx', icon: 'file', wf: 'Financial review', caseId: '22-1187', status: 'Awaiting subpoena', tone: 'gray', updated: '2 days ago', go: 'knowledge' },
 ];
 function FilesWatching({ setPage }) {
@@ -377,7 +377,7 @@ function FilesWatching({ setPage }) {
     <div className="card card-pad">
       <SectionHead title="Files watching" icon="eye" sub="Files you follow — you’re told when they change"
         sub="Files you marked as valuable, still in a workflow"
-        action={<button className="btn btn-ghost btn-sm" onClick={() => setPage('explore')}>Manage<Icon name="arrow_right" size={14} /></button>} />
+        action={<button className="btn btn-ghost" onClick={() => setPage('explore')}>Manage<Icon name="arrow_right" size={14} /></button>} />
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {rows.slice(0, 6).map((f, i) => {
           const t = WATCH_TONE[f.tone];
@@ -391,7 +391,7 @@ function FilesWatching({ setPage }) {
                 <div style={{ fontSize: 'var(--text-sm)', lineHeight: 1.35, fontWeight: 'var(--weight-medium)', color: 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}</div>
                 <div className="muted" style={{ fontSize: 'var(--text-xs)', lineHeight: 1.35, marginTop: 1 }}>{f.wf} · Case {f.caseId} · {f.updated}</div>
               </div>
-              <span className="st" style={{ background: t.bg, color: t.fg, padding: '0 var(--space-2-5)', flex: 'none', whiteSpace: 'nowrap' }}>{f.status}</span>
+              <span className="pill" style={{background: t.bg, color: t.fg, flex: 'none', whiteSpace: 'nowrap'}}>{f.status}</span>
             </button>);
         })}
       </div>
@@ -409,12 +409,12 @@ function DashMetrics({ setPage }) {
   return (
     <div className="card card-pad">
       <SectionHead title="Metrics" icon="chart" sub="Last 7 days · your teams"
-        action={<button className="btn btn-ghost btn-sm" onClick={() => setPage('metrics')}>View metrics report<Icon name="arrow_right" size={14} /></button>} />
+        action={<button className="btn btn-ghost" onClick={() => setPage('metrics')}>View metrics report<Icon name="arrow_right" size={14} /></button>} />
       <div className="cq-metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)' }}>
         {DASH_METRICS.map((k, i) =>
         <button key={k.label} onClick={() => setPage('metrics')} title="Open detailed metrics"
           style={{ textAlign: 'left', border: 0, borderLeft: i ? '1px solid var(--border)' : '0', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit',
-            padding: i ? '4px 18px' : '4px 18px 4px 2px', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', transition: 'background .12s' }}
+            padding: i ? 'var(--space-1) var(--space-4)' : 'var(--space-1) var(--space-4) var(--space-1) var(--space-0-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', transition: 'background .12s' }}
           onMouseEnter={(e) => e.currentTarget.style.background = 'var(--background)'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
             <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-medium)', color: 'var(--secondary-foreground)' }}>{k.label}</span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)' }}>
@@ -438,14 +438,14 @@ const WORK_KIND = {
   justify: { icon: 'pen',          label: 'Justification to write', action: 'Write',   page: 'review' },
   package: { icon: 'archive',      label: 'Package',               action: 'Open',    page: 'review' },
   decide:  { icon: 'check_circle', label: 'Justification to decide', action: 'Decide', page: 'review' },
-  triage:  { icon: 'ws_triage',    label: 'Triage',                action: 'Triage',  page: 'review' },
+  triage:  { icon: 'ws_triage',    label: 'File Triage',           action: 'Triage',  page: 'review' },
   approve: { icon: 'shield_check', label: 'Package files to approve', action: 'Approve', page: 'review' },
   lework:  { icon: 'translate',    label: '',                      action: 'Open' },
   leqc:    { icon: 'check_circle', label: '',                      action: 'Review' },
   lefmt:   { icon: 'text',         label: '',                      action: 'Format' },
   leassign:{ icon: 'user_plus',    label: '',                      action: 'Assign' },
 };
-// language roles: built live from the Language Exploitation store
+// language roles: built live from the Language Support store
 function useLeRoleWork(role, setPage) {
   const cards = typeof useLeTaskCards !== 'undefined' ? useLeTaskCards() : [];
   const items = typeof useLeItems !== 'undefined' ? useLeItems() : [];
@@ -480,7 +480,7 @@ const ROLE_WORK = {
 };
 const ROLE_WORK_TABS = {
   investigator: [['all', 'All'], ['folder', 'Folders'], ['justify', 'Justifications'], ['package', 'Packages']],
-  ops: [['all', 'All'], ['decide', 'Justifications'], ['triage', 'Triage'], ['approve', 'Packages']],
+  ops: [['all', 'All'], ['decide', 'Justifications'], ['triage', 'File Triage'], ['approve', 'Packages']],
   translator: [['all', 'All'], ['lework', 'Translation'], ['leqc', 'QC'], ['lefmt', 'Formatting']],
   tmanager: [['all', 'All'], ['leassign', 'To assign'], ['mywork', 'My work']],
 };
@@ -515,7 +515,7 @@ function RoleWork({ role, setPage }) {
       </div>
       <Loading phase={phase} label="Loading your tasks" skeleton={<SkeletonRows rows={Math.max(3, Math.min(list.length, 6))}/>}>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        {!list.length && <div className="muted" style={{ fontSize: 'var(--text-sm)', padding: 'var(--space-5) var(--space-1-5)', textAlign: 'center' }}>Nothing here right now.</div>}
+        {!list.length && <EmptyState size="sm" title="Nothing here right now."/>}
         {list.map((t, i) => {
           const k = WORK_KIND[t.kind];
           return (
@@ -524,12 +524,12 @@ function RoleWork({ role, setPage }) {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0 }}>
                   <span style={{ fontSize: 'var(--text-sm)', lineHeight: 1.35, fontWeight: 'var(--weight-medium)', color: 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</span>
-                  {t.returned && <span className="badge" style={{ background: 'var(--destructive-subtle)', color: 'var(--destructive-hover)', height: 19, fontSize: 'var(--text-2xs)', flex: 'none' }}>Returned</span>}
+                  {t.returned && <span className="pill pill--sm" style={{background: 'var(--destructive-subtle)', color: 'var(--destructive-hover)', flex: 'none'}}>Returned</span>}
                 </div>
                 <div className="muted" style={{ fontSize: 'var(--text-xs)', lineHeight: 1.35, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k.label ? k.label + ' · ' : ''}{t.meta}</div>
               </div>
               <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-medium)', color: t.urgent ? 'var(--destructive)' : 'var(--secondary-foreground)', display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', flex: 'none' }}><Icon name="clock" size={13} />{t.due}</span>
-              <button className="btn btn-secondary btn-sm" style={{ flex: 'none', minWidth: 76 }} onClick={() => t.onOpen ? t.onOpen() : setPage(k.page)} aria-label={k.action + ' ' + t.title}>{k.action}</button>
+              <button className="btn btn-secondary" style={{ flex: 'none', minWidth: 76 }} onClick={() => t.onOpen ? t.onOpen() : setPage(k.page)} aria-label={k.action + ' ' + t.title}>{k.action}<Icon name="arrow_right" size={15}/></button>
             </div>);
         })}
       </div>
@@ -567,7 +567,7 @@ function MyWork({ openTask, setPage }) {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-medium)', color: 'var(--foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.file}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginTop: 'var(--space-1)' }}>
-                {t.le && <span className="badge" style={{ background: 'var(--primary-tint)', color: 'var(--primary)', height: 20, fontSize: 'var(--text-2xs)', gap: 'var(--space-1)' }}><Icon name="translate" size={11} />{t.step}</span>}
+                {t.le && <span className="pill pill--sm" style={{background: 'var(--primary-tint)', color: 'var(--primary)'}}>{t.step}</span>}
                 {t.tags.slice(0, 2).map((tg) => <Tag key={tg} k={tg} sm />)}
                 <span className="muted" style={{ fontSize: 'var(--text-xs)' }}>{t.id}</span>
               </div>
@@ -580,7 +580,7 @@ function MyWork({ openTask, setPage }) {
           </div>
         )}
       </div>
-      <button className="btn btn-ghost btn-sm" style={{ marginTop: 'var(--space-2)', width: '100%' }} onClick={() => setPage('tasks')}>Open Tasks board<Icon name="arrow_right" size={14} /></button>
+      <button className="btn btn-ghost" style={{ marginTop: 'var(--space-2)', width: '100%' }} onClick={() => setPage('tasks')}>Open Tasks board<Icon name="arrow_right" size={14} /></button>
     </div>);
 
 }
@@ -598,7 +598,10 @@ function RequestsQueue({ openTask, openCreate }) {
   const [creating, setCreating] = React.useState(false);
   // language requests you created (New request, search results, Transversion) come first, newest on top
   const tr = typeof useTranslations !== 'undefined' ? useTranslations() : [];
-  const live = tr.filter((r) => r.from === 'Tyler C.').map((r) => ({
+  const local = typeof useReqLocal !== 'undefined' ? useReqLocal() : {};
+  const notifs = typeof useReqNotifs !== 'undefined' ? useReqNotifs() : [];
+  const live = tr.filter((r) => r.from === 'Tyler C.').slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map((r) => ({
+    fresh: r.createdAt && Date.now() - r.createdAt < 10 * 60e3, via: String(r.source || '').startsWith('tv:') ? 'Transversion' : null,
     id: r.id, name: r.title, type: (TR_TYPES[r.rtype || 'translation'] || {}).label || 'Language', submitted: r.requested || 'Recently',
     status: (typeof MYREQ_TR !== 'undefined' && MYREQ_TR[r.status]) || 'Submitted', reviewer: null, due: r.due || '—', lang: r.lang }));
   const rows = [...live, ...REQUESTS].slice(0, 6);
@@ -606,28 +609,32 @@ function RequestsQueue({ openTask, openCreate }) {
     <div className="card card-pad">
       <SectionHead title="Requests Queue" icon="inbox" sub="Requests you’ve made and where each one stands"
       action={<div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)' }}>
-        <button className="btn btn-ghost btn-sm" onClick={() => openMyRequests()}>View all<Icon name="chevron_right" size={14} /></button>
-        <button className="btn btn-primary btn-sm" onClick={() => setCreating(true)}><Icon name="plus" size={14} />New request</button>
+        <button className="btn btn-primary" onClick={() => setCreating(true)}><Icon name="plus" size={14} />New request</button>
+        <button className="btn btn-ghost" onClick={() => openMyRequests()}>View all<Icon name="arrow_right" size={14} /></button>
       </div>} />
-      <div style={{ overflowX: 'auto', margin: '0 -8px' }}>
+      <div style={{ overflowX: 'auto', margin: '0 calc(-1 * var(--space-2))' }}>
         <table className="tbl">
           <thead><tr>
-            <th>Request</th><th>Type</th><th>Submitted</th><th>Status</th><th>Reviewer</th><th>Due</th>
+            <th>Request</th><th>Type</th><th>Submitted</th><th>Status</th><th>Due</th><th><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
             {rows.map((r) => {
-              const sm = REQ_STATE[r.status] || REQ_STATE._default;
+              // D-056: the row opens the request drawer; status comes from the same model as the drawer
+              const m = typeof reqModel !== 'undefined' ? reqModel(r.id, tr, local) : null;
+              const open = () => window.__openRequest && window.__openRequest(r.id);
               return (
-                <tr key={r.id}>
-                  <td style={{ color: 'var(--foreground)', fontWeight: 'var(--weight-semibold)', maxWidth: 220 }}>
-                    <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</div>
-                    <span className="muted" style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-regular)' }}>{r.id}</span>
+                <tr key={r.id} className="tbl-row--click" onClick={open}>
+                  <td style={{ color: 'var(--foreground)', fontWeight: 'var(--weight-semibold)', maxWidth: 240 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1-5)', minWidth: 0 }}>
+                      <button className="tbl-link" onClick={(e) => { e.stopPropagation(); open(); }}>{r.name}</button>
+                      {r.fresh ? <StatusPill sm m={{ label: 'Just sent', color: 'var(--success-foreground)', tint: 'var(--success-subtle)' }} /> : typeof ReqUpdated !== 'undefined' && <ReqUpdated id={r.id} notifs={notifs} />}</div>
+                    <span className="muted" style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-regular)' }}>{r.id}{r.via ? ' · from ' + r.via : ''}</span>
                   </td>
-                  <td><span className="badge" style={{ background: 'var(--background)', border: '1px solid var(--border)', color: 'var(--secondary-foreground)', fontWeight: 'var(--weight-medium)' }}>{r.type}</span></td>
+                  <td><span className="attr">{r.type}</span></td>
                   <td>{r.submitted}</td>
-                  <td><span className="st" style={{ background: sm.bg, color: sm.fg, padding: '0 var(--space-2-5)' }}>{r.status}</span></td>
-                  <td><span style={{ fontSize: 'var(--text-sm)', color: r.reviewer ? 'var(--secondary-foreground)' : 'var(--muted-foreground)', fontWeight: 'var(--weight-medium)' }}>{r.reviewer ? PEOPLE[r.reviewer].name.split(' ')[0] : 'Unassigned'}</span></td>
-                  <td style={{ color: r.due === 'Jun 5' || r.due === 'Jun 6' ? 'var(--destructive)' : 'var(--secondary-foreground)', fontWeight: 'var(--weight-medium)' }}>{r.due}</td>
+                  <td>{m ? <ReqStatus m={m} /> : r.status}</td>
+                  <td style={{ color: r.due === 'Jun 5' || r.due === 'Jun 6' ? 'var(--destructive-hover)' : 'var(--secondary-foreground)', fontWeight: 'var(--weight-medium)', whiteSpace: 'nowrap' }}>{r.due}</td>
+                  <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}><ReqRowMenu m={m} /></td>
                 </tr>);
 
             })}
@@ -660,7 +667,7 @@ function Workload() {
                 <div style={{ width: w.load + '%', height: '100%', background: c, borderRadius: 5, transition: 'width .8s cubic-bezier(.2,.8,.3,1)' }}></div>
               </div>
               <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', width: 38, textAlign: 'right', color: over ? 'var(--destructive)' : 'var(--secondary-foreground)' }}>{w.load}%</span>
-              {over && <span className="badge" style={{ background: 'var(--destructive-subtle)', color: 'var(--destructive)' }}>Bottleneck</span>}
+              {over && <span className="pill" style={{background: 'var(--destructive-subtle)', color: 'var(--destructive-hover)'}}>Bottleneck</span>}
             </div>);
 
         })}
@@ -672,9 +679,9 @@ function Workload() {
 function ActionCenter({ setPage }) {
   const agNeed = typeof needsYou !== 'undefined' ? needsYou().length : 0;
   const items = [
-  { label: 'Agents need you', count: agNeed, icon: 'cpu', color: 'var(--accent)', tint: 'var(--accent-subtle)', sub: 'Agents paused for your sign-off', tasks: { view: 'board', asg: 'agents' }, agent: true },
-  { label: 'Triage', count: 9, icon: 'ws_triage', color: 'var(--accent)', tint: 'var(--accent-subtle)', sub: 'New items awaiting sorting', tasks: { view: 'board', wf: 'relevance' } },
-  { label: 'Clearance', count: 2, icon: 'ws_clearance', color: 'var(--success)', tint: 'var(--success-subtle)', sub: 'Statements pending your screen', tasks: { view: 'board', wf: 'press' } },
+  { label: 'Agents need you', count: agNeed, icon: 'cpu', color: 'var(--accent-hover)', tint: 'var(--accent-subtle)', sub: 'Agents paused for your sign-off', tasks: { view: 'board', asg: 'agents' }, agent: true },
+  { label: 'File Triage', count: 9, icon: 'ws_triage', color: 'var(--accent-hover)', tint: 'var(--accent-subtle)', sub: 'New items awaiting sorting', tasks: { view: 'board', wf: 'relevance' } },
+  { label: 'Clearance', count: 2, icon: 'ws_clearance', color: 'var(--success-foreground)', tint: 'var(--success-subtle)', sub: 'Statements pending your screen', tasks: { view: 'board', wf: 'press' } },
   { label: 'Memos', count: 4, icon: 'ws_memos', color: 'var(--secondary-foreground)', tint: 'var(--secondary)', sub: 'Awaiting your concurrence', go: 'memos', lab: 'auto_memos' }];
 
   function goItem(it) {if (it.tasks && window.__openTasks) window.__openTasks(it.tasks);else setPage(it.go);}

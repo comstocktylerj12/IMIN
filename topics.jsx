@@ -12,12 +12,12 @@ function InfoModal({title, sub, icon='layers', color='var(--secondary-foreground
             <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{title}</div>
             {sub && <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,lineHeight:1.4,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{sub}</div>}
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
         <div style={{padding:'var(--space-5) var(--space-6)',display:'flex',flexDirection:'column',gap:'var(--space-5)',maxHeight:'54vh',overflowY:'auto'}}>{children}</div>
         <div style={{padding:'var(--space-3-5) var(--space-6)',borderTop:'1px solid var(--border)',display:'flex',gap:'var(--space-2-5)',background:'var(--background)'}}>
           {onView && <button className="btn btn-primary" style={{flex:1}} onClick={onView}><Icon name={viewIcon} size={16}/>{viewLabel}</button>}
-          <button className="btn btn-secondary" onClick={onClose}>Close</button>
+          <button className="btn btn-secondary" onClick={onClose}><Icon name="x" size={15}/>Close</button>
         </div>
       </Dialog>
   );
@@ -32,7 +32,7 @@ function InfoSection({title, count, children}){
 }
 function InfoItem({icon, title, sub, badge, onClick}){
   return (
-    <div onClick={onClick} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2)',margin:'0 -8px',borderRadius:8,cursor:onClick?'pointer':'default',transition:'.12s'}}
+    <div onClick={onClick} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderRadius:8,cursor:onClick?'pointer':'default',transition:'.12s'}}
       onMouseEnter={e=>{if(onClick)e.currentTarget.style.background='var(--background)';}}
       onMouseLeave={e=>{if(onClick)e.currentTarget.style.background='transparent';}}>
       <span style={{width:30,height:30,borderRadius:8,background:'var(--secondary)',color:'var(--secondary-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={icon} size={15}/></span>
@@ -60,7 +60,7 @@ function InfoRows({rows}){
 function TypeChips({types}){
   return (
     <div style={{display:'flex',flexWrap:'wrap',gap:'var(--space-1-5)'}}>
-      {types.length?types.map(ty=><span key={ty} className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:24,fontFamily:'ui-monospace,Menlo,monospace',fontWeight:'var(--weight-semibold)'}}>{ty}</span>)
+      {types.length?types.map(ty=><span key={ty} className="attr" style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{ty}</span>)
         :<span className="muted" style={{fontSize:'var(--text-sm)'}}>—</span>}
     </div>
   );
@@ -81,8 +81,8 @@ function collectionTypes(cols){ const s=new Set(); cols.forEach(c=>(c.types||'')
 function CardActions({onView, onDetails, viewLabel='View', viewIcon='arrow_right', stacked}){
   return (
     <div style={{display:'flex',gap:'var(--space-2)', ...(stacked?{}:{marginTop:'auto'})}}>
-      <button className="btn btn-primary btn-sm" style={{flex:stacked?'none':1}} onClick={e=>{e.stopPropagation();onView();}}><Icon name={viewIcon} size={14}/>{viewLabel}</button>
-      <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)'}} onClick={e=>{e.stopPropagation();onDetails();}}>Details</button>
+      <button className="btn btn-primary" style={{flex:stacked?'none':1}} onClick={e=>{e.stopPropagation();onView();}}><Icon name={viewIcon} size={14}/>{viewLabel}</button>
+      <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)'}} onClick={e=>{e.stopPropagation();onDetails();}}>Details</button>
     </div>
   );
 }
@@ -90,7 +90,7 @@ function CardActions({onView, onDetails, viewLabel='View', viewIcon='arrow_right
 function FavStar({on, onToggle, size=18, style}){
   return (
     <button onClick={e=>{e.stopPropagation();onToggle&&onToggle();}} title={on?'Remove from favorites':'Add to favorites'}
-      style={{border:0,background:'transparent',padding:'var(--space-0-5)',margin:-2,cursor:'pointer',display:'flex',color:on?'var(--brand-gold)':'var(--ink-4)',flex:'none',transition:'color .12s',...(style||{})}}>
+      style={{border:0,background:'transparent',padding:'var(--space-0-5)',margin:'calc(-1 * var(--space-0-5))',cursor:'pointer',display:'flex',color:on?'var(--brand-gold)':'var(--ink-4)',flex:'none',transition:'color .12s',...(style||{})}}>
       <Icon name={on?'star_fill':'star'} size={size}/>
     </button>
   );
@@ -179,7 +179,7 @@ function TopicQuickDetails({t, onClose, onView}){
         {cols.length?cols.map(c=><InfoItem key={c.id} icon="folder" title={c.name} sub={`${c.files} files · ${c.size} · ${c.types}`}/>):<span className="muted" style={{fontSize:'var(--text-sm)'}}>No collections in this topic.</span>}
       </InfoSection>
       <InfoSection title="Devices" count={devs.length}>
-        {devs.length?devs.map(d=>{const stt=DEVICE_STATUS[d.status];return <InfoItem key={d.id} icon={DEVICE_TYPE[d.type].icon} title={d.name} sub={d.ev+' · '+d.os} badge={<span className="badge" style={{background:stt.tint,color:stt.color,height:19,fontSize:'var(--text-2xs)',flex:'none'}}>{stt.label}</span>}/>;}):<span className="muted" style={{fontSize:'var(--text-sm)'}}>No devices in this topic.</span>}
+        {devs.length?devs.map(d=>{const stt=DEVICE_STATUS[d.status];return <InfoItem key={d.id} icon={DEVICE_TYPE[d.type].icon} title={d.name} sub={d.ev+' · '+d.os} badge={<span className="pill pill--sm" style={{background:stt.tint,color:stt.color,flex:'none'}}>{stt.label}</span>}/>;}):<span className="muted" style={{fontSize:'var(--text-sm)'}}>No devices in this topic.</span>}
       </InfoSection>
       <InfoSection title="Contributors" count={ppl.length}>
         <div style={{display:'flex',flexWrap:'wrap',gap:'var(--space-2)'}}>
@@ -194,7 +194,7 @@ function TopicQuickDetails({t, onClose, onView}){
 function TopicMiniRow({icon, color, title, sub, badge, onClick}){
   return (
     <div onClick={onClick}
-      style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',cursor:'pointer',borderRadius:8,transition:'.12s'}}
+      style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',cursor:'pointer',borderRadius:8,transition:'.12s'}}
       onMouseEnter={e=>e.currentTarget.style.background='var(--background)'}
       onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
       <span style={{width:30,height:30,borderRadius:8,background:withAlpha(color,'1a'),color:color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={icon} size={15}/></span>
@@ -235,9 +235,9 @@ function TopicDetail({id, setPage, openDevice, openPerson, flash}){
               </div>
             </div>
             <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
-              <button className="btn btn-primary btn-sm" onClick={()=>flash&&flash(`Opening ${t.items} items in ${t.name}…`)}><Icon name="layers" size={15}/>Open all items</button>
-              <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Lens saved')}><Icon name="bookmark" size={15}/>Save lens</button>
-              <Menu label="Actions for this topic" width={232} trigger={({props})=><button {...props} className="btn btn-ghost btn-sm" aria-label="More actions for this topic" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
+              <button className="btn btn-primary" onClick={()=>flash&&flash(`Opening ${t.items} items in ${t.name}…`)}><Icon name="layers" size={15}/>Open all items</button>
+              <button className="btn btn-secondary" onClick={()=>flash&&flash('Lens saved')}><Icon name="save" size={15}/>Save lens</button>
+              <Menu label="Actions for this topic" width={232} trigger={({props})=><button {...props} className="btn btn-ghost" aria-label="More actions for this topic" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
                 items={[{icon:'link',label:'Copy link to topic',onSelect:()=>{ try{navigator.clipboard.writeText(location.href);}catch(e){} flash&&flash('Link copied'); }},{icon:'bell',label:'Watch topic',onSelect:()=>flash&&flash('You’ll be notified when new items match')},{icon:'send',label:'Share with…',onSelect:()=>flash&&flash('Choose people to share with…')},{icon:'download',label:'Export item list',onSelect:()=>flash&&flash('Preparing export…')},{icon:'sliders',label:'Edit lens criteria',onSelect:()=>flash&&flash('Opening lens criteria…')}]}/>
             </div>
           </div>
@@ -265,7 +265,7 @@ function TopicDetail({id, setPage, openDevice, openPerson, flash}){
             {/* collections */}
             <div className="card card-pad">
               <SectionHead icon="collections" title="Collections" sub={`${cols.length} in this topic`}/>
-              {cols.length===0 ? <div className="muted" style={{fontSize:'var(--text-sm)',padding:'var(--space-2) 0'}}>No collections tagged to this topic yet.</div> : (
+              {cols.length===0 ? <EmptyState size="sm" title="No collections tagged to this topic yet."/> : (
                 <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-0-5) var(--space-6)'}}>
                   {cols.map(f=>(
                     <TopicMiniRow key={f.id} icon="folder" color={f.color} title={f.name} sub={`${f.files} files · ${f.size}`}
@@ -278,13 +278,13 @@ function TopicDetail({id, setPage, openDevice, openPerson, flash}){
             {/* devices */}
             <div className="card card-pad">
               <SectionHead icon="phone" title="Devices" sub={`${devs.length} in this topic`}/>
-              {devs.length===0 ? <div className="muted" style={{fontSize:'var(--text-sm)',padding:'var(--space-2) 0'}}>No devices tagged to this topic.</div> : (
+              {devs.length===0 ? <EmptyState size="sm" title="No devices tagged to this topic."/> : (
                 <div style={{display:'flex',flexDirection:'column'}}>
                   {devs.map((d,i)=>{ const ty=DEVICE_TYPE[d.type], stt=DEVICE_STATUS[d.status]; return (
                     <div key={d.id} style={{borderTop:i?'1px solid var(--border)':0}}>
                       <TopicMiniRow icon={ty.icon} color={d.color} title={d.name}
                         sub={<span style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{d.ev}</span>}
-                        badge={<span className="badge" style={{background:stt.tint,color:stt.color,height:19,fontSize:'var(--text-2xs)',flex:'none'}}>{stt.label}</span>}
+                        badge={<span className="pill pill--sm" style={{background:stt.tint,color:stt.color,flex:'none'}}>{stt.label}</span>}
                         onClick={()=>openDevice&&openDevice(d.id)}/>
                     </div>
                   );})}
@@ -300,7 +300,7 @@ function TopicDetail({id, setPage, openDevice, openPerson, flash}){
               <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
                 {ppl.map((p,i)=>(
                   <div key={p.id} onClick={()=>openPerson&&openPerson(p.id)}
-                    style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                    style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
                     onMouseEnter={e=>e.currentTarget.style.background='var(--background)'}
                     onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                     <Avatar id={p.id} size={32} ring={false}/>

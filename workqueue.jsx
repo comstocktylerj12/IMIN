@@ -2,25 +2,9 @@
 // each work workspace (Clearance, Prep, Memos, Review). Click a row to drop
 // into the single-document work area for that workspace.
 
-// segmented scope control: Assigned to me · My team · All
+// scope switch: Assigned to me · My team · All — the shared SegControl (DS-018)
 function ScopeTabs({ scopes, scope, setScope, counts }) {
-  return (
-    <div style={{ display: 'flex', gap: 'var(--space-1)', background: 'var(--seg-track)', padding: 'var(--space-1)', borderRadius: 9, width: 'fit-content' }} data-tour="ws-scope">
-      {scopes.map((s) => {
-        const on = scope === s.id;
-        return (
-          <button key={s.id} onClick={() => setScope(s.id)}
-            style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', border: 0,
-              background: on ? '#fff' : 'transparent', color: on ? 'var(--foreground)' : 'var(--muted-foreground)',
-              fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', padding: 'var(--space-2) var(--space-3-5)', borderRadius: 7, cursor: 'pointer',
-              boxShadow: on ? 'var(--shadow-sm)' : 'none', transition: '.12s' }}>
-            {s.label}
-            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', minWidth: 16, height: 16, padding: '0 var(--space-1-5)', borderRadius: 8,
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-              background: on ? 'var(--primary-tint)' : 'transparent', color: on ? 'var(--primary)' : 'var(--ink-4)' }}>{counts[s.id]}</span>
-          </button>);
-      })}
-    </div>);
+  return <span data-tour="ws-scope"><SegControl label="Show" value={scope} onChange={setScope} options={scopes.map((s) => [s.id, s.label, null, counts[s.id]])} /></span>;
 }
 
 // a person cell (avatar + first name) — workspace passes its own resolver
@@ -93,10 +77,7 @@ function WorkQueue({ blurb, lead, scopes, scopeOf, rows, columns, onOpen, idKey 
           </tbody>
         </table>
         {!list.length && (
-          <div style={{ padding: 'var(--space-12) var(--space-5)', textAlign: 'center', color: 'var(--muted-foreground)' }}>
-            <Icon name="inbox" size={24} style={{ color: 'var(--ink-4)' }} />
-            <div style={{ fontSize: 'var(--text-base)', marginTop: 'var(--space-2-5)', fontWeight: 'var(--weight-medium)' }}>{emptyLabel}</div>
-          </div>
+          <EmptyState icon="inbox" title={emptyLabel}/>
         )}
       </div>
     </div>);

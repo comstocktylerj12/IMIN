@@ -33,7 +33,7 @@ function NewRequestModal({ onClose, onDelegate, onTeamRequest, glyph='diamond', 
             <div className="muted" style={{fontSize:'var(--text-xs)'}}>{delegateOn?'What do you need? Hand it to your team — or to an agent.':'What do you need? Hand it to your team.'}</div>
           </div>
         </div>
-        <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+        <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
       </div>
 
       <div style={{padding:'var(--space-5) var(--space-6)'}}>
@@ -136,7 +136,7 @@ function KickoffModal({ onClose, agentId, prefill, launch, glyph='diamond', flat
               <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.02em',color:'var(--foreground)'}}>Delegate to {a.code}</div>
               <div className="muted" style={{fontSize:'var(--text-xs)'}}>{a.skill}</div>
             </div>
-            <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+            <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
           </div>
 
           <div style={{padding:'var(--space-5) var(--space-5)',display:'flex',flexDirection:'column',gap:'var(--space-4)',maxHeight:'56vh',overflowY:'auto'}}>

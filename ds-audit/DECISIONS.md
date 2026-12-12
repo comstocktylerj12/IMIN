@@ -305,3 +305,680 @@ Report: `ds-audit/PARITY-2026-12-08.md`.
 - Colours equal to a token: 0. Type: 97%. Spacing: ~99%. Behavioral: 100% of 97 checks.
 - Fixed in this pass: an unnamed trash icon button in agents_run.jsx.
 - New Low findings: DS-031 to DS-035.
+
+### Batch 11 — 2026-12-08 (Tyler: "proceed")
+Resolved: DS-031, DS-032. Inventory is now 26/26 in the live guide and 26/26 with prototype spec blocks.
+- New `EmptyState` in shared.jsx (`md` and `sm` sizes, `role="status"`) with `.empty*` styles. Six empty states now use it: search results, search categories, work queues, the dashboard task card, translation queue groups and the LE archive. About 20 older inline ones remain; move them when each screen is touched.
+- Style guide: new sections for Tables & queue rows, Empty states and Settings rows. The Navigation note now mentions Apps and the icon-only Ask Donovan below 1280px.
+- DESIGN_SYSTEM.md: new prototype blocks for:
+  - §4.2a Avatars, §4.8 Page Header, §4.11 Empty States, §4.13 Tabs, §4.16 work queues, §4.19 Switch, §5.4 Settings rows
+  - pointers in §4.6 (StatCard) and §4.15 (ScopeTabs and LeSeg are look-alikes, see DS-018)
+- §4.21–4.23 moved back under §4, before §5 Layout Patterns, and put in order.
+
+### D-034 — One button size
+Status: Approved (2026-12-08, Tyler: "default button size for just about all buttons should be 32px height, 14px font, padding 0 12px"; exceptions: "Only icon buttons in dense rows")
+Rule: Every button uses the default size: 32px tall, 14px text, `padding: 0 12px`. `.btn-sm` (26px) is only for icon-only buttons inside dense rows.
+Change:
+- 183 text buttons and 35 icon buttons (dialog closes, panel headers, toolbars) moved from 26px to 32px. 24 icon buttons in dense rows stay small.
+- Three inline `height:26` overrides and one `height:30` override were removed.
+Also (Tyler): on the dashboard Requests Queue, "View all" now sits to the right of "New request" and uses the same `arrow_right` icon as "Open Explore" and "Manage".
+
+### D-035 — My profile is a role-based portfolio
+Status: Approved (2026-12-08). Tyler: "should be role based… all notifications… archive of all completed work… Think of it as their portfolio… personal metrics and archive". Choices: left section menu; output, quality and trend metrics; everything finished, filterable; keep both the account cards and My work.
+Rule: see DESIGN_SYSTEM.md §5.4a. The data lives in the new `portfolio.jsx`, and the page follows the "Viewing as" role.
+
+### D-036 — Ask Donovan button is a class
+Status: Approved (2026-12-08, Tyler: batch choice "Ask Donovan + command palette")
+Rule: `.ask-donovan` (with `--open` and `--resp`) and the `--brand-ring` gradient token replace the inline styles.
+
+### Batch 12 — 2026-12-08 (not pushed yet, per Tyler)
+Resolved: DS-018, DS-025, DS-029, DS-033, DS-034, DS-035. Most empty states have moved onto EmptyState.
+- **Type:** badge-type sizes (10–11.5px) now use `--text-2xs`; text sizes (12–14.5px) now use the scale. Exempt: avatar initials (they scale with the avatar), the zoom-scaled document view, the handwriting illustration, and the small counters on icon tiles.
+- **Layers:**
+  - The version picker now uses `--z-popover`, the person card the new `--z-hovercard`, the tooltip `--z-tooltip`, and the nav menu `--z-nav`.
+  - The command palette is now a `Dialog`, as a combobox with a listbox and `aria-activedescendant`.
+- **Contrast:** the clearance "High" priority label, the agents "Needs your approval" label and the Tasks "Brief review" label now use the `-fg` text colours.
+- **Toggles:** ScopeTabs, LeSeg, TBSeg and the Ask AI tabs now use `SegControl`. `.tb-seg` and `.seg-tab` are deleted.
+- **Empty states:** 15 more moved onto `EmptyState`. Five illustrated ones stay custom.
+- **Ask Donovan:** now a class, with the `--brand-ring` token.
+- **Profile:** rebuilt as the portfolio (D-035).
+Still open: DS-009 (unused tokens), held until dark mode is decided.
+
+### D-037 — Triage becomes the valuable → justify → package workflow (round 1)
+Status: Approved (2026-12-08). Tyler: "Time to update the Triage workspace", with the File Finder Review write-up and four screenshots as a guide, not a spec.
+Choices:
+- Replace the coding workbench (`review.jsx` archived).
+- Roles from "Viewing as": Investigator authors, Operations Lead reviews.
+- Round 1 covers files end to end plus the package list; the package workspace comes in round 2.
+- Entry from the existing file viewer.
+- Keep status labels as written.
+- Keep the Files and Packages views, with links between them.
+- Activity cards open a list.
+- Use IMIN's file viewer on the justification page.
+- Turn on Types B and C (auto-approved).
+- Merge the reasons lists to 12 (IMIN's 10 plus Regulatory relevance and Unique or irreplaceable).
+Design-system calls (where IMIN differs from the screenshots):
+- Navy primary, used once per page. Row actions are secondary or ghost buttons.
+- Status colours come from the categorical palette.
+- The real package-created dates replace the prototype's "86452304y ago" bug.
+- Rework notes use the orange tint.
+
+### D-038 — Pills vs chips, and one queue layout
+Status: Approved (2026-12-08). Tyler: "In IMIN pills should be static and fully rounded with no interactivity… Reserve the 6px border semi rounded corner chips for button toggles and interactive elements. Neither of them should use icons." and "The reusable queue design should follow the one used in Language Exploitation."
+Choices (asked in chat):
+- Status dots go too: pills are text only.
+- Apply app-wide and record it in the design system.
+- Assumed (not answered): one shared `Queue` component (queue.jsx) that LE and Triage both use; Triage file columns File, Type, Added, Status, plus Author for Operations Leads.
+- Add to package is the row action only on Ready rows.
+- Rework notes stay in the row, cut off after two lines.
+- Groups list their files as plain text.
+Changes:
+- `.pill` is the one pill class: 999px, deep text on a faint tint, 1px border at 20% of the text colour. `.badge` and `.st` became aliases, and all 137 uses were renamed to `.pill`. Icons and dots inside pills were removed (about 30 places). Inline heights and font sizes were removed, so pills come in two sizes: 22px, and 20px with `.pill--sm`.
+- `StatusPill` renders `.pill` only. LE's hand-built status pill now uses it.
+- `.chip` has 6px corners. Its selected state is accent (subtle fill, accent border and text), not navy. Toggle buttons that were styled as badges (LE team languages, Explore "Notify me by", workspace tags) are now chips. Icons in chips were removed. The removable × (`.chip__x`) is the one control a chip may hold. `.tg-chip` is deleted.
+- The workspace "Filters" dropdown trigger is now a secondary button, since it opens a panel.
+- The trend delta in `StatCard` is `.delta`, not a pill.
+- `Queue`, `QueueToolbar`, `QueueTitle`, `QueueTile` and `QueueDate` in queue.jsx. LE's queue moved onto it without visible change. Triage's files, packages and archive moved off `.tbl`.
+- Row cards may carry one navy primary each (one per card), matching LE.
+Confirmed later the same day (Tyler):
+- "Chips are interactive, so yes they can have an x." The remove × (`.chip__x`) is allowed.
+- "Cards with tables are different than Queues, so they can remain a separate component." The dashboard `WorkQueue` stays a table in a card.
+
+### D-039 — Pill or plain text
+Status: Approved (2026-12-08). Tyler: "how we determine what gets put in a pill vs just text… Type shouldn't get a pill, status should."
+Choices (asked in chat):
+- The rule as proposed: a pill marks a state, meaning something that changes as the work moves and changes what you do next. Anything describing what the item is stays text.
+- Urgent attribute values use coloured text at medium weight, not semibold and not a pill.
+- Apply app-wide.
+Changes:
+- New `.attr`, `.attr--sm` and `.attr--tone` classes in styles.css.
+- About 65 attribute pills became text. These cover:
+  - Type columns: Triage, the requests tables, Portfolio and the dashboard.
+  - File kinds, languages (`TrLang` and Transversion), tags (`Tag`), reasons and flags in the file viewer.
+  - Termbase kinds, register, region and related terms.
+  - Entity kinds, roles and sources.
+  - Knowledge tags, briefing sections, the agents' autonomy mode, 1st- or 3rd-party labels, the AI-generated label, and IDs.
+- Scale values became toned text:
+  - Priority (`TrPriority` replaces `TrPill` with `TR_PRIORITY`; Routine stays plain).
+  - Risk (`RiskBadge`), classification (`ClsTag`), finding severity, feedback verdicts, password strength, changelog type and the Urgent label on memos.
+- Removable query tokens and the search-term token are now chips with `.chip__x`.
+- The last leftover dots inside status pills were removed.
+
+### D-040 — Packages have no review stages; when a queue row expands
+Status: Approved (2026-12-08). Tyler: "There isn't a first/second review. It moves from Justify, to Review Justification/Add to package, then draft all the reports in the package (no review required), to release/send package."
+Choices (asked in chat):
+- Package statuses are Open → Drafting → Released. Archived packages are Deleted, Denied and Not threshold.
+- The package's creator and collaborators can draft and release it.
+- A package can be released with reports unwritten.
+- Any valuable file can join a package, of any type and at any justification status (confirmed). A file needs an approved justification only before a report uses it. Ready files keep "Add to package" as their row action; every other valuable file has it in the ⋮ menu. An unapproved file keeps its status inside the package, and the add dialog says so.
+- Queue rows expand only when their children can be acted on separately (§4.16).
+Changes:
+- The simulated advance button and `tgAdvance` are removed.
+- Package rows:
+  - One action: Draft reports (Open), Continue drafting (Drafting) or View.
+  - The ⋮ menu is for the creator and collaborators only.
+  - The meta line shows the file count and the people on the package.
+  - Rows no longer expand.
+- Packages gain `collaborators`. Stored data from the old statuses is migrated on load.
+- "Add to package" offers only open or drafting packages you're on.
+- "In <package>" links open the package page.
+- The queue intro copy is updated.
+
+### D-041 — Queue row actions end with a right arrow
+Status: Approved (2026-12-08). Tyler: "All the queue action buttons should use a right arrow icon after the text."
+- New `QueueAction` in queue.jsx renders the label followed by `arrow_right`. Primary when the row is waiting on you; secondary otherwise.
+- It is used for every row action in the LE queue (Assign, Claim, Assign QC, Assign formatter, View) and in Triage files, packages and the archive (Justify, Continue, Rework, Review, Add to package, Draft reports, Continue drafting, View, Restore).
+- LE's leading hand and person icons are removed.
+- Expand toggles and ⋮ menus are unchanged.
+
+### D-042 — Every action button has an icon
+Status: Approved (2026-12-08). Tyler: "all action buttons (except cancel) through out the app need to have an icon. Primary and Secondary." and "that's a rule to add to the design-system as well".
+Choices (asked in chat):
+- The icon goes before the text. Queue row actions keep the arrow after the text (D-041).
+- One icon per verb, written as a table in DESIGN_SYSTEM.md §4.1. Save uses a save-disc icon.
+- Only Cancel stays text-only. Close, Not now and Back get icons.
+Changes:
+- New `save`, `pause` and `play` icons in icons.jsx.
+- 54 primary, secondary and danger buttons got icons. The style guide demos got them too.
+- Save buttons that used bookmark, check, bell or plus now use `save`. These are Save area, Save on prep, Save as subscription, Save / Subscribe, Save on search, Save & add another, and Save lens.
+- Cancel (7 buttons) is unchanged.
+- Buttons that already had icons were checked against the verb table, and 13 were changed:
+  - Assign to team → `user_plus`.
+  - Share, Share with contributors and Share feedback → `share-variant`.
+  - Send to translator and Submit to ingest → `send`.
+  - Import and Upload another → `upload`.
+  - Add to package (×2), Add to group, Create glossary and Create language request → `plus`.
+- Kept on purpose:
+  - "Send back with notes" keeps `undo`, since it returns the work.
+  - "Propose edit" keeps `pen`.
+
+### D-043 — Right arrows go after the text; Assign uses the person icon
+Status: Approved (2026-12-08). Tyler: "anytime there is a right arrow put that icon on the right. Assign should use the person icon". Asked: in queues, Assign and Claim show the person icon instead of the arrow.
+- Buttons that led with `arrow_right` now have it after the text. These are:
+  - the dashboard "needs you" buttons and LE's next-stage button
+  - Labs "Go to Triage" and the Ask AI run suggestions
+  - the Tools "Open" buttons (external links keep a leading `external` icon)
+  - the style guide demos
+- Assign, Assign to me, Assign to team and Assign *n* tasks use `user` instead of `user_plus`.
+- `QueueAction` takes an `icon` prop. LE's Assign, Claim, Assign QC and Assign formatter row actions use `icon="user"`, with no arrow.
+
+### D-044 — Pill text meets 4.5:1
+Status: Approved (2026-12-08). Tyler asked whether the pill colours are accessible, then said "yes" to the fix.
+Finding: 64 of 110 status and label colour pairs were under 4.5:1. They used the base hue for text instead of its text step. The worst were `--info` (2.6:1), `--brand-gold` (2.9–3.2:1), `--success` (3.15:1), `--accent` (4.12:1), and `--cat-teal`, `--destructive`, `--cat-blue` and `--muted-foreground` (4.1–4.4:1).
+Changes:
+- New tokens: `--info-fg` #0A78AA, `--cat-blue-fg` #1C68CA and `--cat-teal-fg` #0D7393. Each is the darkest step that still reads as its hue, and passes on its tint and on white.
+- About 100 status-map and pill lines now use the text tokens. These are `--accent-hover`, `--success-foreground`, `--warning-foreground`, `--destructive-hover`, the new `-fg` tokens, and `--secondary-foreground` for neutral.
+- Selected chips use `--accent-hover` text, since 4.12:1 failed.
+- Other fixes:
+  - Device "Pending": was 1.42:1.
+  - Tools "Financial" tag.
+  - Agents stop button: white on amber was 2.46:1; it now uses `--cat-amber-fg`.
+  - Avatar "+n" counts.
+  - Memo classification banners: white on `--success` was 3.3:1.
+- New `ds-audit/pill_contrast.py` checks every pair. It now reports 193 pairs, 0 under 4.5:1.
+
+### D-045 — The workspace is "File Triage"; breadcrumbs name the page
+Status: Approved (2026-12-08). Tyler: "Triage and Queue go to the same spot. The page title… should say the name of the workspace which is File Triage." Asked: rename it everywhere. Tyler also proposed "Remove the file dropdown and have a static Justification link."
+- Renamed in the nav, dashboard (card, workflow, filters), command palette, Labs, Portfolio, the start-page preference and the file viewer's "Send to / Add to File Triage" button.
+- All Triage pages are titled "File Triage". The crumbs are:
+  - Queue: none
+  - Justification page: File Triage › Justification (or › Review)
+  - Archive: File Triage › Archive
+  - Package page: File Triage › <package>
+  The last crumb is static.
+- The file-switcher dropdown in the breadcrumb is removed. On the justification page, the status pill and Added date move to the top of the left panel.
+- The single-file box stacks its text above "Group with other files", so the button can't overflow at narrow pane widths.
+- Follow-ups (asked):
+  - Keep both "Back to queue" and the File Triage crumb.
+  - Sending a justification returns you to the queue, with the "Sent to … for approval" toast.
+
+### D-046 — Transversion actions move to a right rail
+Status: Approved (2026-12-08). Tyler: "I wouldn't put the buttons in the main header of the Transversion tool… Try a right actions panel with tooltips. The actions panel should start under the header to the right of the files and from/to section. It should only appear after a file has been uploaded."
+- The header now has only the tool's name, its description and Close.
+- New `.tv-rail`: 56px wide, below the header, right of the From/To and file row and the panes. It appears once a file has finished uploading.
+- The rail holds icon buttons with tooltips, in this order:
+  - Create language request (primary, `plus`)
+  - a divider
+  - Ask Donovan (`sparkle`, a toggle)
+  - Share (`share-variant`; its popover opens to the left)
+  - Export PDF (`download`)
+- Note: disabled buttons get no hover or focus in browsers, so their "available once…" tooltip can't show. Translation finishes automatically after upload, so they are disabled only briefly.
+
+### D-047 — The language request is a five-step stepper
+Status: Approved (2026-12-08). Tyler: "When I create a new request and select QC review this is the same workflow. I would make that modal more of a stepper. Select the Request type, add the file or select from valuable files, fill out the form, add additional instructions, review the request and send."
+Choices (asked in chat):
+- QC collects the original plus the translation to check. The translation can be uploaded, pasted, or the machine translation already on the file.
+- "Valuable files" lists everything marked Valuable in File Triage, searchable, newest first.
+- The same stepper is used everywhere. When it opens from a file (Transversion, a subject, an intercept), the File step is pre-filled and shows as done.
+- Interpretation's step 2 is "Materials": any number of optional supporting files. The session details go in Details.
+- One original per request.
+- "Paste text" is kept.
+- Numbered steps run across the top.
+Changes:
+- `SendToTranslatorModal` was rebuilt in translation.jsx with the same props, so every entry point (dashboard, My requests, LE, Transversion, subject profile) gets it.
+- New pieces: `TrSourcePicker` (Upload / Valuable files / Paste) and `TrFileCard`.
+- Steps check what they need before you can go on. Transcription needs audio or video.
+- Requests now store `file`, `mtFile` (for QC) and `materials` (for interpretation) when given.
+- The dialog is now `lg` (880px). New `.stepper` and `.tr-*` styles.
+- The "Try Transversion" link inside the modal was dropped, so a dialog no longer opens on top of a dialog. The hint text stays.
+- Follow-up (Tyler):
+  - The hint gets "Open Transversion in a new tab" (external icon, `target=_blank`). The app opens Transversion on load when the address ends in `#transversion`.
+  - The steps' fixed 360px minimum height was removed, so short steps like Request type no longer leave a gap.
+
+### D-048 — Prototype-only "Fill sample" in the request stepper
+Status: Approved (2026-12-08). Tyler: "add a quick click button that uploads a file or fills out the forms for prototype only."
+- The footer of the File, Details and Instructions steps has a ghost "Fill sample" button with a dashed outline (`.proto-fill`, flask icon).
+- It fills that step with sample data. The sample depends on the request type:
+  - a French lease PDF for Translation, plus an English draft for QC
+  - an Arabic phone call for Transcription
+  - three briefing files and a session two days out for Interpretation
+- The dashed `.proto-fill` style marks any prototype-only control; remove these before build. It is not part of the product spec.
+
+### D-049 — QC review: what are you sending?
+Status: Approved (2026-12-08). Tyler: "The QC review needs a toggle first… The QCer will need the original and translation to be able to do the work."
+Choices (asked in chat):
+- IMIN machine-translates when only an original is given, with a callout saying so.
+- In "Already translated", the original can come from the computer or from valuable files.
+- Paste is dropped everywhere; machine translation will be its own tool.
+- "Already translated" asks which language the translation is in.
+Changes:
+- For QC, the File step opens with a full-width toggle, "What are you sending?":
+  - **Upload an original**: original from my computer; IMIN translates it.
+  - **Valuable file**: picked from File Triage; IMIN translates it.
+  - **Already translated**: an original (computer or valuable files) plus a required translation upload.
+- When the request comes from a record with text, the toggle reads "Translate it in IMIN" / "Already translated". From Transversion it keeps the machine translation already made, with no toggle.
+- A callout appears when IMIN will translate. The review step shows "Machine translation · made by IMIN when you send".
+- Details adds "Translation is in" (English by default) for Already translated.
+- Requests store `mtAuto`, `mtFile` and `mtLang`.
+- `TrSourcePicker` now offers "From my computer" and "Valuable files" only, and takes a `modes` list.
+- QC's description is now "Check a translation against its original".
+
+### D-050 — Request details; RadioCards for every radio group
+Status: Approved (2026-12-08). Tyler set out the Details fields: request title, language from and to (dropdowns), due date (a date picker that drives priority), knowledge (optional dropdown), scope (Gist/Summary, Partial, Full) and formatting (No formatting – quicker, Exact match – takes longer). "Our radio buttons should be styled like the current priority is."
+Choices (asked in chat):
+- The due date sets the priority: under 24 hours is Flash, under 3 days is Priority, otherwise Routine. It's shown as coloured text under the date.
+- Partial asks "Which parts?", and that answer is required.
+- Scope and Formatting apply to Translation, QC and Transcription. Interpretation uses its session date and time in place of a due date.
+- RadioCards is the app-wide rule, swept now.
+Changes:
+- Details now has:
+  - Title, which defaults to the file name until you edit it.
+  - From and To. To replaces "Translation is in" for QC. Transcription defaults To to the source language.
+  - Due date, with no past dates.
+  - Knowledge: Legal, Financial, Technical / IT, Medical, Military, Maritime & shipping, Regional dialect, or Slang & coded language.
+  - Scope, plus "Which parts?" when Partial is picked.
+  - Formatting.
+  - The manual priority picker is gone.
+- Requests store `langTo`, `knowledge`, `scope`, `parts`, `formatting` and `dueAt`.
+- New `RadioCards` in shared.jsx. It's used for the request type, scope and formatting, the Feedback category (which replaces `.fb-choice` radios), the Valuable type cards, File Triage "Starts from", and the Add to package list.
+- Kept as they are:
+  - view toggles (search results View and Group by, the workspace sort), which are segmented controls
+  - the flag colour swatches
+  - the radio rows inside the search and workspace filter panels, which are compact filter lists
+
+### D-051 — Team on file requests
+Status: Approved (2026-12-08). Tyler: "For files add a team dropdown before the notes, that's what office the request will go to." Asked: use placeholder offices; required, with no default.
+- The Instructions step for Translation, Transcription and QC opens with a required **Team** dropdown. The options are HQ Language Services, Lyon Field Office, Gulf Regional Office and Rapid Response Cell, all placeholders.
+- Interpretation has no Team field.
+- Next is blocked until a team is picked. The review step and the footer ("goes to …") show the team. Requests store `team`.
+
+### D-052 — IMIN DatePicker
+Status: Approved (2026-12-08). Tyler: "the date picker needs a thin light border and elevation." The browser's own calendar can't be styled, and Tyler chose to build one.
+- New `DatePicker` and `DpCalendar` in shared.jsx, with `.dp-field` and `.dp*` styles. The calendar opens in a `Popover`, which has the 1px `--border` and `--shadow-lg`.
+- It replaces the native date inputs for the request Due date and the interpretation session Date.
+- Dates before today are disabled. It has a Today button and full keyboard support (arrows, PageUp/PageDown, Home/End, Enter, Esc).
+
+### D-053 — LE queue: split requests are assigned by task
+Status: Approved (2026-12-08). Tyler: "A language request that is split creates multiple tasks, assign from those tasks not the request level. It should also be auto expanded. The request should take the status of the lowest…" There were also screenshot marks on the LE queue.
+- A split request (two or more tasks) has no Assign button on the request row. Each task sub-row has its own Assign or Claim.
+- Split requests start expanded. "n tasks" collapses them, and the choice is remembered while the page is open.
+- The request's status is its least-advanced task's status. The new order is: unassigned → awaiting translator or transcriber → pre-event → assigned → translation, transcription, session or notes → awaiting QC → QC → awaiting formatting → formatting → complete. So a request with one task in Translation and one Awaiting QC shows **Translation**.
+- Row actions read "Assign" (or "Claim" for translators) at every stage, instead of "Assign QC" or "Assign formatter". The status pill already says which stage it is.
+- Following the marks on the screenshot:
+  - The Archive count and the My team chevron are removed.
+  - The "New" pill beside file names is removed; the status pill and the New requests card already cover it.
+  - Assignees moves to the right of Status.
+
+### D-054 — Translators see their own work; only managers claim
+Status: Approved (2026-12-08). Tyler: "A translator cannot claim a request unless they are a translation manager. As a translator I should only see the work I am assigned, have in work, are a part of that request's workflow… when I complete my translation I should still see it… Claim can be added to the ellipsis menu for managers."
+- With "Viewing as" set to Translator, the LE queue lists only requests where you're on a task, as translator, QC reviewer or formatter. A request stays listed after your part is done, until the whole request is complete.
+- The translator's tabs are:
+  - **With me**: a task is waiting on you.
+  - **Passed on**: your part is done and the request is still moving.
+  - **All mine**
+  The summary cards count only those requests.
+- Translators have no Claim anywhere. Their row action is "Continue" (primary) on their own open task, otherwise "View". On the request page, an open slot reads "Waiting for a translation manager to assign".
+- Managers keep the Assign row action. The ⋮ menu gains **Claim** ("Assign it to yourself"). It puts you on whatever the request needs next. A split request opens the request page so you can pick the task.
+- New `LE_ME` and `leClaim()`.
+
+### D-055 — Transversion shows a sent request; the dashboard puts it on top
+Status: Approved (2026-12-08). Tyler: "For the Transversion when a request has been created I should see a visual indicator for this and it should be added to my dashboard at the top of the requests queue."
+- In Transversion, once the file has a language request, a green strip under the language row shows it. The strip reads "Language request sent · <type> · <id> · due <date>", with its status pill and a "View in My requests" link. If the file has more than one request, the strip gives the count.
+- The rail's Create language request button gets a small green tick badge, and its tooltip changes to "Request sent · create another". You can still send another request.
+- On the dashboard, the Requests Queue sorts your requests newest first, at the top. A request sent in the last 10 minutes shows a "Just sent" marker, and Transversion requests say "from Transversion" under the ID.
+
+### D-056 — Request drawer, row menu and full request page (requester)
+Status: Approved (2026-12-08). Tyler chose option D (drawer + ⋮ + full page, each with its own job), requester-only notes, and reopening for 7 days. Steps 1 and 2 are built. Step 3 (translators and LE managers on the same page) is still to come.
+- New request.jsx: `reqModel` (one shape for language requests and other request types), `RequestDrawer`, `ReqTracker`, `ReqNotes`, `ReqDue`, `ReqCancelDialog`, `ReqRowMenu` and `RequestPage`. App routes: the `request` page, `window.__openRequest(id, {focus})`, `window.__openRequestPage(id)`, and the `#req-<id>` deep link.
+- Dashboard Requests Queue and My requests:
+  - Rows are clickable, with the title as a keyboard-reachable button and a new ⋮ column.
+  - Status pills come from `reqModel`, so they match the drawer.
+  - The Open/Closed filter in My requests follows it too.
+  - My requests rows used to jump to the LE page; they now open the drawer.
+- Language requests store `notes`, `history`, `hold` (cancelled), `accepted` and `flag`. Other types keep notes and cancellation in `imin_req_local_v1`.
+- Follow-up (Tyler):
+  - Change due date became an **Edit** button beside Due in Details (`ReqDueRow`), in both the drawer and the page. The editor opens inline there.
+  - Fixed "Open full request" rendering tiny. The drawer and page columns scroll as flex columns, so their children were shrinking. `.rdrawer > *` and `.rpage__left > *` now get `flex-shrink:0`.
+  - On the full page, from screenshot marks:
+    - The summary line (status pill · type · language · due) is removed; the tracker and Details already cover it.
+    - **Cancel request** moved from the bottom actions into the tracker, under the current step. `ReqTracker` takes `onCancel`.
+  - The drawer drops its footer, including Done, and uses the same treatment: Cancel request under the current step, and Reopen request under the cancelled note. Its top button reads "Open translation" (primary) once the request is delivered.
+  - The full page's file side now uses the app's one viewer, `RxViewer`, with the same file header as the LE request page. Its Original, Machine and Human views and its version menus replace the custom Original / Translation / Side by side preview.
+
+### D-057 — No Reviewer column in request lists
+Status: Approved (2026-12-08). Tyler struck out the Reviewer column: "I can get this info from the request slideout/full request."
+- The Reviewer column is removed from the dashboard Requests Queue and from My requests. Who has the request now shows in the tracker in the drawer and on the full page.
+- Due dates no longer wrap. The overdue colour uses `--destructive-hover`, which meets contrast.
+
+### D-058 — LE round 1: translator work and manager QC
+Status: Approved (2026-12-08). Tyler shared the File Finder Translation write-up and screenshots as wireframes, to be rebuilt in IMIN's design system.
+Choices (asked in chat):
+- This round covers translator work and manager QC.
+- Offices wait for Tyler's team-view image.
+- No AI tab; Ask Donovan already covers it.
+- Translators keep New request, and there's no office picker.
+- After QC: follow the request. Exact match goes to formatting, no formatting goes straight to complete.
+- Documents and audio/video this round; images next.
+- Each segment shows its own machine translation, a confidence score and a Copy button. The target is not pre-filled. A planned setting will auto-fill targets at 85% confidence or higher.
+- QC is reviewed in the same editor, in review mode.
+Changes:
+- New le_editor.jsx: `LeTaskWork` (preview, editor, review), `leMakeSegs` (3 segments a page, up to 10 pages; 8-second cues, up to 30), `LeHl` and `LeTaskFacts`. It opens with `window.__leWork(id, n)` from LE2Workspace.
+- Queue buttons:
+  - Translators: Preview (assigned, not started), Continue (theirs in translation), Review (theirs in QC), otherwise View.
+  - Managers: Review on tasks in QC.
+- Tasks gain `started`, `startedAt`, `segs`, `qcNote` and `submittedAt`. A started task shows "In translation" even at 0%. New hold state `stopped`. `leFromTr` now passes `formatting`, `knowledge`, `scope`, `parts` and `team`. `leTaskUpdate` without a message doesn't log to history (for autosaves).
+- `RxViewer` gains `noHuman`, used in the preview, following the screenshot mark.
+- My team is hidden for translators.
+Next round: images, segmentation failure (translate without segments), offices (after the team image), Archive tabs (Complete / Cancelled / Stopped), the auto-fill setting.
+
+### D-059 — Due and Priority on separate lines
+Status: Approved (2026-12-08). Tyler: "Separate due and priority into separate lines in the request/assignment panel."
+- The LE request and assignment panel now lists Due (date plus relative time) and Priority as two rows.
+- The requester's drawer and full request page do the same: Due with its Edit, then Priority on its own row.
+
+### D-060 — No "Mark translation complete" on the request panel
+Status: Approved (2026-12-08). Tyler: "Remove the mark translation complete button from this panel. That won't happen here."
+- The task card on the LE request page no longer shows the advance button while a task is in Translation (Mark translation complete or transcription complete) or in QC (QC passed — send to formatting). Both happen in the task editor: Submit for QC, and Approve QC or Return to translator.
+- Formatting ("Mark complete") and the interpretation steps (Start session, End session, Submit notes) still advance from the panel, because they have no other screen.
+
+### D-061 — LE round 2: more segment work and the translator's cards
+Status: Approved (2026-12-08). Tyler picked all four segment features (auto-fill at 85%, images plus the can't-segment fallback, segment comments, bulk actions), the translator's own summary cards, and showing QC changes since the machine translation. He also reported "There's currently no way for me to confirm a segment." A manager assigned to a task had no way into the editor once the panel's advance button was removed (D-060), so the request panel and the manager queue now open it.
+Changes:
+- le2.jsx:
+  - `regions` units for images.
+  - Three demo requests for Tyler, added once to stored data: LX-2071 (a sign photo, image regions), LX-2072 (a Signal export that can't be segmented) and LX-2073 (returned from QC).
+  - The translator's summary cards.
+  - Editor entry from the task card and the manager queue.
+- le_editor.jsx:
+  - Message and region segments.
+  - `leAutofill` / `leUnfill`, with the switch remembered in `imin_le_autofill`.
+  - Bulk menu, per-segment comments, and `leDiff` / `LeDiff` for QC.
+  - The can't-segment pane, with retry succeeding on the second try. `free` / `freeText` mode.
+  - Earlier progress is kept as confirmed segments.
+  - Preview applies to anyone's own task.
+
+### D-062 — LE round 3: translator tabs, your task first, two-row people picker, team member view
+Status: Approved (2026-12-08). Tyler: "With me is alright, but passed on is a weird toggle", "The translation assignment is the main task … it gets mixed in and lost", "see their workload under their name as a two row option in the dropdown", "click on a name in the my team slide out … more info … tabs for assigned, in work, and completed." He picked With me / In review / Completed; a "Your task" card at the top; row 2 = language level plus active and due-soon counts; member view with workload, languages, and contact and office.
+Changes:
+- shared.jsx: new `ListSelect` (two-row dropdown, popover listbox, search over 6 options, keyboard). styles.css `.ls-*`.
+- le2.jsx:
+  - Translator tabs `withme` / `review` / `done`; `LeDueCell` shows the completion date for complete requests.
+  - Two more demo requests for Tyler: LX-2074 (completed 5 days ago) and LX-2075 (in QC with Claire).
+  - `LeMyTask` and the assignment section moved above the request details (`.le-psec--task`); `LeTaskPeople` no longer repeats the button for your own task.
+  - Every people `<select>` (task panel and assignment plan) is now `ListSelect` via `leWhoOption`; `leDueSoon` counts tasks due within 24h.
+  - Team members get `email` and `office` (`LE_OFFICE`, using the request Team names). `leMemberWork` sorts each person's steps into assigned / in work / completed. `LeTeam` rows open `LeMember`; `LeDrawer` gains `lead`, `onBack`, `backLabel`.
+- le_editor.jsx: opening a QC review sets `qcStarted` (so it moves to In work).
+
+### D-063 — LE Archive: Completed · Cancelled · Stopped
+Status: Approved (2026-12-08). Tyler picked the tabs Completed · Cancelled · Stopped, reopen back where it was (not for Completed), and keeping the slide-out with queue rows. Offices: he wasn't sure what was meant, so nothing changed beyond the D-062 placeholders.
+Changes:
+- le2.jsx:
+  - `LeArchive` rebuilt from `QueueToolbar`, `Queue`, `QueueTitle`, `QueueDate`, `QueueAction` and `.queue__note`; search; translators see only their own requests. Fixes stopped requests never appearing in the Archive.
+  - On hold stays in the queue (`live` list) with an On hold pill and a Resume action; split rows on hold don't expand. Place on hold no longer leaves the request page.
+  - Holds record `heldBy`. New demo request LX-2076 (stopped).
+- le_editor.jsx: Stop work records `heldBy`.
+- The earlier question about the Archive Restore arrow is settled: Reopen uses a leading `undo` icon and no arrow (D-041 / D-042).
+
+### D-064 — Requester notifications
+Status: Approved (2026-12-08). Tyler picked all four events (delivered, due date or priority changed, on hold/cancelled/stopped, started/assigned), the bell plus a marker on the request, opening the request drawer, and per-event toggles in Preferences. Offices were skipped for now.
+Changes:
+- request.jsx: notification store (`imin_req_notifs_v1`, two seeded), `reqNotify` (respects Preferences), `reqNotifRead`, `useReqNotifs`, `ReqNotifText`, `ReqUpdated`; What's new in `RequestDrawer`.
+- le2.jsx: `leNotifyRequester` called from `leUpdate` for requests from Tyler C.; Change due date… in the request actions menu.
+- header.jsx: "Your requests" group in the bell; unread dot, count and Mark all read include it.
+- dashboard.jsx, myrequests.jsx: Updated pill on rows.
+- preferences.jsx: the single "Request updates" row becomes four (`req_assigned`, `req_delivered`, `req_due`, `req_hold`).
+- translation.jsx: two of Tyler's own sample requests (TR-1050 in translation with Lucía, TR-1051 delivered), added once to stored data.
+
+### D-065 — Tasks: one board per built workflow
+Status: Approved (2026-12-08). Tyler: "every workspace should get a workflow option in the dropdown … File Triage and Language Exploitation … should be the only options … no all workflows since they don't have the same steps." Columns he set: File Triage = Justify, Review, Prep, Sent; Language Exploitation = Assigned, In Work, In QC, Finalize, Complete. He didn't answer the default or the older tasks, so: last picked (File Triage first), and the older sample tasks aren't shown. He added that the Calendar is where translators will add their leave, so it stays.
+Changes:
+- tasks.jsx: `WF_ORDER = ['triage','translation']`, no "All workflows", remembered choice (`imin_tasks_wf`), board always uses the workflow's columns, older `WF_TASKS` not shown, cards with `tg` open via `openTriage`.
+- triage.jsx: `WF.triage`, `tgTaskCards` / `useTgTaskCards`; `openTriage('pkg:<id>')` opens a package.
+- le2.jsx: `WF.translation` renamed Language Exploitation with the new columns; `leTaskCards` places tasks by started/stage.
+
+### D-066 — Translators add leave on the Tasks calendar
+Status: Approved (2026-12-08). Tyler: "The calendar is where translators will add their leave." He picked an Add leave button with a small dialog, no approval, showing leave in My team and the pickers, warning about work due during leave, and translators seeing their own leave while managers see the whole team.
+Changes:
+- le2.jsx: leave store with two seeds (Yusuf away now, Amira's training in 2 days); `m.leave` is now a getter over the store (Yusuf's fixed "Back Mon 15 Jun" removed); `LeLeaveDialog`; the picker notes upcoming leave before the due date; Need attention adds "Due while … is away".
+- tasks.jsx: `CalendarView` rebuilt (real month and week, leave + due dates, role-aware, Add leave); `WeekView` and the June sample events removed from it.
+- app.jsx: Tasks gets `role`.
+
+### D-067 — File Triage package viewer, round 1
+Status: Approved (2026-12-09). From Tyler's diagram and answers: title "File Triage | package name", last crumb "Package viewer", no status pill or avatars in the header; status only in Info; collaborators added in Info with no × and no removing for now; Release with a checklist dialog; red dots = new since you last looked; the ‹ › arrows step through attachments and the file name is a dropdown (name, ellipsed secondary line, faded "1 of 4"); dropdown rows flag files needing approval; unapproved files get Send for justification; + Secondary / + Redacted create versions; Add all / Remove all hidden; Ask Donovan opens by default with Chat · Drafting (empty for now) · History, showing who asked, past chats, and the file list; reports are optional; autosave with "edited by"; every panel resizes and collapses like Explore results; after release, read-only with a banner in place of the header buttons.
+Changes:
+- New package.jsx: `TgPackageViewer`, `PkDetails`, `PkInfo`, `PkComments`, `PkAttachments`, `PkHistory`, `PkReport`, `PkReleaseDialog`, `PkCreateVersion`, `PkDonovan`; `pkEnsure` seeds viewer data once per package (Acme Corp — Q4 Findings gets four files, two reports, comments, history and chats).
+- triage.jsx routes the package screen to it. index.html loads package.jsx.
+- shared.jsx: `ListSelect` gains `renderTrigger`, `triggerClass`, `minWidth`.
+- results.jsx: `RxViewer` gains `toolbarExtra` (and hides its details toggle without `setShowDetails`); `RxDetails` gains `sheet`.
+- donovan.jsx: package mode (`useDonovanPkg`, renders `PkDonovan`). app.jsx publishes `window.__donovanOpen`.
+- styles.css `.pk-*`.
+
+### D-068 — Package viewer fixes: no page scroll, icon Back, tab overflow
+Status: Approved (2026-12-09). Tyler: no page scrolling (each panel scrolls; a minimum height later); Back becomes a left-arrow icon button before the title and breadcrumbs with a "Back to Packages" tooltip; the first crumb reads Queue; Details tabs fold into an ellipsis menu one or two at a time when narrow; keep Original · Machine · Human, but drop it when the original is English; shrink Create version; remove the left panel footer.
+Changes:
+- tokens.css `--app-top`; used by `.tg-justify`, `.rpage`, `.lew`, review.jsx, search.jsx, donovan.jsx and the package viewer (they were 22px too tall).
+- shared.jsx: `PageHeader` `lead`; `SegControl` `overflow`. icons.jsx: `arrow_left`.
+- results.jsx: no "Original · English" label when there's nothing to switch.
+- package.jsx: header, crumbs, footer removed, Create version as an icon menu, Details tabs use `overflow`; the Acme demo gains the French email (F-103) so the version switch shows.
+
+### D-069 — Package viewer: files as formatted text, quote into reports or Ask Donovan
+Status: Approved (2026-12-09). Tyler: "We no longer need the file viewer. All documents should get turned into formatted plain text … highlight the text and have a popup that will allow me to add it to one of my reports with citation or add it to my ai chat." He picked: package viewer only; popup = Add to report and Ask Donovan; numbered footnotes; transcripts and OCR text cited by time or page. He added that a file can have several versions, so the header shows more than the +.
+Changes (package.jsx): `RxViewer` replaced by `PkText` (`pkDoc`, selection popup), `PkVersionSwitch` (`pkFileVersions`), `pkAddQuote` (report `sources`, `rev` so an open report refreshes), Sources list in `PkReport` with `pk:goto`, Ask Donovan prefill through `pk:ask`. The viewer's panel toggle row is gone: file, versions and + share one row. styles.css `.pk-text`, `.pk-doc*`, `.pk-pick`, `.pk-fn`, `.pk-sources`.
+
+### D-070 — Icon-only Back buttons; foreign-language samples in the package viewer
+Status: Approved (2026-12-09). Tyler: "Change all back to x buttons in the app to the left arrow icon only buttons positioned left of the page title and breadcrumbs." Labelled buttons kept in empty / not-found / coming-soon states and the stepper (his choice). Then: "Show examples of files that aren't just English and have a Machine and/or human translation."
+Changes:
+- Icon Back before the title on: File Triage Justify and Archive, the package placeholder, the full request page, the LE task editor, the agent run page (package viewer already had it).
+- package.jsx: `PK_RX` demo files and `pkAddForeign` add to Acme Corp — Q4 Findings a Spanish contract (machine only), an Arabic call recording (machine + human, right to left) and a Russian ledger (machine + human), already sent in reports; `pkDoc` reads each version's own text; the switch shows only versions that exist. triage.jsx `tgResult` also looks in `PK_RX`.
+
+### D-071 — File line shows language and versions, not folders
+Status: Approved (2026-12-09). Tyler: "I don't care about the folder structure, so the second line under the file name can be Language, versions, etc." package.jsx `pkFileLine`: language · versions · size · Needs approval, in the file picker and its options.
+
+### D-072 — Spelling and house-style checker in package reports
+Status: Approved (2026-12-09). Tyler: "I need a spell checker … certain writing rules and specific ways my office writes … find anything wrong in the WYSIWYG editor. Call them out and allow the user to accept/deny the edits." He picked: rules built into the checker but editable in a settings modal; check as you type plus a review list; the popup shows the suggestion with Accept / Dismiss and which rule and why; package reports first.
+Changes (package.jsx): `PK_SPELL`, rules store (`pkRulesLoad/Save`, `usePkRules`), `pkFindIssues`, `pkPaint` (CSS highlights), `PkRulesDialog`; `PkReport` gains the suggestions button and list, the click popover, accept / dismiss (stored as `dismissed` on the report). The Acme Summary gains a sentence with sample slips. styles.css `::highlight(pk-spell|pk-style)`, `.pk-checks`, `.pk-fix`, `.pk-rule`.
+
+### D-073 — Report Details: attachment count is an indicator; expanded row lists files and versions
+Status: Approved (2026-12-09). Tyler: the paperclip count "should not take you to attachments, but instead just be an indicator. When you expand there should be an attachments section with a bullet list of all the files and versions currently attached to this report. It should be clickable and change to that file/version active in the center pane." package.jsx: `.pk-attcount` span; Attachments list in the expanded Details; `pk:view` event opens a file at a version.
+
+Fix to D-068 (2026-12-09): `SegControl overflow` measured the space including its container's padding and folded one option too late, so the Details tabs overlapped (Comments/Attachments). It now measures the container's content width, keeps a little room, and counts the options left plus ⋮ correctly, so Attachments and History fold into ⋮ before anything touches.
+
+### D-074 — No search in the package viewer's file picker
+Status: Approved (2026-12-09). Tyler: "No need for a search inside the file dropdown in the file viewer pane." shared.jsx `ListSelect` gains `search` (default: over 6 options); package.jsx passes `search={false}`.
+
+### D-075 — Folding tabs keep 12px padding
+Status: Approved (2026-12-09). Tyler: the Details tabs should fold sooner, and buttons should never have less than 12px padding. `SegControl overflow` items always have 12px padding each side, and their widths are measured with it, so a tab folds into ⋮ before its padding would shrink.
+
+### D-076 — The package viewer's file pane collapses to a rail
+Status: Approved (2026-12-09). Tyler: "I have no way of collapsing the file viewer." Hide file (panel icon) in the file row; the center becomes a File rail and the package panel widens; opening anything in the file reopens it; the package and file panes can't both be collapsed. Remembered in `imin_pk_file_open`.
+
+### D-077 — Ask Donovan closed by default; Reading chip
+Status: Approved (2026-12-09). Tyler: "Ask Donovan shouldn't be on by default" and the Reading X files section should look like the "Looking at" chip because it gets overlooked. Replaces D-067's open-by-default. package.jsx no longer opens it on mount; `.pk-reading` is the chip.
+
+### D-078 — Ask Donovan: open on packages, closed elsewhere by default
+Status: Approved (2026-12-09). Tyler: "Ask Donovan should be on in the package by default, but it's currently on on my dashboard by default and it shouldn't." The cause was the open state being remembered across visits. app.jsx starts it closed and remembers only the width; the package viewer opens it on arrival and restores the previous state on leaving. Replaces the open-state part of D-077 (the Reading chip stays).
+
+### D-079 — Dark selection toolbar and menu
+Status: Approved (2026-12-09). Tyler: "the menu should use our text black color as a background with white text. Same with the popup and make it longer." `.pk-pick` is dark and longer; `Menu` gains `dark` (`.menu--dark`) for its Add to report menu. It also sits a little higher so it doesn't cover the line above.
+
+### D-080 — Report Suggestions and Sources in a slide-up panel; dark suggestion popover
+Status: Approved (2026-12-09). Tyler: "Sources, Suggestions, etc can be a slide up panel inside of the left panel. Also, the popover for suggestions needs the same style as the highlight options panel." package.jsx `PkReport`: bottom bar + `.pk-sheet` with Suggestions · Sources; the inline list and Sources section are gone; `.pk-fix` is dark.
+
+### D-081 — Straight blue underline; browser spellcheck off in reports
+Status: Approved (2026-12-09). Tyler: "use a blue underline instead of the squiggles. There is also a double red squiggle." The second squiggle was the browser's own spellchecker on the contentEditable; it's now `spellCheck={false}`. Both highlight kinds draw a straight 2px `--accent` underline.
+Note on off-the-shelf editors: CKEditor 5, TinyMCE and Froala offer spell, grammar and style checking only through paid add-ons (WProofreader by WebSpellChecker; TinyMCE Spell Checker Pro) that need a licence and their cloud service, so the prototype keeps its own checker. Worth evaluating for the Angular build, mainly for style-guide rules and custom dictionaries.
+
+### D-082 — Adding to a report shows it
+Status: Approved (2026-12-09). Tyler: "When you add something to a report the left panel should switch to that panel and do some temporary indicator to let you know it was added." `pkAddQuote` fires `pk:added`; the viewer opens the package panel on that report; `PkReport` scrolls to the new footnote's paragraph and plays `.pk-added`.
+
+### D-083 — Report Details in the footer, active attachment, linked quotes
+Status: Approved (2026-12-09). Tyler: an active state for report attachments; last edited inside Details; Details as a footer option so the editor gets the room; report and document quotes hoverable with linked highlighting. He picked: a third footer button Details · Suggestions · Sources; a faint tint on quoted text in the file; hovering a quote from another file does nothing (click its footnote).
+Changes (package.jsx): `PkRepDetails` (autosaving fields, Attachments with `is-on` for the shown file · version, last edit); the top Details row is gone and the editor fills the panel; `PkText` paints `pk-cited` / `pk-cited-hot` highlights, shows `.pk-linktip`, and trades `pk:hoverdoc` / `pk:hoverquote` events with `PkReport` (`.pk-linked`).
+
+### D-084 — Edit package from the header; package-level classification
+Status: Approved (2026-12-09). Tyler: an edit icon next to the package name, editing Classification, Subject name and Description (a modal: it keeps your place). "Subject name" is the package name, relabelled. Classification is package-level and reports follow it, "but the reports can never be a higher classification than the package, or we have to give a way to confirm and update the package on save."
+Changes (package.jsx): `PkEditDialog`; header `extra` pen button; `pkPkgClass` / `pkClsRank`; report Details asks before raising the package; lowering the package lowers higher reports (with a warning first); Info shows Classification.
+
+### D-085 — File picker field
+Status: Approved (2026-12-09). Tyler: the file name dropdown gets a thin light grey border, 6px radius and 12px padding left and right. `.pk-filepick`: 1px `--border`, 6px radius, `--space-3` sides; hover darkens to `--border-strong`.
+Update (2026-12-09): the hover look is now the default: `.pk-filepick` always has a 1px `--border-strong` border, and hovering doesn't change it.
+
+### D-086 — Summary details, classification banner, footer legend
+Status: Approved (2026-12-09). Tyler: Summary Details are Classification; PM (dropdown) | Subject (text box, matches the package name); Date of info | Originating office. The classification is a thin centered banner right above the editor. Suggestions come out of the editor header; Suggestions gets a blue legend dot and Sources a yellow one; no attachment count on Details; the Lucide settings icon in the editor header.
+Assumed (not stated): the new fields apply to the Summary only; PM lists the package's people; Originating office uses the request Team office names; Subject edits rename the package so they always match; quoted text and footnotes turn yellow to match the Sources legend.
+
+### D-087 — Findings and Actions: classification only; PM is a report description
+Status: Approved (2026-12-09). Tyler: "Summary is the only one with all those fields. The other reports only need a classification." and "PM is really just a list of 6 options … a one word description of the report. Nothing needs to be searchable." Placeholders until he sends the real six: Initial, Update, Interim, Final, Correction, Alert (`PK_PM`).
+
+### D-088 — Page titles use the room they have
+Status: Approved (2026-12-09). Tyler: show more of the package name before the ellipsis. `PageHeader` no longer caps the title at 40% when there's something after it; the title takes the free space and truncates only when it must, and the item after it (pill, edit icon) never shrinks.
+
+### D-089 — Sourced text: yellow underline, fill on hover, switch the file on hover
+Status: Approved (2026-12-09). Tyler: sourced text gets a yellow underline even without hover; hovering fills it and shows the match in the file "even if it means changing what file is shown". He picked: underline in both report and file; switch after a short pause and stay; open the collapsed file pane on hover (to try); underline only the quoted words.
+Changes (package.jsx): report `paintSrc` / `hotSrc` / `moveSrc` with `pk-src` and `pk-src-hot` highlights (replacing the paragraph `.pk-linked`); `pk:showquote` makes the viewer open that file and version; `PkText.showHot` scrolls to the passage; new quotes store their version id (`lens`). styles.css: `pk-cited` / `pk-src` underline, `-hot` fill.
+
+### D-090 — Summary Subject on its own line, growing
+Status: Approved (2026-12-09). Tyler: "Move subject to its own line and make it grow with the subject name." PM stays on its own line at half width (his pick). Subject is a one-line textarea that grows to fit (`.pk-autogrow`); Enter finishes instead of adding a line.
+
+### D-091 — Click quoted text in the file to open it in the report
+Status: Approved (2026-12-09). Tyler: "I should be able to click and have it open that report in the panel and scroll to where that text is in the report." `PkText.clickDoc` → `pk:openquote`; the viewer opens the panel on that report; `PkReport.focusQuote` scrolls and plays `.pk-added`.
+
+### D-092 — Documents show full pages of text
+Status: Approved (2026-12-09). Tyler: "Documents should have full pages of text, so that should be reflected on the file viewer." package.jsx `PK_BANK` (English, Spanish, Russian paragraphs in parallel) and `pkFill`; each document page has five paragraphs around its key line; pages render as separate sheets (`.pk-doc--pages`, aspect-ratio 8.5/11, page number at the foot).
+
+
+### D-093 — Suggestion rows: actions below the text; Writing rules out of the sheet footer
+Status: Approved (2026-12-09). Tyler: "Move the accept/dismiss buttons to the bottom of the rows and allow the text to flow across. remove the writing rules from the footer." package.jsx suggestions list: Dismiss and Accept sit in `.pk-check-actions` (right-aligned, under the reason) so the rule, change and reason use the full row width. Writing rules stays reachable from the editor toolbar's settings icon only.
+
+### D-094 — Tasks board: ListSelect workflow picker; Language Exploitation card structure
+Status: Approved (2026-12-09). Tyler asked whether the board's dropdown matched the design system (it was a native select), said cards must not overflow, and set a structure for Language Exploitation cards. Answers: use ListSelect; keep the file name as the title under the top row, and clicking it opens the task at its step (editable if you're on it, read-only otherwise); one person shows avatar + name, more than one show stacked avatars; Scope is the request's scope setting.
+- tasks.jsx `TasksWfMenu` → `ListSelect` (workflow icon, "N open", no search). `LECard`: request type | Details · file name (link; hit area covers the card) · "Since <day, time>" it reached this column · Language · Scope · dotted rule · people · due. No workspace name on the card.
+- Due colours: red = overdue ("Overdue 20h", never "Due overdue"), orange `--cat-orange` = under 48 hours, gray = 2 days or more (`leBoardDue`).
+- Details opens `LeCardDetails` in the existing right-side `LeDrawer`: This task (step and since, part, due, progress, people per step), Request (language, scope, priority, size, requester, case, requested, instructions), Recent activity; Continue working / Open task and Open request.
+- le2.jsx: `leBoardCol`, `stageAt` stamped in `leUpdate` when a task changes column (older tasks fall back to the latest activity), `leOpenTask` (Back returns to Tasks; the editor's back label reads "Back to Tasks"). Interpretation cards open the request page.
+- All board cards wrap long file names (`overflow-wrap:anywhere`) so nothing overflows the card.
+
+### D-095 — Board cards: request ID, "2d" days, Details button, stacked split requests
+Status: Approved (2026-12-09). Tyler: days read as "2d"; Details gets a panel icon on the left in the secondary button style; bring in the request ID; a split request appears as a stacked card. Answers: ID first in the top row ("LX-2058 · Transcription"); stack per column (parts at the same step stack; a part at another step is its own card marked "Part 2 of 3 · range"); the stack expands in place.
+- `leBoardDue`: overdue reads "Overdue 20h" / "Overdue 2d" (no "days", no "Yesterday").
+- `.kcard__details` = `btn btn-secondary btn-sm` with the new `panel_right` icon (Lucide panel-right).
+- tasks.jsx `leGroups`, `LEStack`: the top card shows the file name, "N of M parts" with a chevron, the earliest "Since", everyone on those parts as stacked avatars, and the most urgent part's due line; two sheets peek out beneath it. Clicking the name fans the parts out under it on a rail (each part card: range, part number, since, people, due; clicking a part opens that task). Details stays on the stack's top card.
+
+### D-096 — Stack = the request, parts = who has them; spacing tokens everywhere; tighter board columns
+Status: Approved (2026-12-09). Tyler: "The main card should be the request and the expanded parts should be whose assigned. Make sure this page an all pages are using the spacing from the design system. Decrease the gap between kanban sections."
+- tasks.jsx `LEStack`: the top card is the request (ID · type + Details, file name, Language · Scope, then "N of M parts" toggle and the request's most urgent due line). Open, each part (`LEPart`) leads with the person who has it (avatar + name, the link to that part's task; "+1" when someone else is also on it), then "Part n of M · range" and when it reached the step.
+- Board column gap: `--space-4` → `--space-2-5`.
+- Spacing sweep across every .jsx and styles.css: padding, margin and gap values in px now use `--space-*` tokens (negative values as `calc(-1 * var(--space-N))`). Off-scale values went to the nearest step (ties to the smaller step; 3px → `--space-1`). Kept on purpose: 1px optical nudges and −1px border overlaps (below the scale), `auto`, percentages and vh. Border widths, radii, shadows and sizes are not spacing and were left alone.
+
+### D-097 — Page width: centered vs full-width
+Status: Approved (2026-12-09). Tyler asked when pages use the full-width spacing (Content Explorer) versus the centered spacing (Tasks), then: "Document it and audit pages."
+- Rule (DESIGN_SYSTEM.md §5.2a, style guide "Page width"): centered `.page` (max 1320px, 32px gutters) for pages that scroll as one column; full-width (20px gutters, `PageHeader wide` or `.tg-jhead`) for workspaces sized to the window with side-by-side panels that scroll independently. Full-width heights subtract `--app-top`.
+- Audit: centered — dashboard, Tasks (board, list, calendar), workspace queues, File Triage queue and archive, Language Exploitation queue, profile, preferences. Full-width — Content Explorer results, package viewer, Language Exploitation request, task editor, request page, file review, Justify. All already followed the rule. Fixed two heights that used `--header-h` instead of `--app-top`: Content Explorer results body (was 22px too tall, so the page scrolled) and the Language Exploitation request panes.
+
+### D-098 — Package viewer file picker takes half the file row
+Status: Approved (2026-12-09). Tyler: "the file dropdown and ellipse the file name and should only use half the width of the file viewer allowing for more room for the version toggle." package.jsx: the file `ListSelect` sits in a `flex: 0 1 50%` (max 50%) wrapper; the name and its detail line truncate with an ellipsis (full name on hover); the version toggle, Create version and Hide file sit to the right, so the Original · Machine · Human toggle has room before it folds into ⋮.
+
+### D-099 — Drafting tab in Ask Donovan (package viewer)
+Status: Approved (2026-12-09), after three rounds of questions. Tyler asked for a form to pick a formatted output and write an objective, a button to generate, and a result below that can be edited and moved to the Summary.
+- Form: "Reading" chip (the Chat one) that opens a checklist of the package's files, all ticked by default · Format (`ListSelect`, two rows): Summary paragraph, Detailed paragraph, Executive summary, Bulleted list, Key findings, Timeline · Objective (required textarea; three starter prompts while it's empty; ⌘/Ctrl+Enter generates) · Generate (sparkle). Length comes from the format.
+- Drafts: shared with collaborators (`p.drafts`), newest first; each card shows format, the package's classification, objective, who and when; the newest is open, older ones collapse. While writing: a skeleton, then the full draft.
+- On a draft: edit (B, I, bulleted and numbered lists), writing checker (same rules and blue underline as reports, its own highlight names `pk-dspell`/`pk-dstyle`, Accept all or one by one), refine chips (Shorter · Longer · More formal · Plainer), Regenerate, Copy.
+- Move to Summary: always the Summary, always at the end, no citations; the Summary opens and the new text glows. The draft stays, marked "Added to Summary · who · when", and the button becomes "Add again". History lists drafts too and opens them in Drafting.
+- Released packages: the Drafting tab is hidden.
+- Prototype text is canned per format, written from the demo files (Helios, Cyprus transfer, pricing change, termination clause) with a spelling slip and a month-first date so the checker has something to show.
+
+### D-100 — Drafting: the form and the drafts take turns
+Status: Approved (2026-12-09). Tyler: "The format and section of drafting should get replaced by the drafts section, but have a button to edit and switch back to the format section." Answers: Edit fills the form from the newest draft (with a Clear button); generating from it adds a new draft on top; Cancel next to Generate returns to the drafts.
+- package.jsx `PkDrafting` `view`: 'form' until a draft exists, then 'drafts'. Generating switches to the drafts.
+- Drafts view: a sticky bar ("Drafts · N", "Last: format · objective") with a secondary Edit button (pen), then the draft cards.
+- Form: Clear (ghost, only when something differs from the defaults) · Cancel (secondary, only when drafts exist) · Generate (primary).
+
+### D-101 — Drafts belong to numbered Summary paragraphs, grouped by version
+Status: Approved (2026-12-09), after three rounds of questions. Tyler: each draft has a paragraph number in the form; drafts are labelled; all versions of a paragraph are grouped. Answers: the number is a slot in the Summary; chosen from a dropdown of existing paragraphs plus "New paragraph (N)"; the label is just "Paragraph N"; versions sit in a collapsible group per paragraph, each version its own card; a slot holds the whole draft whatever the format; the Summary shows the number only (no name or heading); drafts are edited in the right panel and sent left, and the Summary stays editable as the master copy; numbers follow Summary order; the send button names its slot and can target any slot; every draft has a paragraph.
+- Summary blocks carry `data-para`; `pkParaList` numbers slots in Summary order, then slots not in it yet. `pkNumberSlots` sets `data-num` on each slot's first block; CSS draws the number in a left gutter (`.pk-editor__body--paras`). Text typed outside slots is untouched; Enter inside a slot extends it.
+- Form: Paragraph `ListSelect` (Paragraph N with its first words, or "Not in the Summary yet"; "New paragraph (N)") above Format.
+- Drafts view: groups "Paragraph N · 3 versions · v2 in Summary" (collapsible, "Draft again" prefills the form for that paragraph); inside, version cards newest first labelled "v3 · Executive summary", with "In Summary" on the live one.
+- Send: split button "Send to paragraph N" (replaces that slot in place, or adds it at the end if it isn't in the Summary) + a menu of every paragraph and "New paragraph". The live version shows a disabled "In Summary". If the slot was edited by hand in the Summary since its last send, a dialog asks before replacing.
+- Drafts made before paragraphs each get their own paragraph (migration).
+
+### D-102 — Drafting: Format before Paragraph; choose the target, then send
+Status: Approved (2026-12-09). Tyler: Format should come before Paragraph; the send button's arrow wasn't read as part of a button group, so picking a paragraph unexpectedly sent the draft.
+- Form order: Reading · Format · Paragraph · Objective.
+- Draft actions: a ghost "To Paragraph N ⌄" menu only sets the target (check mark on the current one, "Its paragraph" on the draft's own); a separate primary button does the sending and says what will happen: "Replace paragraph N" or "Add to Summary" (new paragraph, or one not in the Summary yet). The version already in its paragraph shows a disabled "In Summary" until another target is picked. No split buttons.
+
+### D-103 — Drafting: no paragraph picker on the draft
+Status: Approved (2026-12-09). Tyler: "we can get rid of the paragraph dropdown now that we ask for the paragraph in the form before generation." The "To Paragraph N ⌄" menu (D-102) is removed. Each version sends to its own paragraph: "Replace paragraph N" when that paragraph is in the Summary, "Add paragraph N to Summary" when it isn't, and a disabled "In Summary" once it is. To draft for another paragraph, use Draft again / Edit and pick it in the form. The D-102 rule (a destination menu never performs the action) stands.
+
+### D-104 — Key findings: one card each, linked to its passage, add some or all
+Status: Approved (2026-12-09). Tyler: each key finding in its own card showing which file it came from; clicking the card shows where it is in the document; add one to all findings into the paragraph. Answers: checkbox on each card plus Select all (all on by default); selected findings are added to the end of the paragraph (nothing replaced); clicking opens the file at the passage and highlights it; findings stay editable inline.
+- Data: a Key findings draft holds `findings` [{head, text, fileId, file, cite, quote, lens, on, added}], built from each file's key passage (`pkKeyPassage`: first sentence of the key line, in English where there's a translation). Older findings drafts are rebuilt the same way.
+- Card (`PkFindings`): checkbox · editable heading and text (checker underlines apply) · source line "file · p. 2" (and "Added" once sent). Clicking a card or its source fires `pk:showquote` + `pk:hoverquote` with the quote; `PkText` finds the words and fills them with the same yellow as hovered quotes; the card gets a matching yellow ring. Clicking elsewhere clears it.
+- Send: "Add all 4 findings to paragraph N" / "Add 3 of 4 findings…", disabled at 0. Appends after the paragraph's last block (or adds the paragraph at the end); no replace confirmation since nothing is overwritten.
+- Refine on findings: Shorter, More formal, Plainer apply to each finding's text; Longer is hidden; Regenerate rebuilds the findings from the files.
+
+### D-105 — Undo and redo in the report editor
+Status: Approved (2026-12-09). Tyler: "add an undo feature in the WYSIWYG header next to the settings button."
+- Toolbar, right side: Undo · Redo · divider · Writing rules (Lucide undo-2 / redo-2 icons, ghost icon buttons, disabled when there's nothing to undo or redo). ⌘Z / Ctrl+Z undoes; ⇧⌘Z / Ctrl+Y redoes.
+- The report keeps its own history (up to 100 steps), so undo covers what the browser's built-in undo misses: typing (grouped into bursts that pause for 0.8 s), accepted suggestions, formatting, and quotes or Donovan drafts sent into the report from elsewhere. Each undo saves like an edit.
+
+### D-106 — Tasks workflow picker: no icon
+Status: Approved (2026-12-10). Tyler: "on the task page remove the icon from the dropdown." `TasksWfMenu`'s ListSelect options drop the `lead` workflow icon; each row is the workflow name with "N open" under it.
+
+### D-107 — Board card top row: type icon, then ID; "View full request"
+Status: Approved (2026-12-10). Tyler asked what separates "Continue working" from "Open request" in the Details panel (the first opens this task in the editor at its step; the second opens the whole request page) and chose to keep both with the second relabelled "View full request". He also asked for the request type before the request ID on cards, as its icon only.
+- Card top row: `LeTypeIcon` (22px tinted tile; the type name is its tooltip and accessible name) · request ID · Details. The type label text is gone.
+- `LeCardDetails`: secondary button reads "View full request" (tooltip: every part, the requester, history and manager actions).
+
+### D-108 — Filters on the Tasks board; one shared FilterPopover
+Status: Approved (2026-12-10). Tyler: "We need filters, use the style guide to determine how we handle filters and have it by language, by person, by type, due soon, etc."
+- Pattern (already in the Language Exploitation queue, now shared as `FilterPopover` in shared.jsx; `LeFilter` uses it): a secondary "Filter" button (filter icon; reads "Filter · N" and turns accent when filters are on, per "Not a chip: a control that opens a menu is a .btn btn-secondary") opens a popover of checkbox groups with counts and "Clear all". Applied filters show below the toolbar as removable chips (`.chip` + `.chip__x`) with a ghost "Clear all".
+- Tasks (board and list): Language Exploitation groups Language · Person (anyone on the card) · Request type · Due (Overdue / Due within 48 hours / Due in 2 days or more); File Triage groups Person · Kind (Files / Packages). Options and counts come from the current workflow's tasks; values within a group are OR, groups are AND. Filters reset when the workflow changes. The header summary reads "N open in X (of M)" while filtered. Hidden on Calendar.
+
+### D-109 — "Style guide" in the avatar menu; the modal says it isn't the design system
+Status: Approved (2026-12-10). Tyler: "Update the link in the avatar menu to Style Guide. and make sure its clear in the modal that this is the style guide not the design system."
+- Avatar menu item: "Style guide" (was "Design system").
+- Modal header: "Style guide", with a muted line: "Live examples of the components as they ship. The written rules are in the design system (DESIGN_SYSTEM.md), not here." Dialog and iframe labels read "IMIN style guide".
+- style-guide.html: page title "IMIN · Style guide"; the first section is "IMIN style guide" and opens "This is the style guide, not the design system: a live reference…".
+- Naming: the design system is the written rules (DESIGN_SYSTEM.md + DECISIONS.md); the style guide is the live page of examples.
+
+### D-110 — Tasks header: coloured, clickable due counts with scope
+Status: Approved (2026-12-10). Tyler chose coloured counts that set the Due filter, and naming the scope.
+- Header reads "N open for you in X" (or "for your teams"), then "· 1 overdue" in red and "· 2 due soon" in orange, each only when above 0. Counts use the cards' rule (`dueBand`: overdue, under 48 hours) and follow scope and every filter except Due.
+- Each count is a toggle button (`.tasks-duebtn`, aria-pressed): clicking adds that Due filter (it appears as a chip), clicking again removes it. Hidden on Calendar.
+
+### D-111 — Folder details: pick several topics or file types, then search
+Status: Approved (2026-12-10). Tyler: topics should toggle on and allow several at once instead of click-and-go, with a button in the card heading to search with them; use the interactive chip style; same for folder composition.
+- File topics are `.chip` toggles (aria-pressed; accent when on) with the file count in a small tag. Folder composition tiles are toggle buttons (`.fd-kind`: accent border and tint, check icon when on; disabled when a type has 0 files).
+- When anything is picked, the card heading swaps its note for Clear (ghost) and "Search 3 topics" (primary, search icon; "+ 2" when the other card also has picks). One search uses both: topics as Include filters, file types as Type filters on Content Explorer, opened on that folder.
+- results.jsx accepts lists for `__searchInclude` and `__searchTypes`; picked kinds (Documents, Videos…) narrow the results to those types and show in the File type filter.
+
+### D-112 — "Due soon" never includes overdue; demo shows 4 overdue; demo times stay current
+Status: Approved (2026-12-10). Tyler: "Due soon should exclude overdue. Also change it so there's only 4 overdue."
+- Every "due soon" / "due in 24 hours" count now starts at now (`dueAt >= now`): the translator's Due soon card, the manager's Due in 24 hours card, `leDueSoon` (team workload) and the card tone. Overdue is only ever counted as overdue.
+- Seeds give exactly 4 overdue tasks across steps: TR-1039 (Assigned, 4h), LX-2043 (In work, 1d), LX-2052 (In work, 2d), LX-2050 (In QC, 12h). TR seeds now carry `createdAt`; TR-1039 used to read as overdue by decades.
+- `demoFresh` (translation.jsx): the translation and Language Exploitation stores save a `_at` time; on load, every stored timestamp moves forward by the time since that save, so relative due times don't go stale between visits. A store saved before this has no `_at` and is reset to the seeds once.
+
+### D-113 — Board: min column width, sideways scroll, icon-only Details on narrow cards
+Status: Approved (2026-12-10). Tyler: "At smaller sizes remove the details label and leave just the details logo. Also … set a min width of the board columns and add a horizontal scroll."
+- Board columns are `minmax(240px, 1fr)` inside `.kboard-scroll` (overflow-x auto, keyboard-focusable, labelled "Board columns").
+- Language Exploitation cards are size containers; under 236px wide the Details button drops its label and becomes a 26px square with the panel icon (aria-label "Details for LX-…", tooltip "Details").
+
+### D-114 — "Language Exploitation" is now "Language Support"
+Status: Approved (2026-12-11). Tyler: "Change language exploitation every where in the app to Language Support: Workspace dropdown, tasks dropdown, page header, etc."
+- Renamed in every visible place: workspace menu and list (data.jsx), Tasks workflow picker and header (`WF.translation.label`), the workspace page header, the task editor breadcrumb, Preferences (start page, notification group), Labs, Ask Donovan's summary, onboarding tour copy, the File Triage note about cancelling translations, and the style guide. DESIGN_SYSTEM.md uses the new name; entries above this one keep the old name as history.
+- Code names stay (`le2`, `LE_*`, `leTaskCards`…), so stored data and links are unaffected.
+
+### D-115 — Every file shows its 10-character file ID
+Status: Approved (2026-12-11). Tyler: every file has a unique 10-character identifier, used almost more than the file name; it should appear on Content Explorer cards, in the metadata and wherever a file is named, and be searchable.
+- Format: 10 uppercase letters and digits without the look-alikes 0, O, 1, I and L, e.g. TWYR5CN45N. The prototype derives it from the file name (`fileUid`), so one file has one ID everywhere.
+- Shown as `FileUid` (shared.jsx): a quiet mono tag (`.fuid`); with `copy`, a copy button beside it.
+- Where: Content Explorer list, compact, grid and table views; Metadata (first row "File ID", with copy); package viewer file picker, Attachments, report Details attachments, Sources list and key-finding sources; File Triage queue rows (replacing the internal F- number) and the Justify header (with copy); Language Support queue rows, request page header (with copy), board cards, stacks and the Details panel.
+- Search: a query that is exactly a file ID shows just that file and opens it.
+
+### D-116 — Knowledge Share: strength test and direction (in planning, not built)
+Status: In planning (2026-12-11). Tyler asked to strength-test the workspace's original ideas and his own (highlight text, add it with a note, share with the team; help a successor take over).
+- Today the workspace is a static mockup: banner totals, six article cards, connected sources (Notion, Confluence, OneNote, Slack, SharePoint, local notes), "Suggested to capture" from personal notes, and a Capture button that only shows a toast.
+- Decided so far: capture from the package viewer's text popup only for now; items hold know-how (methods, patterns, sources, contacts, pitfalls); facts about a subject go to its entity profile; items sit in collections by topic or case, plus optional tags; visible to my team by default, private as an option; handover through a pinned "Start here" path and ownership transfer.
+- Assumed (Tyler didn't choose; open to change): replace live source sync with a one-off "Import a note"; keep suggestions but source them from in-app signals (often-cited passages, repeated Donovan questions, translator notes), not personal notes; keep articles, built from items; swap banner totals for reuse numbers; items inherit the source file's classification and readers without access see the note and "Source restricted"; team notes show as a marker on files, feed Ask Donovan, and the capture form suggests a collection.
+- Risks to design around: a pile of fragments with no synthesis; overlap with report quotes; classification across need-to-know; staleness.
+- Update 2026-12-11 (round 2–3): Tyler confirmed the assumptions above. An item holds quote (with file ID, page, version), a required note, a kind (Method · Pattern · Source · Contact · Pitfall), its binder, optional tags, author, date and classification. Groups of items are called **binders** (not collections). Binder access: Can view · Can add · Can manage, granted to people, my team, or everyone; a new binder defaults to "My team can add; I manage". Success is judged by reuse (items opened, cited or used by Donovan in 30 days) and handover readiness (a Start here path per role, its age and owner). Still in planning; not built.
+
+### D-117 — Knowledge Share, core build
+Status: Built (2026-12-11), first pass of D-116. Replaces the static mockup (articles, connected sources, suggested capture, banner totals).
+- Capture: the package viewer's text popup gains "Knowledge Share" (bulb). The dialog shows the quote with its classification, file, file ID, page and version; a required note ("The note is what makes the quote reusable"); Kind (Method · Pattern · Source · Contact · Pitfall); Binder (last used preselected, or "New binder…"); optional tags. Hint: facts about a person or company belong on their profile.
+- Marker: in the package viewer's file row, "N team notes" (ghost) opens a menu of the items on that file; picking one highlights its passage; "Open Knowledge Share" goes to the binder.
+- Workspace: binder cards (name, description, owner, item count, Start here count, access summary, uses in 30 days); right rail with Reuse (uses in 30 days, most-used items) and Handover (each binder I own: Start here set up or not).
+- Binder page (`PageHeader` with Back): owner, access line, my level; Start here (numbered, pinned, reorderable by managers); All items with `QueueToolbar` search (notes, quotes, file IDs) and `FilterPopover` (kind, added by, tag). Item card: kind, author, age, uses; the note first; the quote (classification band; "Source restricted" when I lack access); source link opens the package at that file and version with the passage highlighted (`__pkOpenAt`) and counts a use.
+- Access dialog: owner with "Hand over to…" (the old owner keeps Can manage); My team, Everyone and named people each at No access / Can view / Can add / Can manage. New binders: team can add, I manage.
+- Store `imin_ks_v1` (kept current with `demoFresh`), seeded with three binders and six items on PKG-0412's files.
+- Second pass (not built): suggestions from in-app signals, articles built from items, Import a note, Ask Donovan using items, handover readiness by role.

@@ -39,7 +39,7 @@ function Sidebar({active, go}){
           ))}
         </div>
       ))}
-      <div style={{padding:'22px 10px 0',marginTop:14,borderTop:'1px solid var(--border)'}}>
+      <div style={{padding:'var(--space-5) var(--space-2-5) 0',marginTop:'var(--space-3-5)',borderTop:'1px solid var(--border)'}}>
         <div style={{fontSize:11,color:'var(--muted-foreground)',lineHeight:1.6}}>
           <div style={{fontWeight:650,color:'var(--secondary-foreground)'}}>v1.0 · Jun 2026</div>
           Handoff reference · derived from <code style={{fontSize:10.5}}>styles.css</code>
@@ -76,22 +76,22 @@ function BrandSection(){
         <p>The mark is a rotated-diamond cluster derived from a spectrum gradient. It carries the only multi-hue gradient in the system — everything else stays restrained so the logo and data can lead.</p>
       </div>
       <Demo padLg>
-        <div style={{display:'flex',alignItems:'center',gap:14}}><Logo size={64}/><span style={{fontSize:34,fontWeight:700,letterSpacing:'-.04em'}}>IMIN</span></div>
+        <div style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)'}}><Logo size={64}/><span style={{fontSize:34,fontWeight:700,letterSpacing:'-.04em'}}>IMIN</span></div>
         <span style={{width:28}}></span>
-        <div style={{display:'flex',flexDirection:'column',gap:14}}>
+        <div style={{display:'flex',flexDirection:'column',gap:'var(--space-3-5)'}}>
           <Logo size={40}/><Logo size={30}/><Logo size={22}/>
         </div>
       </Demo>
-      <div className="gd-grid" style={{gridTemplateColumns:'1fr 1fr',marginTop:14}}>
+      <div className="gd-grid" style={{gridTemplateColumns:'1fr 1fr',marginTop:'var(--space-3-5)'}}>
         <div className="tcard">
-          <div className="eyebrow" style={{marginBottom:8}}>Signature gradient</div>
+          <div className="eyebrow" style={{marginBottom:'var(--space-2)'}}>Signature gradient</div>
           <div className="grad-bar" style={{height:34,borderRadius:8}}></div>
-          <div className="tcard tv" style={{border:0,padding:'10px 0 0',fontFamily:'ui-monospace,Menlo,monospace',fontSize:11,color:'var(--muted-foreground)'}}>--logo-grad · 135° · cyan → blue → violet → coral → orange → lime</div>
+          <div className="tcard tv" style={{border:0,padding:'var(--space-2-5) 0 0',fontFamily:'ui-monospace,Menlo,monospace',fontSize:11,color:'var(--muted-foreground)'}}>--logo-grad · 135° · cyan → blue → violet → coral → orange → lime</div>
         </div>
         <div className="tcard">
-          <div className="eyebrow" style={{marginBottom:8}}>Gradient text</div>
+          <div className="eyebrow" style={{marginBottom:'var(--space-2)'}}>Gradient text</div>
           <div className="grad-text" style={{fontSize:30,fontWeight:700,letterSpacing:'-.02em'}}>IMIN Studio</div>
-          <div className="tv" style={{fontFamily:'ui-monospace,Menlo,monospace',marginTop:8}}>class="grad-text"</div>
+          <div className="tv" style={{fontFamily:'ui-monospace,Menlo,monospace',marginTop:'var(--space-2)'}}>class="grad-text"</div>
         </div>
       </div>
       <Note warn>The spectrum gradient is reserved for the <b>logo, hero accents, and one feature moment per screen</b>. Do not use it for buttons, backgrounds, or body text. Solid <code>--primary</code> is the workhorse brand color.</Note>
@@ -168,11 +168,11 @@ function TypeSection(){
       <div className="gd-grid" style={{gridTemplateColumns:'1fr 1fr'}}>
         <div className="tcard">
           <div style={{fontFamily:'Inter',fontSize:44,fontWeight:700,letterSpacing:'-.03em',lineHeight:1}}>Aa</div>
-          <div style={{marginTop:14}}><div className="tk">Inter</div><div className="tv">Interface · 400 450 500 550 600 700</div></div>
+          <div style={{marginTop:'var(--space-3-5)'}}><div className="tk">Inter</div><div className="tv">Interface · 400 450 500 550 600 700</div></div>
         </div>
         <div className="tcard">
           <div style={{fontFamily:"'Spectral',serif",fontSize:44,fontWeight:700,letterSpacing:'-.02em',lineHeight:1}}>Aa</div>
-          <div style={{marginTop:14}}><div className="tk">Spectral</div><div className="tv">Display / editorial · 400–700 + italic</div></div>
+          <div style={{marginTop:'var(--space-3-5)'}}><div className="tk">Spectral</div><div className="tv">Display / editorial · 400–700 + italic</div></div>
         </div>
       </div>
       <div className="gd-sub">Type scale</div>
@@ -223,11 +223,11 @@ function SpacingSection(){
       </div>
       <div className="gd-sub">Spacing rhythm</div>
       <Demo col>
-        <div style={{display:'flex',alignItems:'flex-end',gap:10,flexWrap:'wrap'}}>
+        <div style={{display:'flex',alignItems:'flex-end',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
           {SPACE.map(n=>(
             <div key={n} style={{textAlign:'center'}}>
               <div style={{width:n,height:n,minWidth:2,background:'var(--blue)',borderRadius:2,margin:'0 auto'}}></div>
-              <div style={{fontSize:10.5,color:'var(--muted-foreground)',marginTop:8,fontVariantNumeric:'tabular-nums'}}>{n}</div>
+              <div style={{fontSize:10.5,color:'var(--muted-foreground)',marginTop:'var(--space-2)',fontVariantNumeric:'tabular-nums'}}>{n}</div>
             </div>
           ))}
         </div>
@@ -238,7 +238,7 @@ function SpacingSection(){
       <div className="gd-grid" style={{gridTemplateColumns:'repeat(4,1fr)'}}>
         {RADII.map(r=>(
           <div className="tcard" key={r.tk} style={{textAlign:'center'}}>
-            <div style={{height:54,background:'var(--primary-tint)',border:'1.5px solid var(--blue)',borderRadius:r.v==='999px'?'999px':r.v,margin:'0 auto 12px',width:'100%'}}></div>
+            <div style={{height:54,background:'var(--primary-tint)',border:'1.5px solid var(--blue)',borderRadius:r.v==='999px'?'999px':r.v,margin:'0 auto var(--space-3)',width:'100%'}}></div>
             <div className="tk">{r.tk}</div><div className="tv">{r.v}</div>
             <div className="tv" style={{color:'var(--ink-4)'}}>{r.s}</div>
           </div>
@@ -249,7 +249,7 @@ function SpacingSection(){
       <div className="gd-grid" style={{gridTemplateColumns:'repeat(4,1fr)'}}>
         {SHADOWS.map(sh=>(
           <div key={sh.tk} style={{textAlign:'center'}}>
-            <div style={{height:84,background:'#fff',borderRadius:14,boxShadow:`var(${sh.tk})`,border:'1px solid var(--border)',marginBottom:12}}></div>
+            <div style={{height:84,background:'#fff',borderRadius:14,boxShadow:`var(${sh.tk})`,border:'1px solid var(--border)',marginBottom:'var(--space-3)'}}></div>
             <div className="tk" style={{fontSize:12,fontFamily:'ui-monospace,Menlo,monospace',fontWeight:600}}>{sh.tk}</div>
             <div className="tv" style={{fontSize:11.5,color:'var(--muted-foreground)'}}>{sh.d}</div>
           </div>
@@ -273,16 +273,16 @@ function MotionSection(){
       </div>
       <div className="gd-grid" style={{gridTemplateColumns:'1.1fr 1fr'}}>
         <div className="tcard">
-          <div className="eyebrow" style={{marginBottom:10}}>Signature easing</div>
+          <div className="eyebrow" style={{marginBottom:'var(--space-2-5)'}}>Signature easing</div>
           <svg width="100%" height="120" viewBox="0 0 200 120" style={{display:'block'}}>
             <line x1="10" y1="110" x2="190" y2="110" stroke="var(--border-strong)"/>
             <line x1="10" y1="110" x2="10" y2="10" stroke="var(--border-strong)"/>
             <path d="M10 110 C 46 30, 64 18, 190 14" fill="none" stroke="var(--blue)" strokeWidth="2.5" strokeLinecap="round"/>
           </svg>
-          <div className="tv" style={{fontFamily:'ui-monospace,Menlo,monospace',marginTop:6}}>cubic-bezier(.2,.8,.3,1)</div>
+          <div className="tv" style={{fontFamily:'ui-monospace,Menlo,monospace',marginTop:'var(--space-1-5)'}}>cubic-bezier(.2,.8,.3,1)</div>
         </div>
         <div className="tcard">
-          <div className="eyebrow" style={{marginBottom:10}}>Duration scale</div>
+          <div className="eyebrow" style={{marginBottom:'var(--space-2-5)'}}>Duration scale</div>
           <SpecTable cols={['Token','Use']} rows={[
             [{val:'.12–.13s'}, 'Hover, color, nav'],
             [{val:'.15–.16s'}, 'Cards, dropdowns (pop)'],
@@ -339,7 +339,7 @@ function HandoffNotes(){
           'Decorative animation respects prefers-reduced-motion.',
           'Icon-only buttons carry an accessible label (title / aria-label).',
         ].map((t,i)=>(
-          <div key={i} style={{display:'flex',gap:11,alignItems:'flex-start',fontSize:13.5,color:'var(--secondary-foreground)',lineHeight:1.5}}>
+          <div key={i} style={{display:'flex',gap:'var(--space-2-5)',alignItems:'flex-start',fontSize:13.5,color:'var(--secondary-foreground)',lineHeight:1.5}}>
             <Icon name="shield_check" size={17} sw={1.9} style={{color:'#1FA98A',flex:'none',marginTop:1}}/> {t}
           </div>
         ))}
@@ -348,15 +348,15 @@ function HandoffNotes(){
       <div className="gd-sub">Do &amp; don't</div>
       <div className="gd-grid" style={{gridTemplateColumns:'1fr 1fr'}}>
         <div className="tcard" style={{borderColor:'#BFE3D6'}}>
-          <div style={{display:'flex',alignItems:'center',gap:7,color:'#1FA98A',fontWeight:650,fontSize:13,marginBottom:10}}><Icon name="check" size={16} sw={2.4}/> Do</div>
+          <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',color:'#1FA98A',fontWeight:650,fontSize:13,marginBottom:'var(--space-2-5)'}}><Icon name="check" size={16} sw={2.4}/> Do</div>
           {['Reference tokens for every color, radius, shadow.','Use one primary button per view.','Lean on tints for badge / pill fills.','Build groups with flex/grid + gap.'].map((t,i)=>(
-            <div key={i} style={{fontSize:13,color:'var(--secondary-foreground)',lineHeight:1.5,padding:'4px 0'}}>· {t}</div>
+            <div key={i} style={{fontSize:13,color:'var(--secondary-foreground)',lineHeight:1.5,padding:'var(--space-1) 0'}}>· {t}</div>
           ))}
         </div>
         <div className="tcard" style={{borderColor:'#F2C9C9'}}>
-          <div style={{display:'flex',alignItems:'center',gap:7,color:'#F86566',fontWeight:650,fontSize:13,marginBottom:10}}><Icon name="x" size={16} sw={2.4}/> Don't</div>
+          <div style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)',color:'#F86566',fontWeight:650,fontSize:13,marginBottom:'var(--space-2-5)'}}><Icon name="x" size={16} sw={2.4}/> Don't</div>
           {['Invent new hex values or one-off shadows.','Apply the spectrum gradient to UI chrome.','Hard-code status colors in components.','Round Inter 550 up to 600 or 700.'].map((t,i)=>(
-            <div key={i} style={{fontSize:13,color:'var(--secondary-foreground)',lineHeight:1.5,padding:'4px 0'}}>· {t}</div>
+            <div key={i} style={{fontSize:13,color:'var(--secondary-foreground)',lineHeight:1.5,padding:'var(--space-1) 0'}}>· {t}</div>
           ))}
         </div>
       </div>

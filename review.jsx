@@ -64,10 +64,10 @@ function RvRelMark({ caseId, state, size = 'md' }) {
   return (
     <span role="img" title={label} aria-label={label}
       style={{ display: 'inline-flex', alignItems: 'center', gap: sm ? 3 : 4, height: sm ? 17 : 20,
-        padding: sm ? '0 4px' : '0 6px', borderRadius: 5, border: '1.5px ' + s.style + ' ' + s.bd,
+        padding: sm ? '0 var(--space-1)' : '0 var(--space-1-5)', borderRadius: 5, border: '1.5px ' + s.style + ' ' + s.bd,
         background: s.bg, whiteSpace: 'nowrap', lineHeight: 1 }}>
-      <span style={{ fontFamily: 'var(--font-mono)', fontSize: sm ? 9 : 10, fontWeight: 'var(--weight-semibold)', color: 'var(--neutral-700)', letterSpacing: '.02em' }}>{c.code}</span>
-      <span style={{ fontSize: sm ? 10 : 11.5, fontWeight: 'var(--weight-semibold)', color: s.fg, minWidth: sm ? 7 : 9, textAlign: 'center' }}>{s.glyph}</span>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-2xs)', fontWeight: 'var(--weight-semibold)', color: 'var(--neutral-700)', letterSpacing: '.02em' }}>{c.code}</span>
+      <span style={{ fontSize: sm ? 'var(--text-2xs)' : 'var(--text-xs)', fontWeight: 'var(--weight-semibold)', color: s.fg, minWidth: sm ? 7 : 9, textAlign: 'center' }}>{s.glyph}</span>
     </span>);
 }
 
@@ -100,7 +100,7 @@ function RvRelLegend() {
         {RV_REL_ORDER.map((k) => (
           <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1-5)', fontSize: 'var(--text-xs)', color: 'var(--secondary-foreground)' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 18, height: 18, borderRadius: 5,
-              border: '1.5px ' + RV_REL[k].style + ' ' + RV_REL[k].bd, background: RV_REL[k].bg, color: RV_REL[k].fg, fontSize: 11, fontWeight: 'var(--weight-semibold)' }}>{RV_REL[k].glyph}</span>
+              border: '1.5px ' + RV_REL[k].style + ' ' + RV_REL[k].bd, background: RV_REL[k].bg, color: RV_REL[k].fg, fontSize: 'var(--text-2xs)', fontWeight: 'var(--weight-semibold)' }}>{RV_REL[k].glyph}</span>
             {RV_REL[k].short}
           </span>))}
       </span>
@@ -342,7 +342,7 @@ function RvWorkbench({ setPage, flash, folderName, startId, onBack }) {
 
   return (
     <React.Fragment>
-    <div className="rise" style={{ display: 'flex', height: 'calc(100vh - var(--header-h))', overflow: 'hidden', background: '#fff' }}>
+    <div className="rise" style={{ display: 'flex', height: 'calc(100vh - var(--app-top))', overflow: 'hidden', background: '#fff' }}>
       {/* ============ LEFT: queue ============ */}
       <aside style={{ width: 296, flex: 'none', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', background: 'var(--background)' }}>
         <div style={{ padding: 'var(--space-3-5) var(--space-4) var(--space-3)', borderBottom: '1px solid var(--border)' }}>
@@ -405,8 +405,8 @@ function RvWorkbench({ setPage, flash, folderName, startId, onBack }) {
               <HdrDecisionBtn active={decision === 'relevant'} icon="check" label="Relevant" k="R" onClick={markRelevant} />
               <HdrDecisionBtn active={decision === 'notrel'} icon="x" label="Not relevant" k="N" onClick={markNotRel} />
             </div>
-            <button className="btn btn-ghost btn-icon btn-sm" title="Download"><Icon name="download" size={16} /></button>
-            <button className="btn btn-ghost btn-icon btn-sm" title="Open externally"><Icon name="external" size={15} /></button>
+            <button className="btn btn-ghost btn-icon" title="Download"><Icon name="download" size={16} /></button>
+            <button className="btn btn-ghost btn-icon" title="Open externally"><Icon name="external" size={15} /></button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2-5)', marginTop: 'var(--space-3)', flexWrap: 'wrap', fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)' }}>
             <RvAvatar who={sel.who} size={22} />
@@ -477,7 +477,7 @@ function RvCodingModal({ sel, code, decision, setCode, toggleIssue, rel, setRelC
             <div style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)' }}>Code document</div>
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--muted-foreground)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sel.title} &middot; {sel.bates}</div>
           </div>
-          <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm" title="Close"><Icon name="x" size={16} /></button>
+          <button onClick={onClose} className="btn btn-ghost btn-icon" title="Close"><Icon name="x" size={16} /></button>
         </div>
         <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--space-5) var(--space-5) var(--space-2-5)' }}>
           <RvCoding sel={sel} code={code} decision={decision} setCode={setCode} toggleIssue={toggleIssue} rel={rel} setRelCase={setRelCase} />
@@ -488,8 +488,8 @@ function RvCodingModal({ sel, code, decision, setCode, toggleIssue, rel, setRelC
             {decision === 'relevant' ? 'Marked relevant' : decision === 'notrel' ? 'Marked not relevant' : 'Awaiting review'}
           </div>
           <div style={{ flex: 1 }}></div>
-          <button onClick={onNext} className="btn btn-secondary btn-sm">Next unreviewed<Icon name="arrow_right" size={15} /></button>
-          <button onClick={onSave} className="btn btn-primary btn-sm"><Icon name="download" size={15} />Save coding</button>
+          <button onClick={onNext} className="btn btn-secondary">Next unreviewed<Icon name="arrow_right" size={15} /></button>
+          <button onClick={onSave} className="btn btn-primary"><Icon name="download" size={15} />Save coding</button>
         </div>
       </Dialog>);
 }
@@ -544,8 +544,8 @@ function RvMail({ sel }) {
     <div className="card" style={{ borderRadius: 14, padding: 'var(--space-8) var(--space-10) var(--space-10)', boxShadow: 'var(--shadow-sm)' }}>
       {sel.body.map((line, i) => {
         const isHeader = i < 3 && /^(From|To|Subject):/.test(line);
-        return <p key={i} style={{ margin: i === 0 ? '0 0 4px' : isHeader ? '0 0 4px' : '0 0 15px',
-          fontSize: isHeader ? 12.5 : 14.5, lineHeight: 1.6, color: isHeader ? 'var(--muted-foreground)' : 'var(--foreground)',
+        return <p key={i} style={{ margin: i === 0 ? '0 0 var(--space-1)' : isHeader ? '0 0 var(--space-1)' : '0 0 var(--space-3-5)',
+          fontSize: isHeader ? 'var(--text-sm)' : 'var(--text-base)', lineHeight: 1.6, color: isHeader ? 'var(--muted-foreground)' : 'var(--foreground)',
           fontFamily: isHeader ? "ui-monospace, Menlo, monospace" : 'inherit', textWrap: 'pretty' }}>{line}</p>;
       })}
     </div>);
@@ -596,8 +596,8 @@ function RvPlaceholder({ sel }) {
       <div style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', color: 'var(--foreground)', marginTop: 'var(--space-4)' }}>{sel.title}</div>
       <div style={{ fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)', marginTop: 'var(--space-1-5)' }}>{sel.size} &middot; {sel.source}</div>
       <div style={{ display: 'inline-flex', gap: 'var(--space-2-5)', marginTop: 'var(--space-5)' }}>
-        <button className="btn btn-secondary btn-sm"><Icon name="eye" size={14} />Open viewer</button>
-        <button className="btn btn-ghost btn-sm" style={{ border: '1px solid var(--border-strong)' }}><Icon name="download" size={14} />Download</button>
+        <button className="btn btn-secondary"><Icon name="eye" size={14} />Open viewer</button>
+        <button className="btn btn-ghost" style={{ border: '1px solid var(--border-strong)' }}><Icon name="download" size={14} />Download</button>
       </div>
       <div style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 'var(--text-xs)', color: 'var(--ink-4)', marginTop: 'var(--space-6)' }}>{sel.type.toUpperCase()} preview \u2014 drop a {sel.type} renderer here</div>
     </div>);
@@ -692,7 +692,7 @@ function SectionLabel({ main, sub }) {
 
 function HdrDecisionBtn({ active, icon, label, k, onClick }) {
   return (
-    <button onClick={onClick} title={label} className={'btn btn-sm ' + (active ? 'btn-primary' : 'btn-secondary')}>
+    <button onClick={onClick} title={label} className={'btn ' + (active ? 'btn-primary' : 'btn-secondary')}>
       <Icon name={icon} size={14} sw={2.2} />
       {label}
       <span className="kbd" style={{ marginLeft: 'var(--space-0-5)', background: active ? 'rgba(255,255,255,.16)' : '#fff',

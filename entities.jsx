@@ -3,10 +3,10 @@
 
 // ---- risk tiers (mapped to IMIN palette) ----
 const RISK = {
-  Critical: {label:'Critical', color:'var(--destructive)', tint:'var(--destructive-subtle)', rank:0},
-  Elevated: {label:'Elevated', color:'var(--brand-gold)', tint:'var(--warning-subtle)', rank:1},
-  Moderate: {label:'Moderate', color:'var(--accent)', tint:'var(--accent-subtle)', rank:2},
-  Cleared:  {label:'Cleared',  color:'var(--success)', tint:'var(--success-subtle)', rank:3},
+  Critical: {label:'Critical', color:'var(--destructive-hover)', tint:'var(--destructive-subtle)', rank:0},
+  Elevated: {label:'Elevated', color:'var(--warning-foreground)', tint:'var(--warning-subtle)', rank:1},
+  Moderate: {label:'Moderate', color:'var(--accent-hover)', tint:'var(--accent-subtle)', rank:2},
+  Cleared:  {label:'Cleared',  color:'var(--success-foreground)', tint:'var(--success-subtle)', rank:3},
 };
 function riskMeta(r){ return RISK[r] || RISK.Moderate; }
 
@@ -108,13 +108,13 @@ function EntAvatar({ent, size=40, square}){
 }
 function RiskBadge({risk, sm}){
   const m = riskMeta(risk);
-  return <span className="badge" style={{background:m.tint,color:m.color,height:sm?19:21,fontSize:sm?10.5:11.5,fontWeight:'var(--weight-semibold)'}}>
-    <span style={{width:5.5,height:5.5,borderRadius:'50%',background:m.color}}></span>{m.label}</span>;
+  return <span className="attr attr--tone" style={{color:m.color}}>
+    {m.label}</span>;
 }
 function CaseTag({caseId, sm}){
   const c = CASES[caseId]; if(!c) return null;
-  return <span className="badge" style={{background:'var(--background)',color:'var(--secondary-foreground)',border:'1px solid var(--border)',height:sm?18:20,fontSize:sm?10:10.5}}>
-    <span style={{width:5,height:5,borderRadius:'50%',background:c.dot}}></span>{c.short}</span>;
+  return <span className="pill" style={{background:'var(--background)',color:'var(--secondary-foreground)',border:'1px solid var(--border)'}}>
+    {c.short}</span>;
 }
 
 // ===================== Entities browse grid =====================
@@ -150,7 +150,7 @@ function EntitiesGrid({filter, flash, openEntity, view='card', favs={}, toggleFa
       <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>
         {riskFilters.map(r=>{
           const on=risk===r, m=r==='All'?null:riskMeta(r);
-          return <button key={r} onClick={()=>setRisk(r)} className={'chip'+(on?' on':'')} style={{height:28,fontSize:'var(--text-xs)'}}>
+          return <button key={r} onClick={()=>setRisk(r)} className={'chip'+(on?' on':'')}>
             {m && <span style={{width:7,height:7,borderRadius:'50%',background:on?'#fff':m.color}}></span>}{r}</button>;
         })}
       </div>
@@ -238,8 +238,8 @@ function EntityQuickDetails({e, onClose, onView}){
       <InfoSection title="Assessment">
         <div style={{display:'flex',gap:'var(--space-2)',flexWrap:'wrap'}}>
           <RiskBadge risk={e.risk}/>
-          <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:24}}>{e.status}</span>
-          {c && <span className="badge" style={{background:'var(--background)',color:'var(--secondary-foreground)',border:'1px solid var(--border)',height:24}}><span style={{width:6,height:6,borderRadius:'50%',background:c.dot}}></span>{c.op}</span>}
+          <span className="pill" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}>{e.status}</span>
+          {c && <span className="attr">{c.op}</span>}
         </div>
       </InfoSection>
       <InfoSection title="Details">

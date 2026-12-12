@@ -68,10 +68,23 @@ function FdSection({title, badge, children, right}){
 }
 
 // the breakdown for one folder — or a bucket rolled up (bucketCount = how many folders it holds)
-function FolderBreakdown({f, onTopic, bucketCount}){
+function FolderBreakdown({f, onTopic, onSearch, bucketCount}){
   const {review, comp, topics} = fdData(f);
   const [allTopics,setAllTopics] = React.useState(false);
-  React.useEffect(()=>setAllTopics(false),[f.id]);
+  // D-111: topics and file types toggle on; a button in each card's heading searches with everything picked (topics + types)
+  const [pickT,setPickT] = React.useState([]);
+  const [pickC,setPickC] = React.useState([]);
+  React.useEffect(()=>{ setAllTopics(false); setPickT([]); setPickC([]); },[f.id]);
+  const tog = (arr,set,v)=>set(arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]);
+  const go = ()=>onSearch ? onSearch({topics:pickT, types:pickC.map(id=>FD_COMPOSITION.find(c=>c.id===id).label)}) : onTopic && onTopic(pickT[0]);
+  const plural = (n,w)=>n+' '+w+(n===1?'':'s');
+  const also = (n,w)=>n ? ' Also uses the '+plural(n,w)+' picked in the other card.' : '';
+  const searchBtn = (n, what, other, otherW)=>(
+    <span style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={()=>what==='topic'?setPickT([]):setPickC([])}>Clear</button>
+      <button type="button" className="btn btn-primary btn-sm" onClick={go} title={'Search this folder for files with '+(what==='topic'?'any of these topics':'these file types')+'.'+also(other, otherW)}>
+        <Icon name="search" size={14}/>Search {plural(n, what==='topic'?'topic':'type')}{other?' + '+other:''}</button>
+    </span>);
   if(!f.files) return (
     <div className="card card-pad" style={{textAlign:'center',padding:'var(--space-10) var(--space-5)'}}>
       <Icon name="folder" size={30} style={{color:'var(--muted-foreground)'}}/>
@@ -95,7 +108,7 @@ function FolderBreakdown({f, onTopic, bucketCount}){
   return (
     <div style={{display:'flex',flexDirection:'column',gap:'var(--space-4)'}}>
       <div className="fd-2col" style={{display:'grid',gridTemplateColumns:'minmax(0,1.25fr) minmax(0,1fr)',gap:'var(--space-4)'}}>
-        <FdSection title={bucketCount?'Bucket summary':'File summary'} badge={<span className="badge" style={{background:'var(--cat-violet-subtle)',color:'#5B4DAE',height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',gap:'var(--space-1)'}}><Icon name="sparkle" size={11}/>AI generated</span>}>
+        <FdSection title={bucketCount?'Bucket summary':'File summary'} badge={<span className="attr attr--sm">AI generated</span>}>
           <p style={{fontSize:'var(--text-base)',lineHeight:1.65,margin:0,color:'var(--foreground)'}}>
             <b>{f.name}</b> holds {f.files} files{bucketCount?<React.Fragment> across <b>{bucketCount} folders</b></React.Fragment>:''}, mostly <b>{FD_COMPOSITION[comp.indexOf(Math.max(...comp))].label.toLowerCase()}</b>{bucketCount?'':' owned by '+owner}. The set centres on <b>{topics[0].t.toLowerCase()}</b> and <b>{topics[1].t.toLowerCase()}</b>, with recurring references to <b>{topics[2].t.toLowerCase()}</b>. {valuablePct}% of files are marked valuable so far, and {review[2]} are still waiting for review.
           </p>
@@ -117,32 +130,33 @@ function FolderBreakdown({f, onTopic, bucketCount}){
         </FdSection>
       </div>
 
-      <FdSection title="File topics" right={<span className="muted" style={{fontSize:'var(--text-xs)'}}>{topics.length} topics · files that hit each</span>}>
-        <div style={{display:'flex',flexWrap:'wrap',gap:'var(--space-2)'}}>
+      <FdSection title="File topics" right={pickT.length ? searchBtn(pickT.length,'topic',pickC.length,'file type') : <span className="muted" style={{fontSize:'var(--text-xs)'}}>{topics.length} topics · pick any to search</span>}>
+        <div role="group" aria-label="Topics to search for" style={{display:'flex',flexWrap:'wrap',gap:'var(--space-2)'}}>
           {(allTopics?topics:topics.slice(0,20)).map(x=>(
-            <button key={x.t} onClick={()=>onTopic(x.t)} title={'Browse '+x.n+' files about '+x.t}
-              style={{display:'inline-flex',alignItems:'center',gap:'var(--space-2)',height:30,padding:'0 var(--space-1-5) 0 var(--space-3)',borderRadius:15,border:'1px solid var(--border)',background:'#fff',cursor:'pointer',fontFamily:'inherit',fontSize:'var(--text-sm)',color:'var(--foreground)'}}
-              onMouseEnter={e=>e.currentTarget.style.borderColor='var(--border-strong)'} onMouseLeave={e=>e.currentTarget.style.borderColor='var(--border)'}>
-              {x.t}<span style={{minWidth:22,height:20,padding:'0 var(--space-1-5)',borderRadius:10,background:'var(--secondary)',color:'var(--secondary-foreground)',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',display:'inline-flex',alignItems:'center',justifyContent:'center'}}>{x.n}</span>
+            <button key={x.t} type="button" className="chip" aria-pressed={pickT.includes(x.t)} onClick={()=>tog(pickT,setPickT,x.t)}
+              title={(pickT.includes(x.t)?'Remove ':'Add ')+x.t+' ('+x.n+' files)'}>
+              {x.t}<span className="fd-chip-n">{x.n}</span>
             </button>
           ))}
           {topics.length>20 && <button className="linkish" onClick={()=>setAllTopics(v=>!v)} style={{border:0,background:'transparent',fontSize:'var(--text-sm)',fontFamily:'inherit',padding:'0 var(--space-1-5)'}}>{allTopics?'Show fewer':'Show all '+topics.length}</button>}
         </div>
       </FdSection>
 
-      <FdSection title="Folder composition" right={<span className="muted" style={{fontSize:'var(--text-xs)'}}>{f.files} files</span>}>
+      <FdSection title="Folder composition" right={pickC.length ? searchBtn(pickC.length,'type',pickT.length,'topic') : <span className="muted" style={{fontSize:'var(--text-xs)'}}>{f.files} files · pick any to search</span>}>
         <div role="img" aria-label="Composition by file type" style={{display:'flex',height:12,borderRadius:6,overflow:'hidden',background:'var(--secondary)',marginBottom:'var(--space-3-5)'}}>
           {comp.map((v,i)=>v>0 && <span key={i} style={{width:(v/f.files*100)+'%',background:FD_COMPOSITION[i].color}}></span>)}
         </div>
-        <div className="fd-3col" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'var(--space-2-5)'}}>
+        <div className="fd-3col" role="group" aria-label="File types to search for" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'var(--space-2-5)'}}>
           {FD_COMPOSITION.map((c,i)=>(
-            <div key={c.id} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-2-5) var(--space-3)',borderRadius:9,border:'1px solid var(--border)',background:'#fff',opacity:comp[i]?1:.6}}>
+            <button key={c.id} type="button" className="fd-kind" aria-pressed={pickC.includes(c.id)} disabled={!comp[i]} onClick={()=>tog(pickC,setPickC,c.id)}
+              title={comp[i] ? (pickC.includes(c.id)?'Remove ':'Add ')+c.label.toLowerCase()+' ('+comp[i]+' files)' : 'No '+c.label.toLowerCase()+' in this folder'}>
               <span style={{width:30,height:30,borderRadius:8,background:withAlpha(c.color,'18'),color:c.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={c.icon} size={15}/></span>
               <span style={{flex:1,minWidth:0}}>
                 <span style={{display:'block',fontSize:'var(--text-sm)',color:'var(--secondary-foreground)'}}>{c.label}</span>
                 <span style={{display:'block',fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{comp[i]} <span className="muted" style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-medium)'}}>{Math.round(comp[i]/f.files*100)}%</span></span>
               </span>
-            </div>
+              {pickC.includes(c.id) && <Icon name="check" size={15} style={{color:'var(--accent)',flex:'none'}}/>}
+            </button>
           ))}
         </div>
       </FdSection>
@@ -162,7 +176,7 @@ function FolderBreakdown({f, onTopic, bucketCount}){
   );
 }
 
-function FolderDetailsDrawer({folder:f, fav, onToggleFav, onClose, onBrowse, onTopic}){
+function FolderDetailsDrawer({folder:f, fav, onToggleFav, onClose, onBrowse, onTopic, onSearch}){
   const bucket = !!f.bucket;
   const [sel,setSel] = React.useState('overview');          // bucket: 'overview' or a child folder id
   const closeRef = React.useRef(), bodyRef = React.useRef();
@@ -217,7 +231,8 @@ function FolderDetailsDrawer({folder:f, fav, onToggleFav, onClose, onBrowse, onT
                 <span className="muted" style={{fontSize:'var(--text-sm)'}}>· Updated {shown.updated}</span>
               </div>
             )}
-            <FolderBreakdown f={shown} onTopic={t=>onTopic(t, bucket && sel!=='overview' ? shown.name : f.name)} bucketCount={bucket && sel==='overview' ? f.children.length : 0}/>
+            <FolderBreakdown f={shown} onTopic={t=>onTopic && onTopic(t, bucket && sel!=='overview' ? shown.name : f.name)}
+              onSearch={onSearch ? (q=>onSearch(q, bucket && sel!=='overview' ? shown.name : f.name)) : null} bucketCount={bucket && sel==='overview' ? f.children.length : 0}/>
           </div>
         </div>
       </Dialog>

@@ -131,7 +131,7 @@ function AIMessage({ q, first, ctx }){
             <React.Fragment>
               <div style={{fontSize:'var(--text-md)',lineHeight:1.72,color:'var(--secondary-foreground)',textWrap:'pretty'}}>
                 {ans.paras.map((p,i)=>(
-                  <p key={i} style={{margin:i?'14px 0 0':0}}><Segments segs={p} q={q} onCite={onCite}/></p>
+                  <p key={i} style={{margin:i?'var(--space-3-5) 0 0':0}}><Segments segs={p} q={q} onCite={onCite}/></p>
                 ))}
               </div>
 
@@ -152,7 +152,7 @@ function AIMessage({ q, first, ctx }){
               <div style={{marginTop:'var(--space-6)'}}>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginBottom:'var(--space-3)'}}>
                   <span className="eyebrow">Sources</span>
-                  <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)',height:19,fontSize:'var(--text-2xs)'}}>{ans.sources.length}</span>
+                  <span className="pill pill--sm" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)'}}>{ans.sources.length}</span>
                   <span style={{flex:1,height:1,background:'var(--border)'}}></span>
                 </div>
                 <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'var(--space-2-5)'}}>
@@ -223,21 +223,21 @@ function AISearchPage({ query, setPage, onSearch, openEntity, flash }){
       <div style={{borderBottom:'1px solid var(--border)',background:'rgba(255,255,255,.65)',backdropFilter:'blur(4px)'}}>
         <div className="page" style={{paddingTop:'var(--space-3-5)',paddingBottom:'var(--space-3-5)',maxWidth:900}}>
           <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)'}}>
-            <button onClick={()=>setPage('explore')} className="btn btn-secondary btn-sm"><Icon name="chevron_left" size={15} sw={2.2}/>Explore</button>
+            <button onClick={()=>setPage('explore')} className="btn btn-secondary"><Icon name="chevron_left" size={15} sw={2.2}/>Explore</button>
             <span style={{width:1,height:22,background:'var(--border-strong)'}}></span>
             <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>
               <span style={{width:26,height:26,borderRadius:8,background:'var(--logo-grad,linear-gradient(135deg,var(--accent),var(--purple),#E0648F))',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="sparkle" size={14} style={{color:'#fff'}}/></span>
               AI Answers
             </span>
-            <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:18,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.04em'}}>BETA</span>
+            <span className="pill pill--sm" style={{background:'var(--secondary)',color:'var(--secondary-foreground)'}}>BETA</span>
             <div style={{flex:1}}></div>
-            <button onClick={()=>onSearch&&onSearch(query)} className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)'}}><Icon name="list" size={14}/>View as results</button>
+            <button onClick={()=>onSearch&&onSearch(query)} className="btn btn-ghost" style={{border:'1px solid var(--border-strong)'}}><Icon name="list" size={14}/>View as results</button>
           </div>
         </div>
       </div>
 
       {/* thread */}
-      <div className="page" style={{paddingTop:'var(--space-8)',paddingBottom:150,maxWidth:900}}>
+      <div className="page" style={{paddingTop:'var(--space-8)',paddingBottom:'calc(var(--space-24) + var(--space-12))',maxWidth:900}}>
         {msgs.length===0 ? (
           <div style={{textAlign:'center',padding:'var(--space-16) var(--space-5)'}}>
             <span style={{width:52,height:52,borderRadius:14,background:'var(--logo-grad,linear-gradient(135deg,var(--accent),var(--purple),#E0648F))',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><Icon name="sparkle" size={26} style={{color:'#fff'}}/></span>

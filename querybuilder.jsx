@@ -165,14 +165,14 @@ function qbFromDescription(text){
 
 // ---------- UI pieces ----------
 function QbChips({items, field}){
-  return <span style={{display:'inline-flex',flexWrap:'wrap',gap:'var(--space-1)'}}>{items.map(v=><span key={v} className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:20}}>{v}</span>)}</span>;
+  return <span style={{display:'inline-flex',flexWrap:'wrap',gap:'var(--space-1)'}}>{items.map(v=><span key={v} className="attr attr--sm">{v}</span>)}</span>;
 }
 function QbCondSummary({c}){
   const f=qbField(c.field); const op=(qbOps(f).find(o=>o[0]===c.op)||[])[1];
   const t=qbCondText(c);
   return (
     <span style={{display:'inline-flex',alignItems:'center',gap:'var(--space-1-5)',flexWrap:'wrap',fontSize:'var(--text-sm)'}}>
-      <span className="badge" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',height:22,gap:'var(--space-1-5)'}}><Icon name={f.icon} size={12}/>{f.label}</span>
+      <span className="attr">{f.label}</span>
       <span className="muted">{op}</span>
       <code style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--foreground)',background:'var(--background)',border:'1px solid var(--border)',borderRadius:6,padding:'1px var(--space-1-5)'}}>{t.replace(/^NOT\s+/,'')||'—'}</code>
     </span>
@@ -199,9 +199,8 @@ function QbValue({c, f, set}){
     return (
       <div style={{flex:1,minWidth:180,display:'flex',alignItems:'center',flexWrap:'wrap',gap:'var(--space-1-5)',minHeight:34,padding:'var(--space-1) var(--space-1-5)',border:'1px solid var(--border-strong)',borderRadius:8,background:'#fff'}}>
         {v.map(x=>(
-          <span key={x} className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:24,gap:'var(--space-1)',paddingRight:'var(--space-1)'}}>{x}
-            <button aria-label={'Remove '+x} title={'Remove '+x} onClick={()=>set({value:v.filter(y=>y!==x)})}
-              style={{border:0,background:'transparent',color:'inherit',cursor:'pointer',display:'flex',padding:'var(--space-0-5)',borderRadius:4}}><Icon name="x" size={11} sw={2.4}/></button></span>
+          <span key={x} className="chip">{x}
+            <button className="chip__x" aria-label={'Remove '+x} title={'Remove '+x} onClick={()=>set({value:v.filter(y=>y!==x)})}><Icon name="x" size={11} sw={2.4}/></button></span>
         ))}
         {left.length>0 && <select aria-label={'Add '+lab.toLowerCase()} value="" onChange={e=>e.target.value&&set({value:[...v,e.target.value]})}
           style={{flex:1,minWidth:110,height:26,border:0,outline:'none',background:'transparent',font:'inherit',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',cursor:'pointer'}}>
@@ -277,7 +276,7 @@ function QbGroup({g, onChange, onRemove, depth}){
         <QbMatch value={g.match} onChange={(m)=>onChange({...g,match:m})} label="Group match"/>
         <span className="muted" style={{fontSize:'var(--text-sm)'}}>of these</span>
         <div style={{flex:1}}></div>
-        <button className="btn btn-ghost btn-sm" onClick={onRemove}><Icon name="trash" size={14}/>Remove group</button>
+        <button className="btn btn-ghost" onClick={onRemove}><Icon name="trash" size={14}/>Remove group</button>
       </div>
       <div style={{display:'flex',flexDirection:'column',gap:'var(--space-2)'}}>
         {g.items.map((c,i)=> c.items ? (
@@ -340,7 +339,7 @@ function QueryBuilderModal({onClose, onSearch, initial}){
         </div>
         <SegControl size="sm" label="How to build" value={mode} onChange={setMode}
           options={[['build','Build','filter'],['import','Import','download'],['ai','Describe it','sparkle']]}/>
-        <button className="btn btn-ghost btn-icon btn-sm" aria-label="Close" title="Close" onClick={onClose}><Icon name="x" size={17}/></button>
+        <button className="btn btn-ghost btn-icon" aria-label="Close" title="Close" onClick={onClose}><Icon name="x" size={17}/></button>
       </div>
 
       {/* body */}
@@ -359,7 +358,7 @@ function QueryBuilderModal({onClose, onSearch, initial}){
                       <span style={{display:'block',fontWeight:'var(--weight-medium)',color:'var(--foreground)'}}>{f.label}</span>
                       <span className="muted" style={{display:'block',fontSize:'var(--text-xs)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.sub}</span>
                     </span>
-                    {k ? <span className="badge" style={{background:'var(--accent)',color:'#fff',height:18,minWidth:18,justifyContent:'center',padding:'0 var(--space-1-5)'}}>{k}</span> : <Icon name="plus" size={14} style={{color:'var(--muted-foreground)'}}/>}
+                    {k ? <span className="pill pill--sm" style={{background:'var(--accent)',color:'#fff',minWidth:18,justifyContent:'center'}}>{k}</span> : <Icon name="plus" size={14} style={{color:'var(--muted-foreground)'}}/>}
                   </button>
                 );
               })}
@@ -388,8 +387,8 @@ function QueryBuilderModal({onClose, onSearch, initial}){
               <div className="t-display" style={{fontSize:'var(--text-md)'}}>No conditions yet</div>
               <p className="muted" style={{margin:0,fontSize:'var(--text-sm)',maxWidth:360}}>Pick a field on the left, add a condition, or start from a saved search. You can also paste a query or describe what you need.</p>
               <div style={{display:'flex',gap:'var(--space-2)',marginTop:'var(--space-1-5)'}}>
-                <button className="btn btn-secondary btn-sm" onClick={()=>addField('content')}><Icon name="plus" size={14}/>Add condition</button>
-                <button className="btn btn-secondary btn-sm" onClick={()=>setMode('ai')}><Icon name="sparkle" size={14}/>Describe it</button>
+                <button className="btn btn-secondary" onClick={()=>addField('content')}><Icon name="plus" size={14}/>Add condition</button>
+                <button className="btn btn-secondary" onClick={()=>setMode('ai')}><Icon name="sparkle" size={14}/>Describe it</button>
               </div>
             </div>
           ) : (
@@ -435,7 +434,7 @@ function QueryBuilderModal({onClose, onSearch, initial}){
                   </div>
                   <QbTreePreview node={parsed.root}/>
                   <div style={{display:'flex',justifyContent:'flex-end',marginTop:'var(--space-3)'}}>
-                    <button className="btn btn-primary btn-sm" onClick={doImport}>Add to builder<Icon name="arrow_right" size={14}/></button>
+                    <button className="btn btn-primary" onClick={doImport}>Add to builder<Icon name="arrow_right" size={14}/></button>
                   </div>
                 </div>
               )}
@@ -460,8 +459,8 @@ function QueryBuilderModal({onClose, onSearch, initial}){
                     </div>
                     <QbTreePreview node={{match:'all',items:ai}}/>
                     <div style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)',marginTop:'var(--space-3)'}}>
-                      <button className="btn btn-ghost btn-sm" onClick={()=>setAi(null)}>Discard</button>
-                      <button className="btn btn-primary btn-sm" onClick={addAi}>Add to builder<Icon name="arrow_right" size={14}/></button>
+                      <button className="btn btn-ghost" onClick={()=>setAi(null)}>Discard</button>
+                      <button className="btn btn-primary" onClick={addAi}>Add to builder<Icon name="arrow_right" size={14}/></button>
                     </div>
                   </div>
                 ) : <div className="card" style={{padding:'var(--space-3-5)',fontSize:'var(--text-sm)'}}>I couldn't turn that into conditions. Try naming a topic, file type, person or date.</div>)}
@@ -479,8 +478,8 @@ function QueryBuilderModal({onClose, onSearch, initial}){
           <input id="qb-sub-name" data-autofocus className="tb-in" style={{height:32,width:240}} value={subName} onChange={e=>setSubName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&saveSub()} placeholder="e.g. Helios transfers"/>
           <SegControl size="sm" label="Alert cadence" value={cadence} onChange={setCadence} options={[['Realtime','Realtime'],['Daily','Daily'],['Weekly','Weekly']]}/>
           <div style={{flex:1}}></div>
-          <button className="btn btn-ghost btn-sm" onClick={()=>setSaving(false)}>Cancel</button>
-          <button className="btn btn-primary btn-sm" disabled={!subName.trim()} onClick={saveSub}>Save subscription</button>
+          <button className="btn btn-ghost" onClick={()=>setSaving(false)}>Cancel</button>
+          <button className="btn btn-primary" disabled={!subName.trim()} onClick={saveSub}><Icon name="save" size={15}/>Save subscription</button>
         </div>
       )}
 
@@ -494,8 +493,8 @@ function QueryBuilderModal({onClose, onSearch, initial}){
           <div style={{fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{n?'≈ '+est.toLocaleString():'14,000'}</div>
           <div className="muted" style={{fontSize:'var(--text-xs)'}}>{n?'matching files':'files in scope'}</div>
         </div>
-        {n>0 && <button className="btn btn-ghost btn-sm" onClick={()=>setRoot(qbEmpty())}>Clear</button>}
-        <button className="btn btn-secondary" disabled={!n} onClick={()=>setSaving(s=>!s)}><Icon name="bell" size={15}/>Save as subscription</button>
+        {n>0 && <button className="btn btn-ghost" onClick={()=>setRoot(qbEmpty())}>Clear</button>}
+        <button className="btn btn-secondary" disabled={!n} onClick={()=>setSaving(s=>!s)}><Icon name="save" size={15}/>Save as subscription</button>
         <button className="btn btn-primary" disabled={!n} onClick={search}><Icon name="search" size={15}/>Search</button>
       </div>
     </Dialog>

@@ -37,13 +37,13 @@ const AGENT_ORDER = ['atlas','cassius','vesta','solon','juno','oracle'];
 
 // ---- run lifecycle states ----
 const RUN_STATUS = {
-  running:   {label:'Running',             color:'var(--accent)', tint:'var(--accent-subtle)', live:true},
-  needs_you: {label:'Needs your approval', color:'var(--cat-amber)', tint:'var(--cat-amber-subtle)'},
+  running:   {label:'Running',             color:'var(--accent-hover)', tint:'var(--accent-subtle)', live:true},
+  needs_you: {label:'Needs your approval', color:'var(--cat-amber-fg)', tint:'var(--cat-amber-subtle)'},
   ready:     {label:'Output ready',        color:'var(--secondary-foreground)', tint:'var(--secondary)'},
-  paused:    {label:'Paused',              color:'var(--muted-foreground)', tint:'var(--secondary)'},
+  paused:    {label:'Paused',              color:'var(--secondary-foreground)', tint:'var(--secondary)'},
   queued:    {label:'Queued',              color:'var(--primary)', tint:'var(--primary-tint)'},
-  blocked:   {label:'Needs input',         color:'var(--destructive)', tint:'var(--destructive-subtle)'},
-  done:      {label:'Completed',           color:'var(--success)', tint:'var(--success-subtle)'},
+  blocked:   {label:'Needs input',         color:'var(--destructive-hover)', tint:'var(--destructive-subtle)'},
+  done:      {label:'Completed',           color:'var(--success-foreground)', tint:'var(--success-subtle)'},
 };
 
 // autonomy modes

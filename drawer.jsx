@@ -11,17 +11,17 @@ function TaskDrawer({task, onClose, moveTask}){
         <div style={{padding:'var(--space-5) var(--space-6) var(--space-4)',borderBottom:'1px solid var(--border)'}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'var(--space-3-5)'}}>
             <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}>
-              <span className="badge" style={{background:'#F2F5F9',color:'var(--muted-foreground)'}}>{task.id}</span>
+              <span className="attr">{task.id}</span>
               <span className="muted" style={{fontSize:'var(--text-xs)'}}>{task.workspace} workspace</span>
             </div>
             <div style={{display:'flex',gap:'var(--space-1)'}}>
-              <button className="btn btn-ghost btn-icon btn-sm" title="Copy link" aria-label="Copy link to task" onClick={()=>{ try{navigator.clipboard.writeText(location.href.split('#')[0]+'#'+task.id);}catch(e){} window.__flash&&window.__flash('Link copied · '+task.id); }}><Icon name="link" size={16}/></button>
-              <Menu label="Task actions" width={220} trigger={({props})=><button {...props} className="btn btn-ghost btn-icon btn-sm" aria-label="More task actions" title="More"><Icon name="dots-vertical" size={16}/></button>}
+              <button className="btn btn-ghost btn-icon" title="Copy link" aria-label="Copy link to task" onClick={()=>{ try{navigator.clipboard.writeText(location.href.split('#')[0]+'#'+task.id);}catch(e){} window.__flash&&window.__flash('Link copied · '+task.id); }}><Icon name="link" size={16}/></button>
+              <Menu label="Task actions" width={220} trigger={({props})=><button {...props} className="btn btn-ghost btn-icon" aria-label="More task actions" title="More"><Icon name="dots-vertical" size={16}/></button>}
                 items={[{icon:'copy',label:'Duplicate task',onSelect:()=>window.__flash&&window.__flash('Task duplicated')},
                   {icon:'folder',label:'Move to workspace…',onSelect:()=>window.__flash&&window.__flash('Choose a workspace…')},
                   {icon:'bell',label:'Watch task',onSelect:()=>window.__flash&&window.__flash('You’ll be notified about changes')},
                   'sep',{icon:'trash',label:'Delete task',danger:true,onSelect:()=>{ window.__flash&&window.__flash('Task deleted'); onClose(); }}]}/>
-              <button className="btn btn-ghost btn-icon btn-sm" onClick={onClose} title="Close" aria-label="Close"><Icon name="x" size={17}/></button>
+              <button className="btn btn-ghost btn-icon" onClick={onClose} title="Close" aria-label="Close"><Icon name="x" size={17}/></button>
             </div>
           </div>
           <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3)'}}>
@@ -40,7 +40,7 @@ function TaskDrawer({task, onClose, moveTask}){
               </select>
             </Meta>
             <Meta label="Due date"><span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',whiteSpace:'nowrap',color:['Jun 4','Jun 5'].includes(task.due)?'var(--destructive)':'var(--foreground)',display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}><Icon name="calendar" size={14}/>{task.due}, 2026</span></Meta>
-            <Meta label="Priority"><span className="badge" style={{background:withAlpha(PRIORITY[task.priority].color,'1a'),color:PRIORITY[task.priority].color}}><Icon name="flame" size={12} sw={2}/>{PRIORITY[task.priority].label}</span></Meta>
+            <Meta label="Priority"><span className="attr attr--tone" style={{color:PRIORITY[task.priority].color}}>{PRIORITY[task.priority].label}</span></Meta>
             <Meta label="Assignees">
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}>
                 {task.assignees.map(a=><div key={a} style={{display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}><Avatar id={a} size={24}/><span style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)'}}>{PEOPLE[a].name}</span></div>)}
@@ -186,7 +186,7 @@ function RelatedWork(){
           <div key={id} style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-2-5) var(--space-3)',border:'1px solid var(--border)',borderRadius:10,cursor:'pointer'}}>
             <span style={{width:7,height:7,borderRadius:'50%',background:c}}></span>
             <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--foreground)',flex:1}}>{n}</span>
-            <span className="badge" style={{background:'#F2F5F9',color:'var(--muted-foreground)'}}>{ty}</span>
+            <span className="attr">{ty}</span>
             <Icon name="external" size={14} style={{color:'var(--ink-4)'}}/>
           </div>
         ))}

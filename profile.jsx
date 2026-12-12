@@ -61,9 +61,9 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
 
   const actions = (
     <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
-      <button className="btn btn-primary btn-sm" onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="calendar" size={15}/>Log meeting</button>
-      <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Opening email…')}><Icon name="mail" size={15}/>Email</button>
-      <Menu label="Actions for this person" width={232} trigger={({props})=><button {...props} className="btn btn-ghost btn-sm" aria-label="More actions for this person" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
+      <button className="btn btn-primary" onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="calendar" size={15}/>Log meeting</button>
+      <button className="btn btn-secondary" onClick={()=>flash&&flash('Opening email…')}><Icon name="mail" size={15}/>Email</button>
+      <Menu label="Actions for this person" width={232} trigger={({props})=><button {...props} className="btn btn-ghost" aria-label="More actions for this person" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
                 items={[{icon:'link',label:'Copy link to profile',onSelect:()=>{ try{navigator.clipboard.writeText(location.href);}catch(e){} flash&&flash('Link copied'); }},{icon:'bell',label:'Watch for updates',onSelect:()=>flash&&flash('You’ll be notified about changes to this person')},{icon:'user_plus',label:'Add to a workspace…',onSelect:()=>flash&&flash('Choose a workspace…')},{icon:'download',label:'Export contact card',onSelect:()=>flash&&flash('Preparing contact card…')},{icon:'history',label:'View change history',onSelect:()=>flash&&flash('Opening history…')}]}/>
     </div>
   );
@@ -89,7 +89,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
               <div style={{minWidth:0}}>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                   <h1 style={{fontSize:'var(--text-xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.03em',margin:0,color:'var(--foreground)'}}>{p.name}</h1>
-                  <span className="badge" style={{background:rs.tint,color:rs.color,height:21,fontWeight:'var(--weight-semibold)'}}><span style={{width:5.5,height:5.5,borderRadius:'50%',background:rs.color}}></span>{rs.label}</span>
+                  <span className="pill" style={{background:rs.tint,color:rs.color}}>{rs.label}</span>
                 </div>
                 <div style={{fontSize:'var(--text-base)',color:'var(--secondary-foreground)',fontWeight:'var(--weight-medium)',marginTop:'var(--space-1-5)'}}>{p.relType} · {p.company}</div>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',marginTop:'var(--space-1-5)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',flexWrap:'wrap'}}>
@@ -122,7 +122,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
             {/* meeting history */}
             <div className="card card-pad">
               <SectionHead icon="message" title="Meeting history" sub={`${meetings.length} recent · ${p.meetings} all‑time`}
-                action={<button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)'}} onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="plus" size={14}/>Log</button>}/>
+                action={<button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)'}} onClick={()=>flash&&flash('Logging a meeting…')}><Icon name="plus" size={14}/>Log</button>}/>
               <div style={{display:'flex',flexDirection:'column'}}>
                 {meetings.map((m,i)=>{ const mt=MTG_TYPE[m.type], ch=MTG_CH[m.channel]; return (
                   <div key={i} style={{display:'flex',gap:'var(--space-3-5)',position:'relative'}}>
@@ -133,7 +133,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
                     <div style={{flex:1,minWidth:0,paddingBottom:i<meetings.length-1?16:0}}>
                       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                         <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{mt.label}</span>
-                        <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',height:18,fontSize:'var(--text-2xs)',border:'1px solid var(--border)'}}><Icon name={ch.icon} size={11}/>{ch.label}</span>
+                        <span className="attr attr--sm">{ch.label}</span>
                         <span className="muted" style={{fontSize:'var(--text-xs)',marginLeft:'auto'}}>{m.date}</span>
                       </div>
                       <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1)',lineHeight:1.45}}>{m.note}</div>
@@ -148,13 +148,13 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
             <div className="card card-pad">
               <SectionHead icon="check_square" title="Work in flight" sub={`${st.total} total · ${st.active} active`}
                 action={<span className="linkish" style={{fontSize:'var(--text-sm)',cursor:'pointer'}} onClick={()=>setPage('tasks')}>View board</span>}/>
-              {st.tasks.length===0 ? <div className="muted" style={{fontSize:'var(--text-sm)',padding:'var(--space-2-5) 0'}}>No active work.</div> : (
+              {st.tasks.length===0 ? <EmptyState size="sm" title="No active work."/> : (
                 <div style={{display:'flex',flexDirection:'column'}}>
                   {st.tasks.map((t,i)=>{
                     const s=STATUS[t.col];
                     return (
                       <div key={t.id} onClick={()=>openTask&&openTask(t.id)}
-                        style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                        style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
                         onMouseEnter={e=>e.currentTarget.style.background='var(--background)'}
                         onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                         <PriorityFlag k={t.priority}/>
@@ -165,7 +165,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
                             <span className="muted" style={{fontSize:'var(--text-xs)'}}>Due {t.due}</span>
                           </div>
                         </div>
-                        <span className="st" style={{background:s.tint,color:s.color}}><span className="dot" style={{background:s.color}}></span>{s.label}</span>
+                        <span className="pill" style={{background:s.tint,color:s.color}}>{s.label}</span>
                       </div>
                     );
                   })}
@@ -185,7 +185,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
                   <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{p.relType}</div>
                   <div className="muted" style={{fontSize:'var(--text-xs)'}}>{p.company}</div>
                 </div>
-                <span className="badge" style={{background:rs.tint,color:rs.color,height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)'}}>{rs.label}</span>
+                <span className="pill pill--sm" style={{background:rs.tint,color:rs.color}}>{rs.label}</span>
               </div>
               {owner ? (
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) 0',borderTop:'1px solid var(--border)',marginTop:'var(--space-2)'}}>
@@ -211,7 +211,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
                     <div style={{width:renewPct+'%',height:'100%',background:p.rel==='renewal'?'var(--brand-gold)':'var(--accent)',borderRadius:3}}></div>
                   </div>
                   <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)'}}>Renews {new Date(p.contractEnd).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
-                  {p.rel==='renewal' && <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-3)',width:'100%'}} onClick={()=>flash&&flash('Renewal started')}><Icon name="route" size={14}/>Start renewal</button>}
+                  {p.rel==='renewal' && <button className="btn btn-secondary" style={{marginTop:'var(--space-3)',width:'100%'}} onClick={()=>flash&&flash('Renewal started')}><Icon name="route" size={14}/>Start renewal</button>}
                 </div>
               ) : (
                 <div style={{paddingTop:'var(--space-3)',marginTop:'var(--space-1-5)',borderTop:'1px solid var(--border)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',display:'flex',alignItems:'center',gap:'var(--space-2)'}}>
@@ -237,7 +237,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
                 <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
                   {st.owned.map((f,i)=>(
                     <div key={f.id} onClick={()=>{window.__reviewFolder=f.name;setPage('review');}}
-                      style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                      style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
                       onMouseEnter={e=>e.currentTarget.style.background='var(--background)'}
                       onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                       <span style={{width:28,height:28,borderRadius:8,background:withAlpha(f.color,'1a'),color:f.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="folder" size={15}/></span>
@@ -261,7 +261,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
                     const ty=DEVICE_TYPE[d.type], stt=DEVICE_STATUS[d.status];
                     return (
                       <div key={d.id} onClick={()=>openDevice&&openDevice(d.id)}
-                        style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                        style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
                         onMouseEnter={e=>e.currentTarget.style.background='var(--background)'}
                         onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                         <span style={{width:28,height:28,borderRadius:8,background:withAlpha(d.color,'1a'),color:d.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name={ty.icon} size={15}/></span>
@@ -269,7 +269,7 @@ function PersonProfile({id, setPage, openTask, openDevice, flash}){
                           <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{d.name}</div>
                           <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:1,fontFamily:'ui-monospace,Menlo,monospace'}}>{d.ev}</div>
                         </div>
-                        <span className="badge" style={{background:stt.tint,color:stt.color,height:19,fontSize:'var(--text-2xs)',flex:'none'}}>{stt.label}</span>
+                        <span className="pill pill--sm" style={{background:stt.tint,color:stt.color,flex:'none'}}>{stt.label}</span>
                       </div>
                     );
                   })}

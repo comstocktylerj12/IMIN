@@ -86,7 +86,7 @@ function MoreFoot({shown,total,label,flash}){
   return (
     <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'var(--space-2)',padding:'var(--space-3-5)',borderTop:'1px solid var(--border)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)'}}>
       Showing {shown.toLocaleString()} of {total.toLocaleString()} {label}
-      <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)',height:26}} onClick={()=>flash&&flash('Loading full '+label+'…')}>Load all</button>
+      <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)'}} onClick={()=>flash&&flash('Loading full '+label+'…')}>Load all</button>
     </div>
   );
 }
@@ -148,7 +148,7 @@ function DeviceArtifacts({device, flash}){
             <input placeholder={`Search ${activeTab.label.toLowerCase()}…`} onKeyDown={e=>{if(e.key==='Enter')flash&&flash('Searching '+activeTab.label.toLowerCase()+'…');}}
               style={{flex:1,minWidth:0,border:0,outline:'none',fontSize:'var(--text-sm)',fontFamily:'inherit',background:'transparent'}}/>
           </div>
-          <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)',flex:'none'}} onClick={()=>flash&&flash('Exporting '+activeTab.label.toLowerCase()+'…')}><Icon name="download" size={14}/>Export</button>
+          <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)',flex:'none'}} onClick={()=>flash&&flash('Exporting '+activeTab.label.toLowerCase()+'…')}><Icon name="download" size={14}/>Export</button>
         </div>
 
         {/* records */}
@@ -223,7 +223,7 @@ function DeviceArtifacts({device, flash}){
           <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',padding:'var(--space-2-5) var(--space-3-5)',background:'var(--destructive-subtle)',borderTop:'1px solid var(--border)'}}>
             <Icon name="shield" size={14} style={{color:'var(--destructive)'}}/>
             <span style={{fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',flex:1}}>Recovered credentials are sensitive. Access is logged.</span>
-            <button className="btn btn-ghost btn-sm" style={{height:26,border:'1px solid var(--border-strong)',background:'#fff'}} onClick={()=>{const all={};data.passwords.rows.forEach((_,i)=>all[i]=true);setReveal(r=>Object.keys(r).length?{}:all);}}>
+            <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)',background:'#fff'}} onClick={()=>{const all={};data.passwords.rows.forEach((_,i)=>all[i]=true);setReveal(r=>Object.keys(r).length?{}:all);}}>
               <Icon name={Object.keys(reveal).length?'eye':'eye'} size={13}/>{Object.keys(reveal).length?'Hide all':'Reveal all'}
             </button>
           </div>
@@ -236,7 +236,7 @@ function DeviceArtifacts({device, flash}){
               </div>
               <span style={{fontFamily:'ui-monospace,Menlo,monospace',fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',width:96,textAlign:'right',flex:'none',letterSpacing:shown?0:'1px'}}>{shown?p.pass:'•••••••'}</span>
               <button title={shown?'Hide':'Reveal'} onClick={()=>setReveal(r=>({...r,[i]:!r[i]}))} style={{border:0,background:'transparent',padding:'var(--space-1)',cursor:'pointer',color:'var(--ink-4)',flex:'none'}}><Icon name="eye" size={15}/></button>
-              <span className="badge" style={{background:withAlpha(st.c,'1a'),color:st.c,height:19,flex:'none'}}>{st.l}</span>
+              <span className="attr attr--sm attr--tone" style={{color:st.c,flex:'none'}}>{st.l}</span>
             </ArtRow>
           );})}
           <MoreFoot shown={data.passwords.rows.length} total={data.passwords.total} label="credentials" flash={flash}/>
@@ -253,7 +253,7 @@ function DeviceArtifacts({device, flash}){
           </div>
           <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'var(--space-2)',marginTop:'var(--space-3-5)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)'}}>
             Showing 24 of {data.media.total.toLocaleString()} media items
-            <button className="btn btn-ghost btn-sm" style={{border:'1px solid var(--border-strong)',height:26}} onClick={()=>{window.__reviewFolder=device.name;flash&&flash('Opening media gallery…');}}>Open gallery</button>
+            <button className="btn btn-ghost" style={{border:'1px solid var(--border-strong)'}} onClick={()=>{window.__reviewFolder=device.name;flash&&flash('Opening media gallery…');}}>Open gallery</button>
           </div>
         </div>)}
 

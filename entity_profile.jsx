@@ -14,10 +14,10 @@ const DOSSIERS = {
       {label:'Handler', value:'Analyst J. Renner'},
     ],
     flags: [
-      {label:'Suspected money laundering (FININT)', color:'var(--destructive)', tint:'var(--destructive-subtle)'},
-      {label:'Weapons-trafficking nexus', color:'var(--destructive)', tint:'var(--destructive-subtle)'},
-      {label:'Travels under multiple identities', color:'var(--brand-gold)', tint:'var(--warning-subtle)'},
-      {label:'Associate of Critical-risk subject (Sokolov)', color:'var(--destructive)', tint:'var(--destructive-subtle)'},
+      {label:'Suspected money laundering (FININT)', color:'var(--destructive-hover)', tint:'var(--destructive-subtle)'},
+      {label:'Weapons-trafficking nexus', color:'var(--destructive-hover)', tint:'var(--destructive-subtle)'},
+      {label:'Travels under multiple identities', color:'var(--warning-foreground)', tint:'var(--warning-subtle)'},
+      {label:'Associate of Critical-risk subject (Sokolov)', color:'var(--destructive-hover)', tint:'var(--destructive-subtle)'},
     ],
     counts: [
       {label:'Known Locations', value:'4', tab:'locations'},
@@ -299,7 +299,7 @@ function SubjectDossier({id, setPage, openEntity, flash}){
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-3)',flexWrap:'wrap'}}>
                 <h1 style={{fontSize:'var(--text-xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.03em',margin:0,color:'var(--foreground)'}}>{s.name}</h1>
                 <RiskBadge risk={s.risk}/>
-                {D && <span className="badge" style={{background:'var(--destructive-subtle)',color:'var(--destructive)',height:21,fontWeight:'var(--weight-semibold)',fontSize:'var(--text-2xs)',letterSpacing:'.04em'}}>{D.priority}</span>}
+                {D && <span className="attr attr--tone" style={{color:'var(--destructive)'}}>{D.priority}</span>}
               </div>
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginTop:'var(--space-3)',flexWrap:'wrap'}}>
                 <span style={{fontSize:'var(--text-sm)',color:'var(--muted-foreground)',fontWeight:'var(--weight-medium)'}}>Known aliases:</span>
@@ -318,9 +318,9 @@ function SubjectDossier({id, setPage, openEntity, flash}){
             </div>
           </div>
           <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
-            <button className="btn btn-primary btn-sm" onClick={()=>flash&&flash('Flagged for review')}><Icon name="flag" size={15}/>Flag for review</button>
-            <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Generating dossier report…')}><Icon name="file" size={15}/>Report</button>
-            <Menu label="Actions for this subject" width={232} trigger={({props})=><button {...props} className="btn btn-ghost btn-sm" aria-label="More actions for this subject" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
+            <button className="btn btn-primary" onClick={()=>flash&&flash('Flagged for review')}><Icon name="flag" size={15}/>Flag for review</button>
+            <button className="btn btn-secondary" onClick={()=>flash&&flash('Generating dossier report…')}><Icon name="file" size={15}/>Report</button>
+            <Menu label="Actions for this subject" width={232} trigger={({props})=><button {...props} className="btn btn-ghost" aria-label="More actions for this subject" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
                 items={[{icon:'link',label:'Copy link to dossier',onSelect:()=>{ try{navigator.clipboard.writeText(location.href);}catch(e){} flash&&flash('Link copied'); }},{icon:'bell',label:'Watch subject',onSelect:()=>flash&&flash('You’ll be notified about new activity')},{icon:'archive',label:'Add to a package…',onSelect:()=>flash&&flash('Choose a package…')},{icon:'download',label:'Export dossier (PDF)',onSelect:()=>flash&&flash('Generating PDF…')},{icon:'history',label:'View change history',onSelect:()=>flash&&flash('Opening history…')}]}/>
           </div>
         </div>
@@ -378,7 +378,7 @@ function DossierOverview({s, D, cs, orgs, assocFull, assocLite, events, setTab, 
         {D && (
           <div style={{display:'flex',flexWrap:'wrap',gap:'var(--space-2)',marginTop:'var(--space-4)'}}>
             {D.flags.map(f=>(
-              <span key={f.label} className="badge" style={{background:f.tint,color:f.color,height:26,fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)'}}><Icon name="flag" size={12}/>{f.label}</span>
+              <span key={f.label} className="pill" style={{background:f.tint,color:f.color}}>{f.label}</span>
             ))}
           </div>
         )}
@@ -397,7 +397,7 @@ function DossierOverview({s, D, cs, orgs, assocFull, assocLite, events, setTab, 
       <div className="card card-pad">
         <SectionHead icon="history" title="Recent activity"/>
         {(D?D.recentActivity:events).length===0 ? (
-          <div className="muted" style={{fontSize:'var(--text-sm)',padding:'var(--space-1-5) 0'}}>No ingested events for this subject yet.</div>
+          <EmptyState size="sm" title="No ingested events for this subject yet."/>
         ) : (
           <div style={{display:'flex',flexDirection:'column'}}>
             {(D?D.recentActivity:events).map((a,i,arr)=>(
@@ -421,13 +421,13 @@ function DossierOverview({s, D, cs, orgs, assocFull, assocLite, events, setTab, 
       <div className="card card-pad">
         <SectionHead icon="link" title="Known associates" sub={`${assoc.length} linked`}
           action={D && <span className="linkish" style={{fontSize:'var(--text-sm)',cursor:'pointer'}} onClick={()=>setTab('network')}>View network</span>}/>
-        {assoc.length===0 ? <div className="muted" style={{fontSize:'var(--text-sm)',padding:'var(--space-1-5) 0'}}>No linked subjects on file.</div> : (
+        {assoc.length===0 ? <EmptyState size="sm" title="No linked subjects on file."/> : (
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {assoc.map((a,i)=>{
               const lm = LINK_META[a.link]||LINK_META.med;
               return (
                 <div key={a.id} onClick={()=>openEntity&&openEntity(a.id)}
-                  style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                  style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
                   onMouseEnter={e=>e.currentTarget.style.background='var(--background)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                   <EntAvatar ent={a.ent} size={34}/>
                   <div style={{flex:1,minWidth:0}}>
@@ -460,7 +460,7 @@ function DossierOverview({s, D, cs, orgs, assocFull, assocLite, events, setTab, 
         <div className="eyebrow" style={{marginBottom:'var(--space-3)'}}>Linked cases</div>
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
           {(D?D.linkedCases:[{id:s.caseId, name:cs?cs.op:'—', role:'Subject', status:'Active', statusColor:'var(--brand-gold)', opened:''}]).map((c,i)=>(
-            <div key={c.id} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,borderRadius:8}}>
+            <div key={c.id} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,borderRadius:8}}>
               <span style={{width:28,height:28,borderRadius:8,background:'var(--primary-tint)',color:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="gavel" size={15}/></span>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.name}</div>
@@ -478,7 +478,7 @@ function DossierOverview({s, D, cs, orgs, assocFull, assocLite, events, setTab, 
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {orgs.map((o,i)=>(
               <div key={o.id} onClick={()=>openEntity&&openEntity(o.id)}
-                style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
                 onMouseEnter={e=>e.currentTarget.style.background='var(--background)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                 <EntAvatar ent={o} size={28} square/>
                 <div style={{flex:1,minWidth:0}}>
@@ -515,7 +515,7 @@ function IdentitySection({D, flash}){
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {D.docs.map((d,i)=>(
               <div key={i} onClick={()=>d.scan&&flash&&flash('Opening scan '+d.exhibit+' ↗')}
-                style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:d.scan?'pointer':'default',borderRadius:8,transition:'.12s'}}
+                style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:d.scan?'pointer':'default',borderRadius:8,transition:'.12s'}}
                 onMouseEnter={e=>{if(d.scan)e.currentTarget.style.background='var(--background)';}} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                 <PassportThumb doc={d}/>
                 <div style={{flex:1,minWidth:0}}>
@@ -523,7 +523,7 @@ function IdentitySection({D, flash}){
                   <div className="muted" style={{fontSize:'var(--text-xs)',fontFamily:'ui-monospace,Menlo,monospace'}}>{d.value} · {d.exhibit}</div>
                 </div>
                 <StatusChip label={d.status} color={d.statusColor}/>
-                {d.scan && <button className="btn btn-secondary btn-sm" onClick={(e)=>{e.stopPropagation();flash&&flash('Opening scan '+d.exhibit+' ↗');}} style={{flex:'none'}}><Icon name="zoom_in" size={13}/>View</button>}
+                {d.scan && <button className="btn btn-secondary" onClick={(e)=>{e.stopPropagation();flash&&flash('Opening scan '+d.exhibit+' ↗');}} style={{flex:'none'}}><Icon name="zoom_in" size={13}/>View</button>}
               </div>
             ))}
           </div>
@@ -594,7 +594,7 @@ function LocationsSection({D, flash}){
       <SectionHead icon="pin_loc" title="Known locations" sub={`${D.addresses.length} sites`}/>
       <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
         {D.addresses.map((a,i)=>(
-          <div key={i} style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3-5)',padding:'var(--space-3-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+          <div key={i} style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3-5)',padding:'var(--space-3-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
             <span style={{width:34,height:34,borderRadius:9,background:withAlpha(a.statusColor,'18'),color:a.statusColor,display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="pin_loc" size={16}/></span>
             <div style={{flex:1,minWidth:0}}>
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
@@ -646,7 +646,7 @@ function FinancialSection({D, openEntity}){
           <SectionHead icon="chart" title="Linked accounts"/>
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {D.accounts.map((a,i)=>(
-              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{a.bank}</div>
                   <div className="muted" style={{fontSize:'var(--text-xs)'}}>{a.type} · <span style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{a.number}</span></div>
@@ -661,7 +661,7 @@ function FinancialSection({D, openEntity}){
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {D.shells.map((sh,i)=>(
               <div key={i} onClick={()=>openEntity&&openEntity(sh.orgId)}
-                style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
                 onMouseEnter={e=>e.currentTarget.style.background='var(--background)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                 <span style={{width:30,height:30,borderRadius:8,background:'var(--background)',border:'1px solid var(--border)',color:'var(--muted-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="collections" size={15}/></span>
                 <div style={{flex:1,minWidth:0}}>
@@ -685,7 +685,7 @@ function FinancialSection({D, openEntity}){
             <span style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)'}}>{w.from}</span>
             <span style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)'}}>{w.to}</span>
             <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{w.amount}</span>
-            <span>{w.flagLabel ? <span className="badge" style={{background:'var(--destructive-subtle)',color:'var(--destructive)',height:19,fontSize:'var(--text-2xs)'}}>{w.flagLabel}</span> : <span className="muted" style={{fontSize:'var(--text-xs)'}}>—</span>}</span>
+            <span>{w.flagLabel ? <span className="pill pill--sm" style={{background:'var(--destructive-subtle)',color:'var(--destructive-hover)'}}>{w.flagLabel}</span> : <span className="muted" style={{fontSize:'var(--text-xs)'}}>—</span>}</span>
             <span><SrcTag type={w.srcType} grade={w.srcGrade}/></span>
           </div>
         ))}
@@ -706,7 +706,7 @@ function CommsSection({D, subjectId, flash}){
           <SectionHead icon="mail" title="Email accounts"/>
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {D.emails.map((e,i)=>(
-              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',fontFamily:'ui-monospace,Menlo,monospace',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{e.addr}</div>
                   <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)'}}>{e.type}</div>
@@ -720,7 +720,7 @@ function CommsSection({D, subjectId, flash}){
           <SectionHead icon="phone" title="Phone numbers"/>
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {D.phones.map((p,i)=>(
-              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',fontFamily:'ui-monospace,Menlo,monospace'}}>{p.num}</div>
                   <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-0-5)'}}>{p.type} · last {p.lastSeen}</div>
@@ -735,7 +735,7 @@ function CommsSection({D, subjectId, flash}){
         <SectionHead icon="message" title="Intercept log"/>
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
           {D.commsLog.map((c,i)=>(
-            <div key={i} style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+            <div key={i} style={{display:'flex',alignItems:'flex-start',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
               <span style={{width:30,height:30,borderRadius:8,background:withAlpha(c.color,'18'),color:c.color,display:'flex',alignItems:'center',justifyContent:'center',flex:'none',fontSize:10,fontWeight:'var(--weight-semibold)'}}>{c.kind.slice(0,3).toUpperCase()}</span>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',lineHeight:1.5}}>{c.summary}</div>
@@ -749,9 +749,9 @@ function CommsSection({D, subjectId, flash}){
                         <TrText lang={c.orig.lang} style={{fontSize:'var(--text-sm)'}}>{c.orig.text}</TrText>
                       </div>
                       {req ? <TrSourceStatus req={req}/> :
-                        <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2)'}}
+                        <button className="btn btn-secondary" style={{marginTop:'var(--space-2)'}}
                           onClick={()=>setSending({key, kind:c.kind==='Voice'?'Voice note':c.kind, title:c.kind+' · '+c.time, lang:c.orig.lang, text:c.orig.text, subj:subjectId, caseId})}>
-                          <Icon name="translate" size={14}/>Send to translator
+                          <Icon name="send" size={14}/>Send to translator
                         </button>}
                     </div>
                   );
@@ -818,7 +818,7 @@ function TimelineSection({D}){
             <div style={{flex:1,minWidth:0,paddingBottom:i<arr.length-1?18:0}}>
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                 <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{t.title}</span>
-                <span className="badge" style={{background:withAlpha(t.color,'18'),color:t.color,height:18,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.03em'}}>{t.tag}</span>
+                <span className="attr attr--sm">{t.tag}</span>
                 <span className="muted" style={{fontSize:'var(--text-xs)',marginLeft:'auto'}}>{t.dateLabel}</span>
               </div>
               <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1)',lineHeight:1.45}}>{t.detail}</div>
@@ -854,7 +854,7 @@ function EvidenceSection({D, flash}){
               </div>
               <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',lineHeight:1.4}}>{e.title}</div>
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',flexWrap:'wrap'}}>
-                <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)',height:18,fontSize:'var(--text-2xs)'}}>{e.kind}</span>
+                <span className="attr attr--sm">{e.kind}</span>
                 <SrcTag type={e.srcType} grade={e.srcGrade}/>
               </div>
               <div className="muted" style={{fontSize:'var(--text-xs)'}}>{e.date} · {e.custody}</div>
@@ -874,7 +874,7 @@ function AssetsSection({D, flash}){
         <SectionHead icon="route" title="Vehicles" sub={`${D.vehicles.length} associated`}/>
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
           {D.vehicles.map((v,i)=>(
-            <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+            <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
               <span style={{width:38,height:38,borderRadius:9,background:'var(--background)',border:'1px solid var(--border)',color:'var(--muted-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="route" size={18}/></span>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{v.make}</div>
@@ -893,7 +893,7 @@ function AssetsSection({D, flash}){
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
           {D.devices.map((d,i)=>(
             <div key={i} onClick={()=>flash&&flash('Opening device '+d.exhibit+' ↗')}
-              style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+              style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
               onMouseEnter={e=>e.currentTarget.style.background='var(--background)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
               <span style={{width:36,height:36,borderRadius:9,background:'var(--background)',border:'1px solid var(--border)',color:'var(--muted-foreground)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}><Icon name="phone" size={17}/></span>
               <div style={{flex:1,minWidth:0}}>
@@ -966,7 +966,7 @@ function PatternOfLifeSection({D}){
           ))}
           <div className="eyebrow" style={{margin:'var(--space-4) 0 var(--space-2-5)'}}>Fused sources</div>
           <div style={{display:'flex',gap:'var(--space-2)',flexWrap:'wrap'}}>
-            {P.sources.map(s=><span key={s} className="badge" style={{background:'var(--background)',color:'var(--secondary-foreground)',border:'1px solid var(--border)',height:24}}>{s}</span>)}
+            {P.sources.map(s=><span key={s} className="attr">{s}</span>)}
           </div>
         </div>
       </div>
@@ -1037,7 +1037,7 @@ function CoTravelSection({D, openEntity}){
                     <div style={{flex:1,minWidth:0}}>
                       <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',flexWrap:'wrap'}}>
                         <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{ent.name}</span>
-                        <span className="badge" style={{background:bm.bg,color:bm.color,height:18,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)'}}>{ct.band}</span>
+                        <span className="attr attr--sm attr--tone" style={{color:bm.color}}>{ct.band}</span>
                       </div>
                       <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)',fontFamily:'ui-monospace,Menlo,monospace'}}>{ct.id} · {ct.events} shared events · last {ct.last}</div>
                     </div>
@@ -1066,7 +1066,7 @@ function CoTravelSection({D, openEntity}){
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}><span style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{selEnt.name}</span><RiskBadge risk={selEnt.risk} sm/></div>
               <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)'}}>Co-located on {sel.coWith} ({sel.corr}%)</div>
             </div>
-            <button className="btn btn-secondary btn-sm" onClick={()=>openEntity&&openEntity(sel.id)} style={{flex:'none'}}>Open<Icon name="chevron_right" size={14}/></button>
+            <button className="btn btn-secondary" onClick={()=>openEntity&&openEntity(sel.id)} style={{flex:'none'}}>Open<Icon name="chevron_right" size={14}/></button>
           </div>
           {sel.note && <div style={{margin:'var(--space-3-5) var(--space-5) 0',padding:'var(--space-2-5) var(--space-3-5)',background:'var(--warning-subtle)',border:'1px solid #EBD9B8',borderRadius:8,fontSize:'var(--text-xs)',color:'#8A6312',lineHeight:1.4}}>{sel.note}</div>}
           <div style={{padding:'var(--space-4) var(--space-5) var(--space-1-5)'}}>
@@ -1090,7 +1090,7 @@ function CoTravelSection({D, openEntity}){
                   {i<sel.timeline.length-1 && <span style={{flex:1,width:2,background:'var(--border)',marginTop:'var(--space-1)',minHeight:14}}></span>}
                 </div>
                 <div style={{flex:1,minWidth:0}}>
-                  <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',flexWrap:'wrap'}}><span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{t.place}</span><span className="badge" style={{background:withAlpha((CO_SIG[t.type]||'var(--neutral-400)'),'1a'),color:CO_SIG[t.type]||'var(--neutral-400)',height:17,fontSize:'var(--text-2xs)'}}>{t.type}</span></div>
+                  <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',flexWrap:'wrap'}}><span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{t.place}</span><span className="attr attr--sm">{t.type}</span></div>
                   <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)'}}>{t.source} · {t.delta}</div>
                 </div>
               </div>
@@ -1113,7 +1113,7 @@ function CasesSection({D}){
             <div style={{flex:1,minWidth:0}}>
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}>
                 <span style={{fontSize:'var(--text-xs)',fontFamily:'ui-monospace,Menlo,monospace',color:'var(--muted-foreground)',fontWeight:'var(--weight-semibold)'}}>CASE {c.id}</span>
-                {c.role==='Primary subject' && <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:17,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',letterSpacing:'.05em'}}>PRIMARY</span>}
+                {c.role==='Primary subject' && <span className="attr attr--sm">PRIMARY</span>}
               </div>
               <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',marginTop:'var(--space-2)',letterSpacing:'-.01em'}}>{c.name}</div>
               <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)'}}>{c.role} · {c.opened}</div>
@@ -1126,7 +1126,7 @@ function CasesSection({D}){
         <SectionHead icon="link" title="Cross-case overlap"/>
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
           {D.crossOverlap.map((co,i)=>(
-            <div key={i} style={{padding:'var(--space-3-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+            <div key={i} style={{padding:'var(--space-3-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
               <div style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--accent)',fontFamily:'ui-monospace,Menlo,monospace'}}>↔ CASE {co.caseId}</div>
               <div style={{fontSize:'var(--text-sm)',color:'var(--foreground)',fontWeight:'var(--weight-medium)',marginTop:'var(--space-2)'}}>{co.detail}</div>
               <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)'}}>{co.extra}</div>
@@ -1155,7 +1155,7 @@ function TaskingSection({D, flash}){
           <SectionHead icon="check_square" title="Open leads & tasks" sub={`${D.tasks.length} items`}/>
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {D.tasks.map((t,i)=>(
-              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
                 <span style={{width:9,height:9,borderRadius:'50%',flex:'none',background:t.statusColor}}></span>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--foreground)'}}>{t.title}</div>
@@ -1171,11 +1171,11 @@ function TaskingSection({D, flash}){
           <textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Add an analyst note…"
             style={{width:'100%',minHeight:62,resize:'vertical',border:'1px solid var(--border-strong)',borderRadius:8,padding:'var(--space-3) var(--space-3-5)',fontSize:'var(--text-sm)',lineHeight:1.5,fontFamily:'inherit',color:'var(--foreground)',outline:'none',boxSizing:'border-box'}}/>
           <div style={{display:'flex',justifyContent:'flex-end',marginTop:'var(--space-2-5)'}}>
-            <button className="btn btn-primary btn-sm" onClick={post} disabled={!draft.trim()} style={draft.trim()?{}:{opacity:.5,pointerEvents:'none'}}>Post note</button>
+            <button className="btn btn-primary" onClick={post} disabled={!draft.trim()} style={draft.trim()?{}:{opacity:.5,pointerEvents:'none'}}><Icon name="send" size={15}/>Post note</button>
           </div>
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)',marginTop:'var(--space-2)'}}>
             {notes.map((n,i)=>(
-              <div key={i} style={{display:'flex',gap:'var(--space-3-5)',padding:'var(--space-3-5) var(--space-2)',margin:'0 -8px',borderTop:'1px solid var(--border)'}}>
+              <div key={i} style={{display:'flex',gap:'var(--space-3-5)',padding:'var(--space-3-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:'1px solid var(--border)'}}>
                 <span style={{width:32,height:32,flex:'none',borderRadius:'50%',background:n.mine?'var(--accent)':'var(--secondary-foreground)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)'}}>{ini(n.who)}</span>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)'}}><span style={{fontSize:'var(--text-xs)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{n.who}</span><span className="muted" style={{fontSize:'var(--text-xs)',fontFamily:'ui-monospace,Menlo,monospace'}}>{n.time}</span></div>
@@ -1190,7 +1190,7 @@ function TaskingSection({D, flash}){
         <SectionHead icon="users" title="Assigned team"/>
         <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
           {D.team.map((tm,i)=>(
-            <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+            <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3-5)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
               <span className="av" data-person={tm.key} style={{width:38,height:38,fontSize:12,fontWeight:'var(--weight-semibold)'}}>{tm.initials}</span>
               <div><div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{tm.name}</div><div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)'}}>{tm.role}</div></div>
             </div>
@@ -1234,7 +1234,7 @@ function OrgProfile({id, setPage, openEntity, flash}){
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {people.map((p,i)=>(
               <div key={p.id} onClick={()=>openEntity&&openEntity(p.id)}
-                style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
+                style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-2-5) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0,cursor:'pointer',borderRadius:8,transition:'.12s'}}
                 onMouseEnter={e=>e.currentTarget.style.background='var(--background)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
                 <EntAvatar ent={p} size={34}/>
                 <div style={{flex:1,minWidth:0}}>
@@ -1253,7 +1253,7 @@ function OrgProfile({id, setPage, openEntity, flash}){
           <SectionHead icon="chart" title="Accounts"/>
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {o.accounts.map((a,i)=>(
-              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{a.bank}</div>
                   <div className="muted" style={{fontSize:'var(--text-xs)',fontFamily:'ui-monospace,Menlo,monospace'}}>{a.num}</div>
@@ -1269,11 +1269,11 @@ function OrgProfile({id, setPage, openEntity, flash}){
           <SectionHead icon="chart" title="Financial flows"/>
           <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
             {o.flows.map((fl,i)=>(
-              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 -8px',borderTop:i?'1px solid var(--border)':0}}>
+              <div key={i} style={{display:'flex',alignItems:'center',gap:'var(--space-3)',padding:'var(--space-3) var(--space-2)',margin:'0 calc(-1 * var(--space-2))',borderTop:i?'1px solid var(--border)':0}}>
                 <span style={{fontSize:'var(--text-xs)',color:'var(--muted-foreground)',width:60,flex:'none',fontWeight:'var(--weight-medium)'}}>{fl.date}</span>
                 <span style={{flex:1,fontSize:'var(--text-sm)',color:'var(--secondary-foreground)'}}>{fl.cp}</span>
                 <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{fl.amount}</span>
-                {fl.flag && <span className="badge" style={{background:'var(--destructive-subtle)',color:'var(--destructive)',height:19,fontSize:'var(--text-2xs)'}}>{fl.flag}</span>}
+                {fl.flag && <span className="pill pill--sm" style={{background:'var(--destructive-subtle)',color:'var(--destructive-hover)'}}>{fl.flag}</span>}
               </div>
             ))}
           </div>
@@ -1325,7 +1325,7 @@ function OrgProfile({id, setPage, openEntity, flash}){
                 </div>
               </div>
             </div>
-            <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Generating entity report…')}><Icon name="file" size={15}/>Report</button>
+            <button className="btn btn-secondary" onClick={()=>flash&&flash('Generating entity report…')}><Icon name="file" size={15}/>Report</button>
           </div>
         </div>
       </div>

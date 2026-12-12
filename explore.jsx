@@ -2,11 +2,11 @@
 
 // ---------------- geospatial sample data ----------------
 const GEO_KIND = {
-  report:  {label:'Field Report', icon:'file',   color:'var(--accent)', tint:'var(--accent-subtle)'},
-  imagery: {label:'Imagery',      icon:'image',  color:'var(--success)', tint:'var(--success-subtle)'},
+  report:  {label:'Field Report', icon:'file',   color:'var(--accent-hover)', tint:'var(--accent-subtle)'},
+  imagery: {label:'Imagery',      icon:'image',  color:'var(--success-foreground)', tint:'var(--success-subtle)'},
   signal:  {label:'Signal',       icon:'signal', color:'var(--secondary-foreground)', tint:'var(--secondary)'},
-  sensor:  {label:'Sensor',       icon:'pulse',  color:'var(--brand-gold)', tint:'var(--warning-subtle)'},
-  cable:   {label:'Cable',        icon:'mail',   color:'var(--info)', tint:'var(--info-subtle)'},
+  sensor:  {label:'Sensor',       icon:'pulse',  color:'var(--warning-foreground)', tint:'var(--warning-subtle)'},
+  cable:   {label:'Cable',        icon:'mail',   color:'var(--info-fg)', tint:'var(--info-subtle)'},
 };
 const GEO_TITLES = {
   report:['Port activity summary','Convoy movement note','Checkpoint report','District situation report','Infrastructure status','Patrol debrief','Market sentiment note'],
@@ -15,7 +15,7 @@ const GEO_TITLES = {
   sensor:['Seismic array reading','Acoustic buoy telemetry','Ground sensor trip','Weather station feed','Flow-meter sample'],
   cable:['Station cable — weekly','Liaison message','Coordination cable','Advisory cable'],
 };
-const GEO_CLS = {U:{label:'U',color:'var(--muted-foreground)',tint:'var(--secondary)'}, CUI:{label:'CUI',color:'var(--accent)',tint:'var(--accent-subtle)'}, S:{label:'S',color:'var(--destructive)',tint:'var(--destructive-subtle)'}};
+const GEO_CLS = {U:{label:'U',color:'var(--secondary-foreground)',tint:'var(--secondary)'}, CUI:{label:'CUI',color:'var(--accent-hover)',tint:'var(--accent-subtle)'}, S:{label:'S',color:'var(--destructive-hover)',tint:'var(--destructive-subtle)'}};
 const VBW = 1000, VBH = 620;
 
 function _mulberry(seed){ return function(){ let t=seed+=0x6D2B79F5; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -130,9 +130,9 @@ function SearchesBoard({onSearch, flash}){
     setSubs(list=>[{id:sv.id, name:sv.name, query:sv.query, meta:'Daily · 9:00 AM · '+sv.files+' files', fresh:0}, ...list]);
     flash && flash('Subscribed · '+sv.name);
   }
-  const titleSt = {fontSize:13.5,fontWeight:600,color:'var(--foreground)',lineHeight:1.4};
-  const metaSt = {fontSize:11.5,color:'var(--muted-foreground)',marginTop:4};
-  const qSt = {fontSize:12,color:'var(--secondary-foreground)',fontFamily:'var(--font-mono)',marginTop:3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'};
+  const titleSt = {fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',lineHeight:1.4};
+  const metaSt = {fontSize:'var(--text-xs)',color:'var(--muted-foreground)',marginTop:'var(--space-1)'};
+  const qSt = {fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',fontFamily:'var(--font-mono)',marginTop:'var(--space-0-5)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'};
   return (
     <div className="cq-3col" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'var(--space-6)',alignItems:'start'}}>
       <SearchCol title="Recent" count={RECENT_SEARCHES.length} meta="Last run">
@@ -144,7 +144,7 @@ function SearchesBoard({onSearch, flash}){
         ))}
       </SearchCol>
       <SearchCol title="Saved" count={saved.length} meta="Not subscribed">
-        {saved.length===0 && <div className="muted" style={{fontSize:'var(--text-sm)',padding:'var(--space-1-5) var(--space-0-5)'}}>No saved searches. Save one from the results page.</div>}
+        {saved.length===0 && <EmptyState size="sm" title="No saved searches. Save one from the results page."/>}
         {saved.map(sv=>(
           <div key={sv.id} className="card" style={{padding:'var(--space-3) var(--space-3-5)',boxShadow:'var(--shadow-sm)'}}>
             <button onClick={()=>onSearch&&onSearch(sv.query)} style={{display:'block',width:'100%',textAlign:'left',border:0,background:'transparent',padding:0,cursor:'pointer',fontFamily:'inherit'}}>
@@ -152,7 +152,7 @@ function SearchesBoard({onSearch, flash}){
               <div style={qSt}>{sv.query}</div>
               <div style={metaSt}>{sv.files} files · {sv.when}</div>
             </button>
-            <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-2-5)'}} onClick={()=>subscribe(sv)}><Icon name="bell" size={14}/>Subscribe</button>
+            <button className="btn btn-secondary" style={{marginTop:'var(--space-2-5)'}} onClick={()=>subscribe(sv)}><Icon name="bell" size={14}/>Subscribe</button>
           </div>
         ))}
       </SearchCol>
@@ -161,7 +161,7 @@ function SearchesBoard({onSearch, flash}){
           <SearchCard key={s.id} onClick={()=>onSearch&&onSearch(s.name)}>
             <div style={{display:'flex',alignItems:'flex-start',gap:'var(--space-2-5)'}}>
               <div style={{...titleSt,flex:1,minWidth:0}}>{s.name}</div>
-              {s.fresh>0 && <span className="badge" style={{background:'var(--accent)',color:'#fff',height:20,fontSize:'var(--text-2xs)',fontWeight:'var(--weight-semibold)',flex:'none'}}>+{s.fresh} new</span>}
+              {s.fresh>0 && <span className="pill pill--sm" style={{background:'var(--accent)',color:'#fff',flex:'none'}}>+{s.fresh} new</span>}
             </div>
             <div style={qSt}>{s.query}</div>
             <div style={metaSt}>{s.meta}</div>
@@ -258,7 +258,7 @@ function MapSearch({flash, setPage}){
           style={mode!=='idle'?{}:{borderColor:'var(--border-strong)'}}>
           <Icon name="polygon" size={16}/>{mode==='idle'?'Draw area':'Redraw'}
         </button>
-        <button onClick={clear} className="btn btn-ghost btn-sm" disabled={!pts.length}
+        <button onClick={clear} className="btn btn-ghost" disabled={!pts.length}
           style={{opacity:pts.length?1:.45,pointerEvents:pts.length?'auto':'none',border:'1px solid var(--border-strong)'}}>
           <Icon name="trash" size={14}/>Clear
         </button>
@@ -371,7 +371,7 @@ function MapSearch({flash, setPage}){
                 <span style={{width:42,height:42,borderRadius:11,background:'var(--accent-subtle)',color:'var(--accent)',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><Icon name="polygon" size={21}/></span>
                 <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',marginTop:'var(--space-3)'}}>Query by area</div>
                 <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1)',lineHeight:1.5}}>Draw a polygon to return every geotagged item that falls inside it.</div>
-                <button className="btn btn-primary btn-sm" style={{marginTop:'var(--space-3-5)'}} onClick={start}><Icon name="polygon" size={14}/>Draw area</button>
+                <button className="btn btn-primary" style={{marginTop:'var(--space-3-5)'}} onClick={start}><Icon name="polygon" size={14}/>Draw area</button>
               </div>
             </div>
           )}
@@ -420,7 +420,7 @@ function MapSearch({flash, setPage}){
                 <div style={{textAlign:'center',padding:'var(--space-6) var(--space-2)'}}>
                   <span style={{width:38,height:38,borderRadius:10,background:'var(--background)',color:'var(--ink-4)',display:'inline-flex',alignItems:'center',justifyContent:'center',border:'1px solid var(--border)'}}><Icon name="search" size={18}/></span>
                   <div style={{fontSize:'var(--text-sm)',color:'var(--muted-foreground)',marginTop:'var(--space-2-5)',fontWeight:'var(--weight-medium)'}}>No geotagged items in this area.</div>
-                  <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-3)'}} onClick={start}>Redraw area</button>
+                  <button className="btn btn-secondary" style={{marginTop:'var(--space-3)'}} onClick={start}><Icon name="polygon" size={15}/>Redraw area</button>
                 </div>
               ) : (
                 <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)'}}>
@@ -441,7 +441,7 @@ function MapSearch({flash, setPage}){
                             <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>{g.time}
                           </div>
                         </div>
-                        <span className="badge" style={{background:c.tint,color:c.color,height:19,flex:'none',alignSelf:'flex-start'}}>{c.label}</span>
+                        <span className="attr attr--sm attr--tone" style={{color:c.color,flex:'none',alignSelf:'flex-start'}}>{c.label}</span>
                       </div>
                     );
                   })}
@@ -449,8 +449,8 @@ function MapSearch({flash, setPage}){
               )}
               {inside.length>0 && (
                 <div style={{display:'flex',gap:'var(--space-2)',marginTop:'var(--space-3-5)',paddingTop:'var(--space-3-5)',borderTop:'1px solid var(--border)'}}>
-                  <button className="btn btn-primary btn-sm" style={{flex:1}} onClick={()=>flash&&flash(`${inside.length} items added to a new collection`)}><Icon name="download" size={14}/>Export {inside.length}</button>
-                  <button className="btn btn-secondary btn-sm" onClick={saveArea}><Icon name="bookmark" size={14}/>Save</button>
+                  <button className="btn btn-primary" style={{flex:1}} onClick={()=>flash&&flash(`${inside.length} items added to a new collection`)}><Icon name="download" size={14}/>Export {inside.length}</button>
+                  <button className="btn btn-secondary" onClick={saveArea}><Icon name="save" size={15}/>Save</button>
                 </div>
               )}
             </div>
@@ -468,7 +468,7 @@ function MapSearch({flash, setPage}){
               </div>
               <span style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--muted-foreground)'}}>{saved.length}</span>
             </div>
-            <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)',maxHeight:268,overflowY:'auto',margin:'0 -8px'}}>
+            <div style={{display:'flex',flexDirection:'column',gap:'var(--space-0-5)',maxHeight:268,overflowY:'auto',margin:'0 calc(-1 * var(--space-2))'}}>
               {saved.map((a,i)=>{
                 const n=GEO.filter(g=>active[g.kind]&&pointInPoly(g,a.pts)).length;
                 return (
@@ -484,7 +484,7 @@ function MapSearch({flash, setPage}){
                         <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>{a.when}
                       </div>
                     </div>
-                    <span className="badge" style={{background:'var(--accent-subtle)',color:'var(--accent)',height:19,flex:'none'}}>{n}</span>
+                    <span className="pill pill--sm" style={{background:'var(--accent-subtle)',color:'var(--accent-hover)',flex:'none'}}>{n}</span>
                   </div>
                 );
               })}
@@ -499,11 +499,11 @@ function MapSearch({flash, setPage}){
 // ===================== Subscription searches =====================
 // Saved searches that auto-run on a schedule and surface NEW matches.
 const SUB_KIND = {
-  doc:    {icon:'file',  color:'var(--accent)', tint:'var(--accent-subtle)', label:'Document'},
-  image:  {icon:'image', color:'var(--success)', tint:'var(--success-subtle)', label:'Image'},
-  video:  {icon:'video', color:'var(--brand-gold)', tint:'var(--warning-subtle)', label:'Video'},
+  doc:    {icon:'file',  color:'var(--accent-hover)', tint:'var(--accent-subtle)', label:'Document'},
+  image:  {icon:'image', color:'var(--success-foreground)', tint:'var(--success-subtle)', label:'Image'},
+  video:  {icon:'video', color:'var(--warning-foreground)', tint:'var(--warning-subtle)', label:'Video'},
   mail:   {icon:'mail',  color:'var(--secondary-foreground)', tint:'var(--secondary)', label:'Email'},
-  sheet:  {icon:'sheet',  color:'var(--success)', tint:'var(--success-subtle)', label:'Spreadsheet'},
+  sheet:  {icon:'sheet',  color:'var(--success-foreground)', tint:'var(--success-subtle)', label:'Spreadsheet'},
   device: {icon:'phone', color:'var(--primary)', tint:'var(--primary-tint)', label:'Device'},
 };
 const SUB_SEARCHES = [
@@ -572,7 +572,7 @@ function NewSubscriptionModal({onClose, onCreate, prefill}){
       scope:scope.slice(), total:0, results:[] });
     onClose();
   }
-  const inputStyle={width:'100%',height:40,border:'1px solid var(--border-strong)',borderRadius:9,padding:'0 13px',fontSize:14,fontFamily:'inherit',outline:'none'};
+  const inputStyle={width:'100%',height:40,border:'1px solid var(--border-strong)',borderRadius:9,padding:'0 var(--space-3)',fontSize:14,fontFamily:'inherit',outline:'none'};
   return (
     <Dialog onClose={onClose} size="md" label="New subscription" panelStyle={{maxHeight:'84vh'}}>
         <div style={{padding:'var(--space-5) var(--space-6)',borderBottom:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'space-between',flex:'none'}}>
@@ -583,7 +583,7 @@ function NewSubscriptionModal({onClose, onCreate, prefill}){
               <div className="muted" style={{fontSize:'var(--text-xs)'}}>Save a search and get alerted when new matches land</div>
             </div>
           </div>
-          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon btn-sm" onClick={onClose}><Icon name="x" size={17}/></button>
+          <button aria-label="Close" title="Close" className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={17}/></button>
         </div>
         <div style={{padding:'var(--space-5) var(--space-6)',display:'flex',flexDirection:'column',gap:'var(--space-5)',overflowY:'auto'}}>
           <div>
@@ -605,14 +605,14 @@ function NewSubscriptionModal({onClose, onCreate, prefill}){
             <label className="field-label">Search within</label>
             <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>{SUB_SCOPES.map(sc=>{
               const on=scope.includes(sc);
-              return <button key={sc} onClick={()=>toggleScope(sc)} className={'chip'+(on?' on':'')} style={{height:30}}>{on&&<Icon name="check" size={13} sw={2.6}/>}{sc}</button>;
+              return <button key={sc} onClick={()=>toggleScope(sc)} aria-pressed={on} className={'chip'+(on?' on':'')}>{sc}</button>;
             })}</div>
           </div>
           <div>
             <label className="field-label">Run schedule</label>
             <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>{SUB_CADENCES.map(c=>(
-              <button key={c.id} onClick={()=>setCadence(c.id)} className={'chip'+(cadence===c.id?' on':'')} style={{height:30}}>
-                {c.id==='Realtime'&&<span style={{width:6,height:6,borderRadius:'50%',background:cadence===c.id?'var(--success)':'var(--ink-4)'}}></span>}{c.label}
+              <button key={c.id} onClick={()=>setCadence(c.id)} aria-pressed={cadence===c.id} className={'chip'+(cadence===c.id?' on':'')}>
+                {c.label}
               </button>
             ))}</div>
             <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-2)',display:'flex',alignItems:'center',gap:'var(--space-1-5)'}}><Icon name="history" size={13} style={{color:'var(--ink-4)'}}/>{cad.note}.</div>
@@ -621,7 +621,7 @@ function NewSubscriptionModal({onClose, onCreate, prefill}){
             <label className="field-label">Notify me by</label>
             <div style={{display:'flex',gap:'var(--space-1-5)',flexWrap:'wrap'}}>{['In-app','Email'].map(n=>{
               const on=notify.includes(n);
-              return <button key={n} onClick={()=>toggle(notify,setNotify,n)} className="badge" style={{cursor:'pointer',border:'1px solid',borderColor:on?'var(--accent)':'var(--border-strong)',background:on?'var(--accent-subtle)':'#fff',color:on?'var(--accent)':'var(--muted-foreground)',height:28,gap:'var(--space-1-5)'}}><Icon name={n==='Email'?'mail':'bell'} size={13}/>{n}</button>;
+              return <button key={n} onClick={()=>toggle(notify,setNotify,n)} aria-pressed={on} className={'chip'+(on?' on':'')}>{n}</button>;
             })}</div>
           </div>
         </div>
@@ -661,7 +661,7 @@ function SubscriptionSearches({flash, setPage, onSearch}){
           </div>
         </div>
         <div style={{flex:1}}></div>
-        <button className="btn btn-primary btn-sm" onClick={()=>setShowNew(true)}><Icon name="plus" size={15} sw={2.2}/>New subscription</button>
+        <button className="btn btn-primary" onClick={()=>setShowNew(true)}><Icon name="plus" size={15} sw={2.2}/>New subscription</button>
       </div>
       {showNew && <NewSubscriptionModal onClose={()=>setShowNew(false)} onCreate={createSub}/>}
 
@@ -714,12 +714,12 @@ function SubscriptionSearches({flash, setPage, onSearch}){
                     <span style={{whiteSpace:'nowrap'}}>Last run {sel.last}</span>
                     <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)',flex:'none'}}></span>
                     <span style={{whiteSpace:'nowrap'}}>{sel.total} total matches</span>
-                    <span style={{display:'inline-flex',gap:'var(--space-1-5)',marginLeft:'var(--space-0-5)'}}>{sel.scope.map((sc)=><span key={sc} className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)',height:18,fontSize:'var(--text-2xs)',whiteSpace:'nowrap'}}>{sc}</span>)}</span>
+                    <span style={{display:'inline-flex',gap:'var(--space-1-5)',marginLeft:'var(--space-0-5)'}}>{sel.scope.map((sc)=><span key={sc} className="attr attr--sm" style={{whiteSpace:'nowrap'}}>{sc}</span>)}</span>
                   </div>
                 </div>
                 <div style={{display:'flex',gap:'var(--space-2)',flex:'none'}}>
-                  {selNew>0 && <button className="btn btn-secondary btn-sm" onClick={()=>markRead(sel.id)}><Icon name="check" size={14}/>Mark read</button>}
-                  <button className="btn btn-primary btn-sm" onClick={()=>openInSearch(sel)}><Icon name="search" size={14}/>Open in Search</button>
+                  {selNew>0 && <button className="btn btn-secondary" onClick={()=>markRead(sel.id)}><Icon name="check" size={14}/>Mark read</button>}
+                  <button className="btn btn-primary" onClick={()=>openInSearch(sel)}><Icon name="search" size={14}/>Open in Search</button>
                 </div>
               </div>
               <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginTop:'var(--space-3-5)',fontFamily:'ui-monospace,Menlo,monospace',fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',
@@ -735,7 +735,7 @@ function SubscriptionSearches({flash, setPage, onSearch}){
                   <span style={{width:44,height:44,borderRadius:12,background:'var(--accent-subtle)',color:'var(--accent)',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><Icon name="bell" size={22}/></span>
                   <div style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',marginTop:'var(--space-3)'}}>Watching for matches</div>
                   <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1)',maxWidth:340,marginLeft:'auto',marginRight:'auto',lineHeight:1.5}}>This subscription is live. New results will appear here as they arrive{sel.cadence==='Realtime'?' in real time':' on the '+sel.cadence.toLowerCase()+' run'}.</div>
-                  <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-4)'}} onClick={()=>openInSearch(sel)}><Icon name="search" size={14}/>Run it now in Search</button>
+                  <button className="btn btn-secondary" style={{marginTop:'var(--space-4)'}} onClick={()=>openInSearch(sel)}><Icon name="search" size={14}/>Run it now in Search</button>
                 </div>
               )}
               {selNew>0 && (
@@ -770,7 +770,7 @@ function SubscriptionSearches({flash, setPage, onSearch}){
                         </div>
                         <div style={{fontSize:'var(--text-xs)',color:'var(--secondary-foreground)',lineHeight:1.45,marginTop:'var(--space-1)',display:'-webkit-box',WebkitLineClamp:1,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{r.snippet}</div>
                         <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)',marginTop:'var(--space-1-5)',fontSize:'var(--text-xs)',color:'var(--muted-foreground)'}}>
-                          <span className="badge" style={{background:'var(--background)',color:'var(--muted-foreground)',border:'1px solid var(--border)',height:17,fontSize:'var(--text-2xs)'}}>{v.label}</span>
+                          <span className="attr attr--sm">{v.label}</span>
                           <Avatar id={r.who} size={15}/>{PEOPLE[r.who].name.split(' ')[0]}
                           <span style={{width:3,height:3,borderRadius:'50%',background:'var(--ink-4)'}}></span>{r.time} ago
                         </div>

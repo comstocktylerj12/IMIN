@@ -1,6 +1,13 @@
 // app.jsx — root, routing, shared task state + AI agent integration
 function App(){
-  const [page, setPage] = React.useState(() => ((window.IMIN_PREFS||{}).startPage) || 'dashboard');
+  // #transversion opens the tool straight away (used by "Open Transversion in a new tab")
+  const [tvDeep, setTvDeep] = React.useState(() => location.hash === '#transversion');
+  // D-056: request drawer (from any request row) and the full request page
+  const [reqDrawer, setReqDrawer] = React.useState(null);      // {id, focus}
+  const [reqPageId, setReqPageId] = React.useState(() => location.hash.startsWith('#req-') ? location.hash.slice(5) : null);
+  window.__openRequest = (id, o) => setReqDrawer({ id, focus: o && o.focus });
+  const [page, setPage] = React.useState(() => location.hash === '#transversion' ? 'tools' : location.hash.startsWith('#req-') ? 'request' : ((window.IMIN_PREFS||{}).startPage) || 'dashboard');
+  window.__openRequestPage = (id) => { window.__reqBack = page === 'request' ? (window.__reqBack || 'dashboard') : page; setReqPageId(id); setPage('request'); };
   const [tasks, setTasks] = React.useState(TASKS);
   const [selectedTask, setSelectedTask] = React.useState(null);
   const [creating, setCreating] = React.useState(false);
@@ -20,12 +27,14 @@ function App(){
   const [newReq, setNewReq] = React.useState(false);         // "New request" chooser
   const [kickoff, setKickoff] = React.useState(null);        // {agentId, prefill}
   // Ask Donovan: docked right panel, stays open across pages, resizable (width remembered)
-  const [donovan, setDonovan] = React.useState(()=>{ try{ return localStorage.getItem('imin_donovan_open')==='1'; }catch(e){ return false; } });
+  // D-078: closed when the app opens (the package viewer opens it for itself); only its width is remembered
+  const [donovan, setDonovan] = React.useState(false);
   const [donovanW, setDonovanW] = React.useState(()=>{ try{ return Math.max(320,Math.min(640,+localStorage.getItem('imin_donovan_w')||400)); }catch(e){ return 400; } });
   const [vw, setVw] = React.useState(window.innerWidth);
   React.useEffect(()=>{ const r=()=>setVw(window.innerWidth); window.addEventListener('resize',r); return ()=>window.removeEventListener('resize',r); },[]);
-  React.useEffect(()=>{ try{ localStorage.setItem('imin_donovan_open', donovan?'1':'0'); localStorage.setItem('imin_donovan_w', String(donovanW)); }catch(e){} },[donovan, donovanW]);
+  React.useEffect(()=>{ try{ localStorage.setItem('imin_donovan_w', String(donovanW)); }catch(e){} },[donovan, donovanW]);
   function toggleDonovan(v){ setDonovan(o=> typeof v==='boolean' ? v : !o); }
+  React.useEffect(()=>{ window.__donovanOpen = donovan; try{ window.dispatchEvent(new CustomEvent('donovan:open')); }catch(e){} },[donovan]);
   const agentProps = { glyph:t.glyph, framing:t.framing, flat:t.flat, convergence:t.convergence };
 
   function openRun(id){ if(!labActive('agent_fleet')) return; setRunId(id); setPage('agentrun'); }
@@ -117,14 +126,15 @@ function App(){
   if(page==='prep' || (isWorkspaceId(page) && !wsEnabled(page))) body=<WorkspaceOff id={page} setPage={setPage}/>;
   else if(page==='agentrun' && labActive('agent_fleet')) body=<AgentRunDetail runId={runId} setPage={setPage} flash={flash} {...agentProps}/>;
   else if(page==='dashboard') body=<Dashboard setPage={setPage} openTask={openTask} openCreate={openNewRequest} role={dashRole}/>;
-  else if(page==='tasks') body=<TasksPage tasks={tasks} moveTask={moveTask} openTask={openTask} openCreate={openNewRequest} openKickoff={openKickoff} openRun={openRun} flash={flash} {...agentProps}/>;
+  else if(page==='tasks') body=<TasksPage tasks={tasks} moveTask={moveTask} openTask={openTask} openCreate={openNewRequest} openKickoff={openKickoff} openRun={openRun} flash={flash} role={dashRole} {...agentProps}/>;
   else if(page==='metrics') body=<MetricsPage/>;
   else if(page==='tools') body=<ToolsPage setPage={setPage} flash={flash}/>;
   else if(page==='explore') body=<ExplorePage setPage={setPage} openCreate={openNewRequest} flash={flash} onSearch={runSearch} openPerson={openPerson} openDevice={openDevice} openTopic={openTopic} openEntity={openEntity} onAISearch={runAISearch}/>;
   else if(page==='profile') body=<PersonProfile id={profileId} setPage={setPage} openTask={openTask} openDevice={openDevice} flash={flash}/>;
   else if(page==='entity') body=<EntityProfile id={entityId} setPage={setPage} openEntity={openEntity} flash={flash}/>;
   else if(page==='preferences') body=<PreferencesPage setPage={setPage}/>;
-  else if(page==='myprofile') body=<MyProfile setPage={setPage} openTask={openTask} openDevice={openDevice} flash={flash}/>;
+  else if(page==='request') body=<RequestPage id={reqPageId} setPage={setPage}/>;
+  else if(page==='myprofile') body=<MyProfile setPage={setPage} openTask={openTask} openDevice={openDevice} flash={flash} role={dashRole}/>;
   else if(page==='labs') body=<LabsPage setPage={setPage} flash={flash}/>;
   else if(page==='termbase') body=<TermbaseWorkspace setPage={setPage} flash={flash}/>;
   else if(page==='device') body=<DeviceDetail id={deviceId} setPage={setPage} openPerson={openPerson} flash={flash}/>;
@@ -137,7 +147,7 @@ function App(){
   else if(page==='upload') body=<DataUploadWorkspace setPage={setPage} flash={flash}/>;
   else if(page==='search') body=<ResultsPage key={searchQuery} query={searchQuery} setPage={setPage} onSearch={runSearch}/>;
   else if(page==='aisearch' && labActive('ai_search_mode')) body=<AISearchPage query={aiQuery} setPage={setPage} onSearch={runSearch} openEntity={openEntity} flash={flash}/>;
-  else if(page==='review') body=<ReviewQueue setPage={setPage} flash={flash} folderName={window.__reviewFolder} openKickoff={openKickoff} {...agentProps}/>;
+  else if(page==='review') body=<TriageWorkspace setPage={setPage} flash={flash} role={dashRole}/>;
   else if(page==='agentrun') body=<Dashboard setPage={setPage} openTask={openTask} openCreate={openNewRequest} role={dashRole}/>;
   else if(page==='ai-search') body=<AiSearchSoon setPage={setPage}/>;
   else if(page==='aisearch') body=<SearchResults query={aiQuery||searchQuery} setPage={setPage} onSearch={runSearch}/>;
@@ -165,6 +175,9 @@ function App(){
       <ExperimentalGlobal/>
       {/* toast — persistent live region so screen readers announce every message */}
       <div role="status" aria-live="polite" aria-atomic="true" style={{position:'fixed',bottom:26,left:'50%',transform:'translateX(-50%)',zIndex:'var(--z-toast)'}}>
+        {reqDrawer && typeof RequestDrawer!=='undefined' && <RequestDrawer key={reqDrawer.id+(reqDrawer.focus||'')} id={reqDrawer.id} focus={reqDrawer.focus} onClose={()=>setReqDrawer(null)}/>}
+        {tvDeep && typeof TransversionModal!=='undefined' && <TransversionModal flash={flash}
+          onClose={()=>{ setTvDeep(false); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }}/>}
         {toast && (() => {
           const T = {success:{bg:'var(--success)',icon:'check'}, info:{bg:'var(--accent)',icon:'info'},
                      warning:{bg:'var(--warning)',icon:'alert'}, error:{bg:'var(--destructive)',icon:'alert'}}[toast.tone] || {bg:'var(--success)',icon:'check'};

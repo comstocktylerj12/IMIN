@@ -58,7 +58,7 @@ function DeviceDetail({id, setPage, openPerson, flash}){
               <div style={{minWidth:0}}>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                   <h1 style={{fontSize:'var(--text-xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-.03em',margin:0,color:'var(--foreground)'}}>{d.name}</h1>
-                  <span className="badge" style={{background:stt.tint,color:stt.color,height:21,fontWeight:'var(--weight-semibold)'}}><span style={{width:5.5,height:5.5,borderRadius:'50%',background:stt.color}}></span>{stt.label}</span>
+                  <span className="pill" style={{background:stt.tint,color:stt.color}}>{stt.label}</span>
                 </div>
                 <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',marginTop:'var(--space-2)',fontSize:'var(--text-sm)',color:'var(--muted-foreground)',flexWrap:'wrap'}}>
                   <span style={{fontFamily:'ui-monospace,Menlo,monospace',fontWeight:'var(--weight-semibold)',color:'var(--secondary-foreground)'}}>{d.ev}</span>
@@ -71,10 +71,10 @@ function DeviceDetail({id, setPage, openPerson, flash}){
             </div>
             <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:'var(--space-3-5)'}}>
               <div style={{display:'flex',gap:'var(--space-2-5)',flexWrap:'wrap',justifyContent:'flex-end'}}>
-                <button className="btn btn-primary btn-sm" disabled={locked} style={locked?{opacity:.5,pointerEvents:'none'}:{}} onClick={()=>{window.__reviewFolder=d.name;setPage('review');}}><Icon name="files" size={15}/>Browse files</button>
-                <button className="btn btn-secondary btn-sm" onClick={()=>flash&&flash('Preparing export…')}><Icon name="download" size={15}/>Export</button>
+                <button className="btn btn-primary" disabled={locked} style={locked?{opacity:.5,pointerEvents:'none'}:{}} onClick={()=>{window.__reviewFolder=d.name;setPage('review');}}><Icon name="files" size={15}/>Browse files</button>
+                <button className="btn btn-secondary" onClick={()=>flash&&flash('Preparing export…')}><Icon name="download" size={15}/>Export</button>
                 <Menu label="Device actions" width={228}
-                  trigger={({props})=><button {...props} className="btn btn-ghost btn-sm" aria-label="More device actions" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
+                  trigger={({props})=><button {...props} className="btn btn-ghost" aria-label="More device actions" style={{border:'1px solid var(--border-strong)',padding:'0 var(--space-2-5)'}}><Icon name="dots-vertical" size={16}/></button>}
                   items={[
                     {icon:'route', label:'Chain of custody', onSelect:()=>setCocOpen(true)},
                     {icon:'shield_check', label:'Verify integrity', onSelect:()=>flash&&flash('Re‑verifying hash…')},
@@ -142,7 +142,7 @@ function DeviceDetail({id, setPage, openPerson, flash}){
             <span style={{width:52,height:52,borderRadius:14,background:'var(--destructive-subtle)',color:'var(--destructive)',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><Icon name="lock" size={26}/></span>
             <div style={{fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)',marginTop:'var(--space-3-5)'}}>Device is locked</div>
             <div className="muted" style={{fontSize:'var(--text-sm)',marginTop:'var(--space-1-5)',maxWidth:380,margin:'var(--space-1-5) auto 0',lineHeight:1.55}}>This device is encrypted and awaiting passcode unlock before a forensic image can be taken. No content has been extracted yet.</div>
-            <button className="btn btn-secondary btn-sm" style={{marginTop:'var(--space-4)'}} onClick={()=>flash&&flash('Unlock request submitted')}><Icon name="fingerprint" size={15}/>Request unlock</button>
+            <button className="btn btn-secondary" style={{marginTop:'var(--space-4)'}} onClick={()=>flash&&flash('Unlock request submitted')}><Icon name="fingerprint" size={15}/>Request unlock</button>
           </div>
         ) : (
           <DeviceArtifacts device={d} flash={flash}/>
@@ -170,7 +170,7 @@ function DeviceDetail({id, setPage, openPerson, flash}){
                   <div style={{flex:1,paddingBottom:i<steps.length-1?16:0}}>
                     <div style={{display:'flex',alignItems:'center',gap:'var(--space-2-5)',flexWrap:'wrap'}}>
                       <span style={{fontSize:'var(--text-base)',fontWeight:'var(--weight-semibold)',color:'var(--foreground)'}}>{s.label}</span>
-                      {!s.done && <span className="badge" style={{background:'var(--background)',color:'var(--ink-4)',height:18,fontSize:'var(--text-2xs)',border:'1px solid var(--border-strong)'}}>Pending</span>}
+                      {!s.done && <span className="pill pill--sm" style={{background:'var(--secondary)',color:'var(--secondary-foreground)',border:'1px solid var(--border-strong)'}}>Pending</span>}
                       <span className="muted" style={{fontSize:'var(--text-xs)',marginLeft:'auto'}}>{s.when}</span>
                     </div>
                     <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1)'}}>{s.note}</div>
