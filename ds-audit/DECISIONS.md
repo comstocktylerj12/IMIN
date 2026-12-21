@@ -1297,3 +1297,9 @@ Status: Approved (2026-12-21). Tyler: the translation manager's calendar needs a
 Status: Approved (2026-12-21). Tyler: a strange empty strip to the left of the design system's contents.
 - Cause: the reader was capped at 1200px and centred, so in the wide dialog it left a gutter on the left. Now the contents list starts at the dialog's edge, aligned with the tabs, and only the text column is capped (980px) for reading.
 - Also: the "New here? See what's on this page." tip showed on top of open dialogs. It now sits below dialogs and drawers (still above the header).
+
+### D-162 — The welcome modal is a Labs feature, off by default
+Status: Approved (2026-12-21). Tyler: add the welcome modal to Labs and hide it.
+- New Labs feature **Welcome on first visit** (Workspace & Productivity, beta), off by default. Only when someone is enrolled in Labs and switches it on does the four-step welcome open on a first visit (still once, and "Don't show again" still applies).
+- Tutorials are unaffected: Help › Tutorials and the Dashboard's Help center card still open them.
+- The first-visit "What's on this page" tip no longer waits for the welcome when the welcome is off.
