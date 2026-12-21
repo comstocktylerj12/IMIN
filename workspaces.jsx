@@ -90,7 +90,7 @@ function ContentWorkspace({w, setPage, openCreate, flash, onSearch, embed, openP
             {/* D-158: on Content Explorer the search opens with a question and a hint */}
             {embed && <div className="ex-ask">
               <h2 className="ex-ask__q">What are you looking for?</h2>
-              <p className="ex-ask__sub">Topic, name, or keyword.</p>
+              <p className="ex-ask__sub">Search file names and contents, folders, people and devices.</p>
             </div>}
             {/* D-157: the search field is a fully rounded pill; its options sit on the page beneath it */}
             <div data-tour="explore-search" style={{marginTop:embed?0:22,textAlign:'left'}}>
@@ -108,7 +108,7 @@ function ContentWorkspace({w, setPage, openCreate, flash, onSearch, embed, openP
                 </button>}
                 <button aria-label="Search" title="Search" className="btn btn-primary btn-icon ex-search__go" onClick={go}><Icon name="arrow_right" size={17} sw={2.2}/></button>
               </div>
-              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'var(--space-3) var(--space-5) 0'}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'var(--space-3) 0 0'}}>
                 <label style={{display:'flex',alignItems:'center',gap:'var(--space-2)',fontSize:'var(--text-sm)',color:'var(--secondary-foreground)',cursor:'pointer',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
                   <input type="checkbox" defaultChecked style={{accentColor:'var(--primary)',width:14,height:14,flex:'none'}}/>Search within file contents
                 </label>

@@ -9,7 +9,7 @@ const PREF_DEFAULTS = {
   tz: 'auto', openFiles: 'panel', confirmDestructive: true, rememberFilters: true, autosave: true,
   // page
   dashRole: 'investigator', tasksView: 'board', tasksScope: 'mine', exploreLayout: 'grid', resultsPerPage: '50',
-  viewerVersion: 'original', detailsOpen: true, detailsTab: 'meta', leFilter: 'unassigned', triageNext: true, showSummaries: true,
+  viewerVersion: 'original', fullWidth: false, detailsOpen: true, detailsTab: 'meta', leFilter: 'unassigned', triageNext: true, showSummaries: true,
   // notifications
   chInApp: true, chEmail: true, chDesktop: false, sound: false, digest: 'daily', quiet: false, quietFrom: '19:00', quietTo: '07:00',
   ev: { assigned: [true, true], mention: [true, true], req_assigned: [true, false], req_delivered: [true, true], req_due: [true, true], req_hold: [true, true], justification: [true, true], package: [true, true], due: [true, false], agent: [true, false] },
@@ -18,6 +18,8 @@ const PREF_DEFAULTS = {
 };
 function prefsLoad() { try { const s = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (s) return { ...PREF_DEFAULTS, ...s, ev: { ...PREF_DEFAULTS.ev, ...(s.ev || {}) } }; } catch (e) {} return { ...PREF_DEFAULTS }; }
 function prefsApply(p) {
+  // D-159: 'Use full width' makes the wide (overview) pages fluid; narrow pages stay narrow
+  try { document.documentElement.dataset.fullwidth = (p && p.fullWidth) ? '1' : '0'; } catch (e) {}
   const b = document.documentElement;
   b.classList.toggle('pref-compact', p.density === 'compact');
   b.classList.toggle('pref-underline', !!p.underline);
@@ -170,6 +172,9 @@ function PreferencesPage({ setPage }) {
             </PrefRow>
             <PrefRow label="Open files in" desc="A side panel keeps your list in view.">
               <SegControl size="sm" label="Open files in" value={p.openFiles} onChange={(v) => set({ openFiles: v })} options={[['panel', 'Side panel'], ['page', 'Full page']]} />
+            </PrefRow>
+            <PrefRow label="Use full width" desc="Dashboards and lists use the whole screen. Forms stay readable.">
+              <PrefSwitch on={!!p.fullWidth} onChange={(v) => set({ fullWidth: v })} label="Use full width" />
             </PrefRow>
             <PrefRow label="Remember filters" desc="Keep the filters you set on each page between visits.">
               <PrefSwitch on={p.rememberFilters} onChange={(v) => set({ rememberFilters: v })} label="Remember filters" />

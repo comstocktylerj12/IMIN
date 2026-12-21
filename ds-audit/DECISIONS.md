@@ -1271,3 +1271,29 @@ Status: Approved (2026-12-15). Tyler: the Content Explorer search box looks date
 ### D-158 — Content Explorer search opens with a question
 Status: Approved (2026-12-15). Tyler: a text header above the search, "What are you looking for?", with the subtext "Topic, name, or keyword."
 - Centered above the search field: the question (`--text-xl`, semibold, foreground) and the hint (`--text-sm`, secondary text), then the field. Plain text, no gradient, so it doesn't compete with the page title.
+- Update (same day): the question, hint and the options row are **left-aligned to the search field's edge**. The question is bold at `--text-2xl`; the hint sits 2px under it.
+- Update (2026-12-21): the hint now says what the search covers, on one line: "Search file names and contents, folders, people and devices." (It never wraps; if space runs out it ends in …)
+
+### D-159 — Page widths by page type, plus "Use full width"
+Status: Approved (2026-12-21). Tyler: content has one max width on large screens; is that standard? Scoped first: caps are standard but depend on the page's job. Agreed: three widths by page type, a "Use full width" preference that widens overview pages but keeps forms narrow, checked for laptops through 27" monitors (1440/1920/2560).
+- Widths, set per page on the main column (`pw-fluid` / `pw-wide` / `pw-narrow` → `--maxw`), so the PageHeader always matches its content:
+  - **Fluid (no cap)** for work surfaces: Language Support, File Triage, Tasks, Content Explorer results, AI search results, Clearance, Memos, Briefings, Data Upload, and the term base inside a glossary. Side gutters scale (32–48px).
+  - **Wide (1600px)** for overviews (the default): Dashboard, Metrics, Explore, Knowledge Share, Tools, Labs, My profile, request page, person/device/topic/entity pages, term base glossary cards. Past ~1440px of room, card grids add a column (glossary cards go 3 → 4).
+  - **Narrow (960px)** for settings and forms: Preferences.
+- **Use full width** (Preferences › General, off by default): wide pages become fluid; narrow pages stay narrow. "Dashboards and lists use the whole screen. Forms stay readable."
+- Fluid queues give spare room to the file column (File 3.2fr; Language, Assignees and Author 1fr; the rest fixed). The term base list in list+detail is capped at min(40%, 560px) (still resizable) so the term detail gets the room.
+- Deviation from the scope: My profile is **wide**, not narrow: its overview is charts and lists, not a form.
+
+### D-160 — Team calendar: people panel, agenda, out of office and holidays
+Status: Approved (2026-12-21). Tyler: the translation manager's calendar needs a left panel that defaults to their own calendar, with each team member listed (click a name to see their calendar); a way to add events; translators get the panel too, as a list of their upcoming work, leave and so on. Answers: hovering a name keeps that person in full colour and dims everything else; panel = My calendar · Whole team · members; events are **Leave** and **Out of office** only, plus **Holidays**, which only managers can add (multi-lingual teams observe different holidays); managers add for anyone, translators for themselves; translator panel is an agenda grouped by day.
+- **Manager panel** (Tasks › Calendar, 272px, sticky): "Calendars" → **My calendar** (default) · **Whole team** (N away today) · "Your team": each member with initials and today's status (Available / On leave · back Tue / Out 1–5 PM / a holiday name). Click shows only that calendar; **hover dims everyone else's entries to 25%** (in any view, most useful on Whole team).
+- **Translator panel**: "Coming up", grouped **Overdue · Today · Tomorrow · This week · Later** (60 days): work due (opens the request), leave and out of office (opens to change), holidays.
+- **Add ▾** (primary, in the calendar bar): Leave · Out of office · Holiday (managers only). For managers it's pre-set to the person being viewed. Clicking a future day number adds leave from that day.
+- **Leave**: annual, sick or training, first–last day (as before). **Out of office**: all day (a date range) or part of a day (one day, from–to times). All-day out of office and leave mark the person away for assignment; part-day doesn't. Notes are visible only to the person and managers.
+- **Holiday**: name, first–last day, applies to the **whole team** or **chosen people**. People it applies to show as away and aren't offered work.
+- Chips: away (leave, out of office, holiday) grey with calendar / clock / flag icons; work due blue (accent). Names prefix chips only when more than one person is shown.
+
+### D-161 — Design system reader starts at the edge; first-visit tip stays under dialogs
+Status: Approved (2026-12-21). Tyler: a strange empty strip to the left of the design system's contents.
+- Cause: the reader was capped at 1200px and centred, so in the wide dialog it left a gutter on the left. Now the contents list starts at the dialog's edge, aligned with the tabs, and only the text column is capped (980px) for reading.
+- Also: the "New here? See what's on this page." tip showed on top of open dialogs. It now sits below dialogs and drawers (still above the header).
