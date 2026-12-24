@@ -53,8 +53,6 @@ button{font-family:inherit;cursor:pointer;}
 .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary);}
 .btn-primary:hover{background:var(--primary-700);border-color:var(--primary-700);}
 .btn-primary:active{background:var(--primary-900);border-color:var(--primary-900);}
-.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent);}
-.btn-accent:hover{background:var(--accent-hover);border-color:var(--accent-hover);}
 .btn-secondary{background:#fff;border-color:var(--border);color:var(--foreground);box-shadow:var(--shadow-sm);}
 /* D-146: a secondary button that toggles (Favorites, Bulk mode) shows its on state like an active Filter */
 .btn-secondary[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-subtle)}
@@ -685,8 +683,6 @@ button.queue__title:focus-visible{outline:2px solid var(--ring);outline-offset:2
 .tr-valuable__row:hover{background:var(--background)}
 .tr-valuable__row:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
 .tr-quote{padding:var(--space-3) var(--space-3-5);border-radius:10px;background:var(--background);border:1px solid var(--border)}
-.tr-hint{display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) var(--space-3-5);border-radius:10px;background:var(--accent-subtle);border:1px solid #CBDDF5;font-size:var(--text-sm);line-height:1.5;color:var(--secondary-foreground)}
-.tr-hint b{color:var(--foreground)}
 .tr-err{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--destructive-hover)}
 .tr-review{display:flex;flex-direction:column;gap:var(--space-3)}
 .tr-review__sec{border:1px solid var(--border);border-radius:10px;padding:var(--space-3) var(--space-4)}
@@ -699,9 +695,9 @@ button.queue__title:focus-visible{outline:2px solid var(--ring);outline-offset:2
 /* PROTOTYPE ONLY controls (D-048): dashed outline so they never read as product UI */
 .proto-fill{border:1px dashed var(--border-strong);color:var(--secondary-foreground);font-size:var(--text-xs);height:28px}
 .proto-fill:hover{border-color:var(--secondary-foreground)}
-.tr-hint__link{display:inline-flex;align-items:center;gap:var(--space-1);color:var(--link);font-weight:var(--weight-semibold);text-decoration:none;white-space:nowrap}
-.tr-hint__link:hover{text-decoration:underline}
-.tr-hint__link:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:3px}
+.callout__link{display:inline-flex;align-items:center;gap:var(--space-1);color:var(--link);font-weight:var(--weight-semibold);text-decoration:none;white-space:nowrap}
+.callout__link:hover{text-decoration:underline}
+.callout__link:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:3px}
 
 /* ---------- RadioCards (D-050): every radio group in a form ---------- */
 .radio-cards{display:grid;gap:var(--space-2)}
@@ -1877,3 +1873,43 @@ button.cal-ag__row:hover{background:var(--background)}
 .cal-hpick .tb-check{display:flex;align-items:center;gap:var(--space-2)}
 /* D-161: the first-visit tip sits under dialogs and drawers, above the header */
 .po-nudge{z-index:calc(var(--z-drawer,340) - 1)}
+
+/* D-163 My profile: identity card; edit dialog */
+.mp-card{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(240px,320px);gap:var(--space-5);align-items:center;padding:var(--space-5) var(--space-6)}
+@media (max-width:1100px){.mp-card{grid-template-columns:auto minmax(0,1fr)}.mp-card__contact{grid-column:1 / -1}}
+.mp-card__dot{position:absolute;right:1px;bottom:1px;width:17px;height:17px;border-radius:50%;box-shadow:0 0 0 3.5px #fff}
+.mp-card__who{min-width:0}
+.mp-card__name{font-size:var(--text-xl);font-weight:var(--weight-semibold);letter-spacing:-.03em;color:var(--foreground)}
+.mp-card__role{font-size:var(--text-base);color:var(--secondary-foreground);font-weight:var(--weight-medium);margin-top:var(--space-1)}
+.mp-card__meta{display:flex;flex-wrap:wrap;gap:var(--space-1-5) var(--space-4);margin-top:var(--space-2);font-size:var(--text-sm);color:var(--muted-foreground)}
+.mp-card__meta span{display:inline-flex;align-items:center;gap:var(--space-1-5)}
+.mp-card__langs{display:flex;flex-wrap:wrap;gap:var(--space-1-5);margin-top:var(--space-2-5)}
+.mp-card__contact{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--border);padding-left:var(--space-5)}
+.mp-card__contact > div:first-child{border-top:0 !important}
+@media (max-width:1100px){.mp-card__contact{border-left:0;padding-left:0;border-top:1px solid var(--border)}}
+.mp-form{padding:var(--space-4) var(--space-5);display:flex;flex-direction:column;gap:var(--space-5);max-height:68vh;overflow:auto}
+.mp-photo{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap}
+.mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3-5) var(--space-4)}
+.mp-grid__full{grid-column:1 / -1}
+.mp-langs{display:flex;flex-direction:column;gap:var(--space-2)}
+.mp-lang{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-1-5) var(--space-2) var(--space-1-5) var(--space-3);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.mp-lang__n{flex:1;font-size:var(--text-sm);font-weight:var(--weight-medium)}
+.mp-org{border-top:1px solid var(--border);padding-top:var(--space-4)}
+.mp-org__h{display:flex;align-items:center;gap:var(--space-1-5);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--muted-foreground);margin-bottom:var(--space-3)}
+.mp-locked{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);height:36px;padding:0 var(--space-3);border-radius:var(--radius-lg);background:var(--background);border:1px solid var(--border);font-size:var(--text-sm);color:var(--secondary-foreground)}
+.mp-locked span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-locked svg{color:var(--muted-foreground);flex:none}
+
+/* D-167 Callout: a message that stays until its condition changes */
+.callout{--c-fg:var(--accent);--c-bg:var(--accent-subtle);display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) var(--space-3-5);border-radius:var(--radius-lg);background:var(--c-bg);border:1px solid color-mix(in srgb, var(--c-fg) 25%, transparent);font-size:var(--text-sm);line-height:1.5;color:var(--secondary-foreground)}
+.callout--success{--c-fg:var(--success);--c-bg:var(--success-subtle)}
+.callout--warning{--c-fg:var(--warning-foreground);--c-bg:var(--warning-subtle)}
+.callout--danger{--c-fg:var(--destructive);--c-bg:var(--destructive-subtle)}
+.callout__icon{flex:none;margin-top:2px;color:var(--c-fg)}
+.callout__body{flex:1;min-width:0}
+.callout__title{font-weight:var(--weight-semibold);color:var(--foreground);margin-bottom:var(--space-0-5)}
+.callout b{color:var(--foreground)}
+.callout__action{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+.callout__x{flex:none;margin:calc(var(--space-1) * -1) calc(var(--space-1-5) * -1) calc(var(--space-1) * -1) 0}
+.callout--sm{gap:var(--space-2);padding:var(--space-2) var(--space-3);font-size:var(--text-xs);line-height:1.4}
+.callout--sm .callout__icon{margin-top:1px}

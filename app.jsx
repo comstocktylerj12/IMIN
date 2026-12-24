@@ -110,7 +110,7 @@ function App(){
     termbase: {title:'Term base'},
     labs:     {title:'Labs'},
     myprofile:{title:'My profile'},
-    preferences:{title:'Preferences', crumbs:[{label:'My profile', page:'myprofile'}]},
+    preferences:{title:'Preferences', crumbs:[{label:'My profile', page:'myprofile'},{label:'Preferences'}], back:{page:'myprofile', label:'Back to My profile'}},
     'ai-search':{title:'AI Search'},
   };
   const meta = META[page];
@@ -168,7 +168,8 @@ function App(){
           donovanOpen={donovan} toggleDonovan={()=>toggleDonovan()} {...agentProps}/>
         <div style={{display:'flex',alignItems:'flex-start'}}>
           <div className={mainCls} style={{flex:1,minWidth:0}}>
-            {meta && page!=='tasks' && page!=='termbase' && <PageHeader crumbs={meta.crumbs} title={meta.title} tour={meta.tour} setPage={setPage}/>}
+            {meta && page!=='tasks' && page!=='termbase' && page!=='myprofile' && <PageHeader crumbs={meta.crumbs} title={meta.title} tour={meta.tour} setPage={setPage}
+              lead={meta.back ? <button className="btn btn-secondary btn-icon" aria-label={meta.back.label} title={meta.back.label} onClick={()=>setPage(meta.back.page)}><Icon name="arrow_left" size={17}/></button> : null}/>}
             {body}
           </div>
           <PageOverview page={page}/>

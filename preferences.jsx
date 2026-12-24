@@ -64,7 +64,7 @@ function PrefRow({ label, desc, htmlFor, children, soon }) {
 }
 function PrefSection({ s, children }) {
   return (
-    <section id={'pref-' + s.id} aria-labelledby={'pref-h-' + s.id} className="card" style={{ scrollMarginTop: 'calc(var(--header-h, 64px) + 20px)', overflow: 'hidden' }}>
+    <section id={'pref-' + s.id} aria-labelledby={'pref-h-' + s.id} className="card" style={{ scrollMarginTop: 'var(--anchor-top)', overflow: 'hidden' }}>
       <div style={{ padding: 'var(--space-5) var(--space-6) var(--space-3-5)', borderBottom: '1px solid var(--border)' }}>
         <h2 id={'pref-h-' + s.id} tabIndex={-1} style={{ fontSize: 'var(--text-md)', fontWeight: 'var(--weight-semibold)', letterSpacing: '-.01em', margin: 0, outline: 'none' }}>{s.label}</h2>
         <div className="muted" style={{ fontSize: 'var(--text-sm)', marginTop: 'var(--space-0-5)' }}>{s.sub}</div>
@@ -120,7 +120,7 @@ function PreferencesPage({ setPage }) {
   function go(id) {
     setActive(id); clicking.current = Date.now() + 900;
     const el = document.getElementById('pref-' + id);
-    el && el.scrollIntoView({ behavior: p.motion === 'reduce' ? 'auto' : 'smooth', block: 'start' });
+    scrollToAnchor(el, p.motion !== 'reduce');
     const h = el && el.querySelector('h2'); h && h.focus({ preventScroll: true });
   }
 
@@ -130,7 +130,7 @@ function PreferencesPage({ setPage }) {
     <div className="rise">
       <div className="page" style={{ paddingTop: 'var(--space-6)', display: 'grid', gridTemplateColumns: '220px minmax(0,1fr)', gap: 'var(--space-8)', alignItems: 'start' }}>
         {/* left menu */}
-        <nav aria-label="Preference sections" style={{ position: 'sticky', top: 'calc(var(--header-h, 64px) + 20px)' }}>
+        <nav aria-label="Preference sections" style={{ position: 'sticky', top: 'var(--anchor-top)' }}>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-0-5)' }}>
             {PREF_SECTIONS.map((s) => {
               const on = active === s.id;
@@ -155,11 +155,11 @@ function PreferencesPage({ setPage }) {
           <PrefSection s={S.general}>
             <Sub t="Appearance" />
             <PrefRow label="Theme" desc="Light is the only theme for now.">
-              <SegControl size="sm" label="Theme" value={p.theme} onChange={(v) => v === 'light' ? set({ theme: v }) : window.__flash && window.__flash('Dark and system themes are coming soon')}
+              <SegControl overflow={false} size="sm" label="Theme" value={p.theme} onChange={(v) => v === 'light' ? set({ theme: v }) : window.__flash && window.__flash('Dark and system themes are coming soon')}
                 options={[['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['system', 'Match system', 'desktop']]} />
             </PrefRow>
             <PrefRow label="Density" desc="Compact fits more rows on screen in tables and lists.">
-              <SegControl size="sm" label="Density" value={p.density} onChange={(v) => set({ density: v })} options={[['comfortable', 'Comfortable'], ['compact', 'Compact']]} />
+              <SegControl overflow={false} size="sm" label="Density" value={p.density} onChange={(v) => set({ density: v })} options={[['comfortable', 'Comfortable'], ['compact', 'Compact']]} />
             </PrefRow>
             <Sub t="Behavior" />
             <PrefRow label="Start page" desc="Where IMIN opens when you sign in." htmlFor="pf-start">
@@ -171,7 +171,7 @@ function PreferencesPage({ setPage }) {
                 options={[['newest', 'Newest first'], ['oldest', 'Oldest first'], ['due', 'Due date (soonest first)'], ['priority', 'Priority (highest first)'], ['name', 'Name (A to Z)']]} />
             </PrefRow>
             <PrefRow label="Open files in" desc="A side panel keeps your list in view.">
-              <SegControl size="sm" label="Open files in" value={p.openFiles} onChange={(v) => set({ openFiles: v })} options={[['panel', 'Side panel'], ['page', 'Full page']]} />
+              <SegControl overflow={false} size="sm" label="Open files in" value={p.openFiles} onChange={(v) => set({ openFiles: v })} options={[['panel', 'Side panel'], ['page', 'Full page']]} />
             </PrefRow>
             <PrefRow label="Use full width" desc="Dashboards and lists use the whole screen. Forms stay readable.">
               <PrefSwitch on={!!p.fullWidth} onChange={(v) => set({ fullWidth: v })} label="Use full width" />
@@ -190,7 +190,7 @@ function PreferencesPage({ setPage }) {
               <PrefSelect id="pf-date" value={p.dateFmt} onChange={(v) => set({ dateFmt: v })} options={[['mdy', 'Dec 4, 2026'], ['dmy', '4 Dec 2026'], ['iso', '2026-12-04']]} />
             </PrefRow>
             <PrefRow label="Time format">
-              <SegControl size="sm" label="Time format" value={p.clock} onChange={(v) => set({ clock: v })} options={[['12', '2:30 PM'], ['24', '14:30']]} />
+              <SegControl overflow={false} size="sm" label="Time format" value={p.clock} onChange={(v) => set({ clock: v })} options={[['12', '2:30 PM'], ['24', '14:30']]} />
             </PrefRow>
             <PrefRow label="Time zone" desc="Due dates and times are shown in this zone." htmlFor="pf-tz">
               <PrefSelect id="pf-tz" value={p.tz} onChange={(v) => set({ tz: v })}
@@ -206,14 +206,14 @@ function PreferencesPage({ setPage }) {
             </PrefRow>
             <Sub t="Tasks" />
             <PrefRow label="Default view">
-              <SegControl size="sm" label="Tasks default view" value={p.tasksView} onChange={(v) => set({ tasksView: v })} options={[['board', 'Board', 'columns'], ['list', 'List', 'list'], ['calendar', 'Calendar', 'calendar']]} />
+              <SegControl overflow={false} size="sm" label="Tasks default view" value={p.tasksView} onChange={(v) => set({ tasksView: v })} options={[['board', 'Board', 'columns'], ['list', 'List', 'list'], ['calendar', 'Calendar', 'calendar']]} />
             </PrefRow>
             <PrefRow label="Show">
-              <SegControl size="sm" label="Tasks scope" value={p.tasksScope} onChange={(v) => set({ tasksScope: v })} options={[['mine', 'Only mine'], ['teams', 'My teams']]} />
+              <SegControl overflow={false} size="sm" label="Tasks scope" value={p.tasksScope} onChange={(v) => set({ tasksScope: v })} options={[['mine', 'Only mine'], ['teams', 'My teams']]} />
             </PrefRow>
             <Sub t="Content Explorer and search" />
             <PrefRow label="Folder layout">
-              <SegControl size="sm" label="Folder layout" value={p.exploreLayout} onChange={(v) => set({ exploreLayout: v })} options={[['grid', 'Grid', 'grid'], ['list', 'List', 'list']]} />
+              <SegControl overflow={false} size="sm" label="Folder layout" value={p.exploreLayout} onChange={(v) => set({ exploreLayout: v })} options={[['grid', 'Grid', 'grid'], ['list', 'List', 'list']]} />
             </PrefRow>
             <PrefRow label="Results per page" htmlFor="pf-rpp">
               <PrefSelect id="pf-rpp" value={p.resultsPerPage} onChange={(v) => set({ resultsPerPage: v })} options={[['25', '25'], ['50', '50'], ['100', '100']]} />
@@ -223,7 +223,7 @@ function PreferencesPage({ setPage }) {
             </PrefRow>
             <Sub t="File viewer" />
             <PrefRow label="Open documents on" desc="For foreign-language files with translations.">
-              <SegControl size="sm" label="Default version" value={p.viewerVersion} onChange={(v) => set({ viewerVersion: v })} options={[['original', 'Original'], ['machine', 'Machine'], ['human', 'Human']]} />
+              <SegControl overflow={false} size="sm" label="Default version" value={p.viewerVersion} onChange={(v) => set({ viewerVersion: v })} options={[['original', 'Original'], ['machine', 'Machine'], ['human', 'Human']]} />
             </PrefRow>
             <PrefRow label="Details panel open" desc="Show the metadata panel beside the file when it opens.">
               <PrefSwitch on={p.detailsOpen} onChange={(v) => set({ detailsOpen: v })} label="Details panel open" />
@@ -236,7 +236,7 @@ function PreferencesPage({ setPage }) {
               <PrefSwitch on={p.triageNext} onChange={(v) => set({ triageNext: v })} label="Go to next unreviewed file" />
             </PrefRow>
             <PrefRow label="Language queue opens on">
-              <SegControl size="sm" label="Language queue filter" value={p.leFilter} onChange={(v) => set({ leFilter: v })} options={[['unassigned', 'Unassigned'], ['progress', 'In progress'], ['all', 'All']]} />
+              <SegControl overflow={false} size="sm" label="Language queue filter" value={p.leFilter} onChange={(v) => set({ leFilter: v })} options={[['unassigned', 'Unassigned'], ['progress', 'In progress'], ['all', 'All']]} />
             </PrefRow>
           </PrefSection>
 
@@ -277,7 +277,7 @@ function PreferencesPage({ setPage }) {
             </div>
             <Sub t="When" />
             <PrefRow label="Email summary" desc="A roundup of what you missed, instead of one email each time.">
-              <SegControl size="sm" label="Email summary" value={p.digest} onChange={(v) => set({ digest: v })} options={[['off', 'Off'], ['daily', 'Daily'], ['weekly', 'Weekly']]} />
+              <SegControl overflow={false} size="sm" label="Email summary" value={p.digest} onChange={(v) => set({ digest: v })} options={[['off', 'Off'], ['daily', 'Daily'], ['weekly', 'Weekly']]} />
             </PrefRow>
             <PrefRow label="Quiet hours" desc="Pause desktop alerts and sounds. Flash-priority items still come through.">
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
@@ -295,7 +295,7 @@ function PreferencesPage({ setPage }) {
           <PrefSection s={S.a11y}>
             <Sub t="Reading" />
             <PrefRow label="Text size" desc="Scales text and controls across the whole app.">
-              <SegControl size="sm" label="Text size" value={p.textSize} onChange={(v) => set({ textSize: v })} options={[['100', 'Default'], ['112', 'Large'], ['125', 'Larger']]} />
+              <SegControl overflow={false} size="sm" label="Text size" value={p.textSize} onChange={(v) => set({ textSize: v })} options={[['100', 'Default'], ['112', 'Large'], ['125', 'Larger']]} />
             </PrefRow>
             <PrefRow label="Increase contrast" desc="Darker secondary text and stronger borders.">
               <PrefSwitch on={p.contrast} onChange={(v) => set({ contrast: v })} label="Increase contrast" />
@@ -305,7 +305,7 @@ function PreferencesPage({ setPage }) {
             </PrefRow>
             <Sub t="Motion" />
             <PrefRow label="Reduce motion" desc="Turn off animations and smooth scrolling.">
-              <SegControl size="sm" label="Reduce motion" value={p.motion} onChange={(v) => set({ motion: v })} options={[['system', 'Match system'], ['reduce', 'On'], ['full', 'Off']]} />
+              <SegControl overflow={false} size="sm" label="Reduce motion" value={p.motion} onChange={(v) => set({ motion: v })} options={[['system', 'Match system'], ['reduce', 'On'], ['full', 'Off']]} />
             </PrefRow>
             <Sub t="Keyboard and focus" />
             <PrefRow label="Always show focus" desc="A thick, high-visibility outline on whatever has keyboard focus.">
@@ -315,7 +315,7 @@ function PreferencesPage({ setPage }) {
               <PrefSwitch on={p.shortcuts} onChange={(v) => set({ shortcuts: v })} label="Single-key shortcuts" />
             </PrefRow>
             <PrefRow label="Tooltip delay" desc="How long to wait before a tooltip appears on hover.">
-              <SegControl size="sm" label="Tooltip delay" value={p.tipDelay} onChange={(v) => set({ tipDelay: v })} options={[['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']]} />
+              <SegControl overflow={false} size="sm" label="Tooltip delay" value={p.tipDelay} onChange={(v) => set({ tipDelay: v })} options={[['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']]} />
             </PrefRow>
             <Sub t="Screen readers" />
             <PrefRow label="Announce live updates" desc="Read out new assignments, saves and status changes as they happen.">

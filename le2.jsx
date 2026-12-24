@@ -683,12 +683,10 @@ function LeLeaveDialog({entry, initialFrom, who=LE_ME, onClose, flash}){
         <div><label htmlFor="lv-note" className="field-label">Note <span className="muted" style={{fontWeight:'var(--weight-regular)'}}>(optional)</span></label>
           <input id="lv-note" className="tr-input" value={note} onChange={e=>setNote(e.target.value)} placeholder="e.g. Back on email in the afternoons"/></div>
         {due && due.length>0 && (
-          <div className="tr-hint" role="note" style={{background:'var(--warning-subtle)',borderColor:'color-mix(in srgb, var(--warning-foreground) 25%, transparent)'}}>
-            <Icon name="alert" size={16} style={{color:'var(--warning-foreground)',flex:'none',marginTop:1}}/>
-            <div><div style={{fontWeight:'var(--weight-semibold)',marginBottom:'var(--space-1)'}}>{due.length} {due.length===1?'task is':'tasks are'} due while you’re away</div>
-              {due.map(({i,t})=><div key={i.id+t.n} style={{fontSize:'var(--text-sm)'}}>{i.title}{i.tasks.length>1?' · Task '+t.n:''} <span className="muted">· {LE_DATE(i.dueAt)}</span></div>)}
-              <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)'}}>Your translation manager will see these under Need attention.</div></div>
-          </div>)}
+          <Callout tone="warning" title={due.length+' '+(due.length===1?'task is':'tasks are')+' due while you’re away'}>
+            {due.map(({i,t})=><div key={i.id+t.n}>{i.title}{i.tasks.length>1?' · Task '+t.n:''} <span className="muted">· {LE_DATE(i.dueAt)}</span></div>)}
+            <div className="muted" style={{fontSize:'var(--text-xs)',marginTop:'var(--space-1-5)'}}>Your translation manager will see these under Need attention.</div>
+          </Callout>)}
       </div>
       <div className="dlg-foot">
         {entry && <button className="btn btn-danger" style={{marginRight:'auto'}} onClick={remove}><Icon name="trash" size={15}/>Remove leave</button>}
