@@ -63,7 +63,7 @@ function App(){
   window.__openKickoff = (agentId, prefill)=>openKickoff(agentId, prefill);
   window.__openRun = openRun;
   window.__agentTweaks = agentProps;
-  window.__setPage = setPage;
+  window.__setPage = setPage; window.__setRole = (r)=>changeDashRole(r);
   // remember where you came from, for back arrows (D-140)
   const lastPageRef = React.useRef(page);
   React.useEffect(()=>{ if(lastPageRef.current!==page){ window.__prevPage = lastPageRef.current; lastPageRef.current = page; } },[page]);
@@ -110,7 +110,7 @@ function App(){
     termbase: {title:'Term base'},
     labs:     {title:'Labs'},
     myprofile:{title:'My profile'},
-    preferences:{title:'Preferences', crumbs:[{label:'My profile', page:'myprofile'}]},
+    preferences:{title:'Preferences', crumbs:[{label:'My profile', page:'myprofile'},{label:'Preferences'}], back:{page:'myprofile', label:'Back to My profile'}},
     'ai-search':{title:'AI Search'},
   };
   const meta = META[page];
@@ -122,7 +122,11 @@ function App(){
   const donovanCtx = {page, role:dashRole, focus, label: page==='search' ? 'Content Explorer › '+(focus||'Results for “'+searchQuery+'”') : ctxLabel};
   // available width for page content → stack layouts when the panel squeezes it
   const mainW = vw - (donovan ? donovanW : 0);
-  const mainCls = 'main-col' + (mainW < 1100 ? ' lt1100' : '') + (mainW < 860 ? ' lt860' : '') + (mainW < 640 ? ' lt640' : '');
+  // D-159: each page has a layout width. fluid = work surfaces; wide (≤1600) = overviews; narrow (≤960) = settings and forms
+  const PAGE_WIDTH = {review:'fluid', le2:'fluid', tasks:'fluid', search:'fluid', aisearch:'fluid', clearance:'fluid', memos:'fluid', briefings:'fluid', upload:'fluid',
+    preferences:'narrow'};
+  const pw = PAGE_WIDTH[page] || 'wide';
+  const mainCls = 'main-col pw-'+pw + (mainW < 1100 ? ' lt1100' : '') + (mainW < 860 ? ' lt860' : '') + (mainW < 640 ? ' lt640' : '') + (mainW >= 1480 ? ' gt1440' : '');
 
   useLabsTick();
   let body;
@@ -164,7 +168,8 @@ function App(){
           donovanOpen={donovan} toggleDonovan={()=>toggleDonovan()} {...agentProps}/>
         <div style={{display:'flex',alignItems:'flex-start'}}>
           <div className={mainCls} style={{flex:1,minWidth:0}}>
-            {meta && page!=='tasks' && page!=='termbase' && <PageHeader crumbs={meta.crumbs} title={meta.title} tour={meta.tour} setPage={setPage}/>}
+            {meta && page!=='tasks' && page!=='termbase' && page!=='myprofile' && <PageHeader crumbs={meta.crumbs} title={meta.title} tour={meta.tour} setPage={setPage}
+              lead={meta.back ? <button className="btn btn-secondary btn-icon" aria-label={meta.back.label} title={meta.back.label} onClick={()=>setPage(meta.back.page)}><Icon name="arrow_left" size={17}/></button> : null}/>}
             {body}
           </div>
           <PageOverview page={page}/>
